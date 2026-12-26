@@ -167,6 +167,15 @@ Everything the user customises is a file in `/boot/ui/`, never in the screen's s
 
 If a user component is malformed, names an unknown presenter, or comes from a bundle with a different `ui_api` major version, it isn't loaded and the built-in one stays. The problem is logged and shown as a warning message, with the file name and, for XML errors, the line number.
 
+A **plugin** is a bundle in its own folder, `/boot/ui-plugins/<id>/` on the screen (`var/ui-plugins/` in the simulator). Plugins load after the built-in bundle and before the user bundles, in name order, and safe mode leaves them out. A plugin may only add to the UI, so it is refused whole, with a warning, unless:
+
+- its `id` is its folder's name, made of lower-case letters, digits and `-`;
+- each component, widget, theme and icon set is named `<id>` or starts with `<id>_`, and none is already in use;
+- it has no layouts, and no file pattern leaves its folder;
+- no XML or widget file names an `actions.system` action. This looks at the files as written: it doesn't catch a name a view puts together from parts while it runs.
+
+A plugin can still send any G-code, so trust it as you would a macro from the same author.
+
 **Safe mode.** While `/boot/ui/` holds a file called `SAFE_MODE`, only the built-in bundle is loaded, and changes made on the screen aren't saved. If a user bundle makes the screen unusable, put an empty `SAFE_MODE` file on the card from a computer, then remove the bundle.
 
 ### Example: change how every fan is shown

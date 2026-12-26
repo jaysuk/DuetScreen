@@ -3,6 +3,7 @@
  */
 
 #include "Bundles.h"
+#include "UI/Styles/Styles.h"
 #include "Debug.h"
 #include "JsonFields.h"
 #include "UI/Xml/Layout/LayoutStore.h"
@@ -89,6 +90,54 @@ namespace UI::Xml::Bundles
 			return name.size() >= prefix.size() + suffix.size() && name.starts_with(prefix) && name.ends_with(suffix);
 		}
 
+		constexpr std::string_view SYSTEM_ACTIONS = "actions.system";
+
+		/** expat start-element handler: note whether any attribute names a system action */
+		void findSystemAction(void* found, const XML_Char*, const XML_Char** attrs)
+		{
+			for (size_t i = 0; attrs[i] != nullptr; i += 2)
+			{
+				if (std::string_view(attrs[i + 1]).find(SYSTEM_ACTIONS) != std::string_view::npos)
+				{
+					*static_cast<bool*>(found) = true;
+				}
+			}
+		}
+
+		/** Whether an attribute of the XML `text` names a system action, character references decoded */
+		bool xmlUsesSystemActions(const std::string& text)
+		{
+			bool found = false;
+			XML_Parser parser = XML_ParserCreate(nullptr);
+			if (parser == nullptr)
+			{
+				return true; // Refuse what can't be checked
+			}
+			XML_SetUserData(parser, &found);
+			XML_SetElementHandler(parser, findSystemAction, nullptr);
+			// A file that isn't valid XML is reported when it is loaded, and nothing of it runs
+			XML_Parse(parser, text.data(), static_cast<int>(text.size()), XML_TRUE);
+			XML_ParserFree(parser);
+			return found;
+		}
+
+		/** Whether `id` can be a plugin's: no '_', which ends the id at the start of a name */
+		bool isPluginId(std::string_view id)
+		{
+			return !id.empty() && std::all_of(id.begin(), id.end(), [](char c)
+											  { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; });
+		}
+
+		/** Why plugin `id` may not call something `name`; empty if it may */
+		std::string nameProblem(std::string_view id, std::string_view name)
+		{
+			if (name == id || (name.starts_with(id) && name.substr(id.size()).starts_with('_')))
+			{
+				return {};
+			}
+			return fmt::format("'{:s}' must be named '{:s}' or start with '{:s}_'", name, id, id);
+		}
+
 		/** Loads bundles into a Result */
 		class Loader
 		{
@@ -101,6 +150,10 @@ namespace UI::Xml::Bundles
 				{
 					addIssue(paths.user / SAFE_MODE_FILE, "safe mode: only the built-in UI is loaded");
 					return std::move(m_result);
+				}
+				for (const auto& dir : userBundles(paths.plugins))
+				{
+					loadBundle(dir, false, true);
 				}
 				for (const auto& dir : userBundles(paths.user))
 				{
@@ -235,8 +288,9 @@ namespace UI::Xml::Bundles
 			/**
 			 * Load one bundle directory
 			 * @param local Whether it is the local bundle, the changes made on the screen
+			 * @param plugin Whether it is a plugin, which may only add to the UI
 			 */
-			void loadBundle(const std::filesystem::path& dir, bool local)
+			void loadBundle(const std::filesystem::path& dir, bool local, bool plugin = false)
 			{
 				ZoneScoped;
 				const std::filesystem::path manifestPath = dir / "manifest.json";
@@ -299,6 +353,22 @@ namespace UI::Xml::Bundles
 					return;
 				}
 
+				if (plugin)
+				{
+					if (!layouts->empty())
+					{
+						addIssue(manifestPath, "a plugin can't bring layouts");
+						return;
+					}
+					// Before anything of it is registered, so a refused plugin leaves nothing behind
+					if (const std::string problem = pluginProblem(dir, id, *themes, *components, *widgets, *icons);
+						!problem.empty())
+					{
+						addIssue(manifestPath, problem);
+						return;
+					}
+				}
+
 				LOG_INFO("Loading UI bundle '{:s}' from {:s}", id, dir.string());
 				m_bundleFiles.clear();
 				for (const auto& pattern : *themes)
@@ -345,6 +415,127 @@ namespace UI::Xml::Bundles
 						m_result.icons.push_back({file});
 					}
 				}
+			}
+
+			/** Why the plugin in `dir` may not be loaded; empty if it may. See loadAll(). */
+			std::string pluginProblem(const std::filesystem::path& dir,
+									  const std::string& id,
+									  const std::vector<std::string>& themes,
+									  const std::vector<std::string>& components,
+									  const std::vector<std::string>& widgets,
+									  const std::vector<std::string>& icons)
+			{
+				if (!isPluginId(id))
+				{
+					return fmt::format("plugin id '{:s}' must be lower-case letters, digits and '-'", id);
+				}
+				if (id != dir.filename().string())
+				{
+					return fmt::format("plugin '{:s}' must be in a folder of that name", id);
+				}
+				for (const auto* patterns : {&themes, &components, &widgets, &icons})
+				{
+					for (const auto& pattern : *patterns)
+					{
+						const std::filesystem::path entry(pattern);
+						if (entry.is_absolute() || std::find(entry.begin(), entry.end(), "..") != entry.end())
+						{
+							return fmt::format("\"{:s}\" is outside the plugin", pattern);
+						}
+					}
+				}
+
+				for (const auto& pattern : components)
+				{
+					for (const auto& file : expand(dir, pattern))
+					{
+						const std::string name = file.stem().string();
+						if (std::string problem = nameProblem(id, name); !problem.empty())
+						{
+							return problem;
+						}
+						if (m_result.components.contains(name))
+						{
+							return fmt::format("'{:s}' is already in use", name);
+						}
+						if (const auto content = readFile(file); content && xmlUsesSystemActions(*content))
+						{
+							return fmt::format("{:s} uses {:s}, which a plugin may not", name, SYSTEM_ACTIONS);
+						}
+					}
+				}
+				for (const auto& pattern : widgets)
+				{
+					for (const auto& file : expand(dir, pattern))
+					{
+						const std::string name = file.stem().string();
+						if (std::string problem = nameProblem(id, name); !problem.empty())
+						{
+							return problem;
+						}
+						if (std::any_of(m_result.widgets.begin(),
+										m_result.widgets.end(),
+										[&](const WidgetDef& widget) { return widget.source.stem() == name; }))
+						{
+							return fmt::format("'{:s}' is already in use", name);
+						}
+						const auto content = readFile(file);
+						if (!content)
+						{
+							continue;
+						}
+						// Written out again, so that escapes don't hide a name
+						const nlohmann::json json = nlohmann::json::parse(*content, nullptr, false, true);
+						if (!json.is_discarded() && json.dump().find(SYSTEM_ACTIONS) != std::string::npos)
+						{
+							return fmt::format("{:s} uses {:s}, which a plugin may not", name, SYSTEM_ACTIONS);
+						}
+					}
+				}
+				for (const auto& pattern : themes)
+				{
+					for (const auto& file : expand(dir, pattern))
+					{
+						const auto content = readFile(file);
+						if (!content)
+						{
+							continue;
+						}
+						std::string error;
+						const auto theme = Themes::parseThemeFile(*content, file, error);
+						if (!theme)
+						{
+							continue; // Reported when it is loaded
+						}
+						if (std::string problem = nameProblem(id, theme->name); !problem.empty())
+						{
+							return problem;
+						}
+						if (std::any_of(m_result.themes.begin(),
+										m_result.themes.end(),
+										[&](const Themes::ThemeFile& other) { return other.name == theme->name; }))
+						{
+							return fmt::format("'{:s}' is already in use", theme->name);
+						}
+					}
+				}
+				for (const auto& pattern : icons)
+				{
+					for (const auto& file : expand(dir, pattern))
+					{
+						const std::string set = file.parent_path().filename().string();
+						if (std::string problem = nameProblem(id, set); !problem.empty())
+						{
+							return problem;
+						}
+						std::error_code ec;
+						if (std::filesystem::exists(std::filesystem::path(ASSETS_FOLDER "icons") / set, ec))
+						{
+							return fmt::format("'{:s}' is already in use", set);
+						}
+					}
+				}
+				return {};
 			}
 
 			/** Read one widget file */

@@ -54,6 +54,7 @@ namespace UI::Xml
 	{
 		std::filesystem::path builtin; // The built-in bundle directory (contains manifest.json)
 		std::filesystem::path user;	   // Directory of user bundle directories; empty for none
+		std::filesystem::path plugins{}; ///< Directory of plugin directories (see loadAll()); empty for none
 	};
 
 	/** An icon a bundle brings */
@@ -96,7 +97,16 @@ namespace UI::Xml
 		/** The name of the file that, in the user bundle folder, turns safe mode on */
 		inline constexpr std::string_view SAFE_MODE_FILE = "SAFE_MODE";
 
-		/** Load the built-in bundle, then the user bundles, registering their components with the XML engine */
+		/**
+		 * Load the built-in bundle, then the plugins, then the user bundles, registering their components with the XML
+		 * engine.
+		 *
+		 * A plugin is a bundle that may only add to the UI, so it is refused whole if: its id isn't its folder's name,
+		 * or isn't lower-case letters, digits and '-'; a component, widget, theme or icon set of its isn't named `<id>`
+		 * or `<id>_…`, or is already in use; it brings layouts; a file pattern leaves its folder; or one of its XML or
+		 * widget files names an `actions.system` action. The last looks at the files as written, so it doesn't catch a
+		 * name a view puts together from parts while it runs.
+		 */
 		Result loadAll(const Paths& paths);
 
 		/** Whether safe mode is on: only the built-in bundle is loaded */

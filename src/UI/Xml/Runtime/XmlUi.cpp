@@ -111,9 +111,9 @@ namespace UI::Xml
 	Paths defaultPaths()
 	{
 #if T113
-		return Paths{.builtin = ASSETS_FOLDER "ui", .user = "/boot/ui"};
+		return Paths{.builtin = ASSETS_FOLDER "ui", .user = "/boot/ui", .plugins = "/boot/ui-plugins"};
 #else
-		return Paths{.builtin = ASSETS_FOLDER "ui", .user = "var/ui"};
+		return Paths{.builtin = ASSETS_FOLDER "ui", .user = "var/ui", .plugins = "var/ui-plugins"};
 #endif
 	}
 
