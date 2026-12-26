@@ -18,8 +18,8 @@
 
 UI::Xml::Paths UiTestSuiteInner::xmlPaths()
 {
-	// The shipped bundle, and no user bundles unless a test asks for them
-	return UI::Xml::Paths{.builtin = "assets/ui", .user = {}};
+	// The shipped bundle, no user bundles unless a test asks for them, and nowhere but the test's own for plugins
+	return UI::Xml::Paths{.builtin = "assets/ui", .user = {}, .plugins = cacheFolder() / "plugins"};
 }
 
 UiTestSuiteInner::UiTestSuiteInner()

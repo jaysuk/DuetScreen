@@ -115,7 +115,8 @@ void TestSuite::takeOutUsbDrive(int number)
 }
 
 void TestSuite::writeArchive(const std::filesystem::path& path,
-							 const std::vector<std::pair<std::string, std::string>>& files)
+							 const std::vector<std::pair<std::string, std::string>>& files,
+							 const std::vector<std::string>& links)
 {
 	gzFile archive = gzopen(path.c_str(), "wb");
 	ASSERT_NE(archive, nullptr);
@@ -147,6 +148,10 @@ void TestSuite::writeArchive(const std::filesystem::path& path,
 			entry("././@LongLink", 'L', name + '\0');
 		}
 		entry(name, '0', contents);
+	}
+	for (const std::string& name : links)
+	{
+		entry(name, '2', "");
 	}
 	const std::string end(1024, '\0');
 	gzwrite(archive, end.data(), static_cast<unsigned>(end.size()));

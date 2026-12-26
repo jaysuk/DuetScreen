@@ -109,6 +109,18 @@ namespace UI::Xml
 		 */
 		Result loadAll(const Paths& paths);
 
+		/** Whether `id` can be a plugin's: lower-case letters, digits and '-' */
+		bool isPluginId(std::string_view id);
+
+		/** Whether a bundle whose "ui_api" is `api` can be loaded by this firmware */
+		bool isSupportedApi(const std::string& api);
+
+		/**
+		 * Why the plugin unpacked at `dir` would be refused, given what `loaded` holds; empty if it wouldn't. What came
+		 * from the user bundles, or from the version of this plugin installed, doesn't count as in use.
+		 */
+		std::string checkPlugin(const std::filesystem::path& dir, const Result& loaded, const Paths& paths);
+
 		/** Whether safe mode is on: only the built-in bundle is loaded */
 		bool isSafeMode(const Paths& paths);
 	} // namespace Bundles

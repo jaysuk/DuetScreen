@@ -71,6 +71,16 @@ namespace UI::UsbActions
 										source->showUpload();
 									}
 								});
+		Xml::Actions::addGlobal("usb.install_plugin",
+								"Install the USB file dialog's file, a plugin found acceptable (source.usb.plugin), and "
+								"build the UI again with it",
+								[](const Xml::ActionArgs&)
+								{
+									if (auto* source = usb())
+									{
+										source->installPlugin();
+									}
+								});
 		Xml::Actions::addGlobal("usb.install",
 								"Update the screen with the USB file dialog's file, an update archive found "
 								"installable (source.usb.update); a dialog holds the screen until it restarts",

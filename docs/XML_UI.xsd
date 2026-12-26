@@ -503,6 +503,8 @@
 			<xs:enumeration value="source.usb.install_failed"/>
 			<xs:enumeration value="source.usb.install_text"/>
 			<xs:enumeration value="source.usb.installing"/>
+			<xs:enumeration value="source.usb.plugin"/>
+			<xs:enumeration value="source.usb.plugin_text"/>
 			<xs:enumeration value="source.usb.update"/>
 			<xs:enumeration value="source.usb.update_text"/>
 			<xs:enumeration value="source.usb.upload"/>
@@ -655,6 +657,7 @@
 			<xs:enumeration value="actions.usb.cancel_upload"/>
 			<xs:enumeration value="actions.usb.destination"/>
 			<xs:enumeration value="actions.usb.install"/>
+			<xs:enumeration value="actions.usb.install_plugin"/>
 			<xs:enumeration value="actions.usb.show_upload"/>
 			<xs:enumeration value="actions.usb.upload"/>
 			<xs:enumeration value="presenter.alert.cancel"/>
@@ -2736,6 +2739,7 @@
 			<xs:enumeration value="tr.usb.done"/>
 			<xs:enumeration value="tr.usb.failed"/>
 			<xs:enumeration value="tr.usb.firmware"/>
+			<xs:enumeration value="tr.usb.install_plugin"/>
 			<xs:enumeration value="tr.usb.installing"/>
 			<xs:enumeration value="tr.usb.job_active"/>
 			<xs:enumeration value="tr.usb.no_drive"/>
@@ -2743,6 +2747,12 @@
 			<xs:enumeration value="tr.usb.not_connected"/>
 			<xs:enumeration value="tr.usb.not_idle"/>
 			<xs:enumeration value="tr.usb.not_update"/>
+			<xs:enumeration value="tr.usb.plugin_checking"/>
+			<xs:enumeration value="tr.usb.plugin_installed"/>
+			<xs:enumeration value="tr.usb.plugin_installing"/>
+			<xs:enumeration value="tr.usb.plugin_refused"/>
+			<xs:enumeration value="tr.usb.plugin_replaces"/>
+			<xs:enumeration value="tr.usb.plugin_warning"/>
 			<xs:enumeration value="tr.usb.reading"/>
 			<xs:enumeration value="tr.usb.sending"/>
 			<xs:enumeration value="tr.usb.system"/>

@@ -63,9 +63,11 @@ class TestSuite : public ::testing::Test
 	/**
 	 * Write a tar.gz archive at `path` holding `files` (name, contents), as scripts/create_upgrade.py does: a name
 	 * longer than a tar header holds goes in a GNU long name entry before it
+	 * @param links Names to add as symbolic links
 	 */
 	static void writeArchive(const std::filesystem::path& path,
-							 const std::vector<std::pair<std::string, std::string>>& files);
+							 const std::vector<std::pair<std::string, std::string>>& files,
+							 const std::vector<std::string>& links = {});
 
 	/** How many exchanges with the simulated Duet one poll may take, at most (a Duet that doesn't answer takes all) */
 	static constexpr int maxExchanges = 100;

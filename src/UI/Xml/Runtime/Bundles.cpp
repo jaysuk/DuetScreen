@@ -121,13 +121,6 @@ namespace UI::Xml::Bundles
 			return found;
 		}
 
-		/** Whether `id` can be a plugin's: no '_', which ends the id at the start of a name */
-		bool isPluginId(std::string_view id)
-		{
-			return !id.empty() && std::all_of(id.begin(), id.end(), [](char c)
-											  { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; });
-		}
-
 		/** Why plugin `id` may not call something `name`; empty if it may */
 		std::string nameProblem(std::string_view id, std::string_view name)
 		{
@@ -170,7 +163,106 @@ namespace UI::Xml::Bundles
 				return std::move(m_result);
 			}
 
+			/** See checkPlugin() */
+			std::string check(const std::filesystem::path& dir, const Result& loaded, const Paths& paths)
+			{
+				const std::filesystem::path installed = paths.plugins / dir.filename();
+				const auto counts = [&](const std::filesystem::path& file)
+				{
+					const auto under = [&file](const std::filesystem::path& folder)
+					{ return !folder.empty() && file.string().starts_with((folder / "").string()); };
+					return !under(installed) && !under(paths.user);
+				};
+				for (const auto& [name, component] : loaded.components)
+				{
+					if (counts(component.source))
+					{
+						m_result.components.emplace(name, component);
+					}
+				}
+				for (const auto& widget : loaded.widgets)
+				{
+					if (counts(widget.source))
+					{
+						m_result.widgets.push_back(widget);
+					}
+				}
+				for (const auto& theme : loaded.themes)
+				{
+					if (counts(theme.source))
+					{
+						m_result.themes.push_back(theme);
+					}
+				}
+
+				std::string error;
+				const std::optional<Manifest> manifest = readManifest(dir, error);
+				return manifest ? pluginProblem(dir, *manifest) : error;
+			}
+
 		  private:
+			/** A bundle's manifest, read */
+			struct Manifest
+			{
+				std::string id;
+				std::vector<std::string> themes, components, widgets, layouts, fonts, icons; ///< File patterns
+			};
+
+			/** The manifest of the bundle in `dir`, or nullopt with `error` set */
+			static std::optional<Manifest> readManifest(const std::filesystem::path& dir, std::string& error)
+			{
+				auto text = readFile(dir / "manifest.json");
+				if (!text)
+				{
+					error = "missing";
+					return std::nullopt;
+				}
+
+				const nlohmann::json manifest = nlohmann::json::parse(*text, nullptr, false, true);
+				if (manifest.is_discarded() || !manifest.is_object())
+				{
+					error = "isn't valid JSON";
+					return std::nullopt;
+				}
+
+				const std::optional<std::string> idField =
+					JsonFields::field<std::string>(manifest, "id", dir.filename().string());
+				const std::optional<std::string> apiField = JsonFields::field<std::string>(manifest, "ui_api", "");
+				if (!idField || !apiField)
+				{
+					error = !idField ? "\"id\" must be text" : "\"ui_api\" must be text, e.g. \"1.0\"";
+					return std::nullopt;
+				}
+
+				Manifest result;
+				result.id = *idField;
+				for (const auto& [kind, list] : {std::pair{"themes", &result.themes},
+												 std::pair{"components", &result.components},
+												 std::pair{"widgets", &result.widgets},
+												 std::pair{"layouts", &result.layouts},
+												 std::pair{"fonts", &result.fonts},
+												 std::pair{"icons", &result.icons}})
+				{
+					auto patterns = JsonFields::field<std::vector<std::string>>(manifest, kind, {});
+					if (!patterns)
+					{
+						error = fmt::format("\"{:s}\" must be a list of file patterns", kind);
+						return std::nullopt;
+					}
+					*list = std::move(*patterns);
+				}
+
+				if (!isSupportedApi(*apiField))
+				{
+					error = fmt::format("needs UI API {:s}, this firmware provides {:d}.{:d}",
+										apiField->empty() ? "?" : *apiField,
+										UI_API_VERSION_MAJOR,
+										UI_API_VERSION_MINOR);
+					return std::nullopt;
+				}
+				return result;
+			}
+
 			/** Record a problem */
 			void addIssue(const std::filesystem::path& file, std::string message)
 			{
@@ -296,110 +388,55 @@ namespace UI::Xml::Bundles
 				const std::filesystem::path manifestPath = dir / "manifest.json";
 				m_result.files.push_back(manifestPath);
 
-				auto text = readFile(manifestPath);
-				if (!text)
+				std::string error;
+				const std::optional<Manifest> manifest = readManifest(dir, error);
+				if (!manifest)
 				{
-					addIssue(manifestPath, "missing");
+					addIssue(manifestPath, error);
 					return;
 				}
-
-				const nlohmann::json manifest = nlohmann::json::parse(*text, nullptr, false, true);
-				if (manifest.is_discarded() || !manifest.is_object())
-				{
-					addIssue(manifestPath, "isn't valid JSON");
-					return;
-				}
-
-				const std::optional<std::string> idField =
-					JsonFields::field<std::string>(manifest, "id", dir.filename().string());
-				const std::optional<std::string> apiField = JsonFields::field<std::string>(manifest, "ui_api", "");
-				if (!idField || !apiField)
-				{
-					addIssue(manifestPath, !idField ? "\"id\" must be text" : "\"ui_api\" must be text, e.g. \"1.0\"");
-					return;
-				}
-				// The patterns each kind of file the bundle holds matches
-				using Patterns = std::optional<std::vector<std::string>>;
-				const Patterns themes = JsonFields::field<std::vector<std::string>>(manifest, "themes", {});
-				const Patterns components = JsonFields::field<std::vector<std::string>>(manifest, "components", {});
-				const Patterns widgets = JsonFields::field<std::vector<std::string>>(manifest, "widgets", {});
-				const Patterns layouts = JsonFields::field<std::vector<std::string>>(manifest, "layouts", {});
-				const Patterns fonts = JsonFields::field<std::vector<std::string>>(manifest, "fonts", {});
-				const Patterns icons = JsonFields::field<std::vector<std::string>>(manifest, "icons", {});
-				for (const auto& [kind, list] : {std::pair{"themes", &themes},
-												 std::pair{"components", &components},
-												 std::pair{"widgets", &widgets},
-												 std::pair{"layouts", &layouts},
-												 std::pair{"fonts", &fonts},
-												 std::pair{"icons", &icons}})
-				{
-					if (!*list)
-					{
-						addIssue(manifestPath, fmt::format("\"{:s}\" must be a list of file patterns", kind));
-						return;
-					}
-				}
-				const std::string& id = *idField;
-				const std::string& api = *apiField;
-				int major = -1;
-				std::sscanf(api.c_str(), "%d", &major);
-				if (major != UI_API_VERSION_MAJOR)
-				{
-					addIssue(manifestPath,
-							 fmt::format("needs UI API {:s}, this firmware provides {:d}.{:d}",
-										 api.empty() ? "?" : api,
-										 UI_API_VERSION_MAJOR,
-										 UI_API_VERSION_MINOR));
-					return;
-				}
-
+				// Before anything of it is registered, so a refused plugin leaves nothing behind
 				if (plugin)
 				{
-					if (!layouts->empty())
-					{
-						addIssue(manifestPath, "a plugin can't bring layouts");
-						return;
-					}
-					// Before anything of it is registered, so a refused plugin leaves nothing behind
-					if (const std::string problem = pluginProblem(dir, id, *themes, *components, *widgets, *icons);
-						!problem.empty())
+					if (const std::string problem = pluginProblem(dir, *manifest); !problem.empty())
 					{
 						addIssue(manifestPath, problem);
 						return;
 					}
 				}
+				const auto& [id, themes, components, widgets, layouts, fonts, icons] = *manifest;
 
 				LOG_INFO("Loading UI bundle '{:s}' from {:s}", id, dir.string());
 				m_bundleFiles.clear();
-				for (const auto& pattern : *themes)
+				for (const auto& pattern : themes)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{
 						loadTheme(file);
 					}
 				}
-				for (const auto& pattern : *components)
+				for (const auto& pattern : components)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{
 						loadComponent(file, id);
 					}
 				}
-				for (const auto& pattern : *widgets)
+				for (const auto& pattern : widgets)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{
 						loadWidget(file, id);
 					}
 				}
-				for (const auto& pattern : *layouts)
+				for (const auto& pattern : layouts)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{
 						loadLayout(file, local);
 					}
 				}
-				for (const auto& pattern : *fonts)
+				for (const auto& pattern : fonts)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{
@@ -407,7 +444,7 @@ namespace UI::Xml::Bundles
 						m_result.fonts.push_back(file);
 					}
 				}
-				for (const auto& pattern : *icons)
+				for (const auto& pattern : icons)
 				{
 					for (const auto& file : expand(dir, pattern))
 					{
@@ -418,13 +455,13 @@ namespace UI::Xml::Bundles
 			}
 
 			/** Why the plugin in `dir` may not be loaded; empty if it may. See loadAll(). */
-			std::string pluginProblem(const std::filesystem::path& dir,
-									  const std::string& id,
-									  const std::vector<std::string>& themes,
-									  const std::vector<std::string>& components,
-									  const std::vector<std::string>& widgets,
-									  const std::vector<std::string>& icons)
+			std::string pluginProblem(const std::filesystem::path& dir, const Manifest& manifest)
 			{
+				const auto& [id, themes, components, widgets, layouts, fonts, icons] = manifest;
+				if (!layouts.empty())
+				{
+					return "a plugin can't bring layouts";
+				}
 				if (!isPluginId(id))
 				{
 					return fmt::format("plugin id '{:s}' must be lower-case letters, digits and '-'", id);
@@ -687,6 +724,25 @@ namespace UI::Xml::Bundles
 	{
 		ZoneScoped;
 		return Loader().load(paths);
+	}
+
+	bool isPluginId(std::string_view id)
+	{
+		// No '_', which ends the id at the start of a name
+		return !id.empty() && std::all_of(id.begin(), id.end(), [](char c)
+										  { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; });
+	}
+
+	bool isSupportedApi(const std::string& api)
+	{
+		int major = -1;
+		std::sscanf(api.c_str(), "%d", &major);
+		return major == UI_API_VERSION_MAJOR;
+	}
+
+	std::string checkPlugin(const std::filesystem::path& dir, const Result& loaded, const Paths& paths)
+	{
+		return Loader().check(dir, loaded, paths);
 	}
 
 	bool isSafeMode(const Paths& paths)

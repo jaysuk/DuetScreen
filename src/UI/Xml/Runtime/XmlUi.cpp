@@ -8,6 +8,7 @@
 #include "GcodeActions.h"
 #include "HotReload.h"
 #include "NavigationActions.h"
+#include "PluginPackage.h"
 #include "ReloadState.h"
 #include "Services.h"
 #include "Translations.h"
@@ -72,7 +73,7 @@ namespace UI::Xml
 
 			// Themes can only be checked once all are loaded: a theme's parent may come from another bundle
 			std::vector<std::pair<std::filesystem::path, std::string>> themeProblems;
-			Themes::setThemeFiles(std::move(s_loaded.themes), &themeProblems);
+			Themes::setThemeFiles(s_loaded.themes, &themeProblems);
 			for (auto& [file, message] : themeProblems)
 			{
 				s_loaded.issues.push_back({file, std::move(message)});
@@ -80,7 +81,7 @@ namespace UI::Xml
 
 			// Layouts are checked against the widgets, which may come from any bundle. In safe mode the changes made
 			// on the screen aren't loaded, so none are saved either: they would only be lost.
-			WidgetCatalogue::set(std::move(s_loaded.widgets));
+			WidgetCatalogue::set(s_loaded.widgets);
 			const bool canSave = !s_paths.user.empty() && !Bundles::isSafeMode(s_paths);
 			Layouts::set(std::move(s_loaded.layouts),
 						 canSave ? s_paths.user / Layouts::LOCAL_BUNDLE : std::filesystem::path(),
@@ -162,6 +163,7 @@ namespace UI::Xml
 		i18n::setLanguageChangedCallback(onLanguageChanged);
 
 		s_initialized = true;
+		PluginPackage::recover(s_paths.plugins);
 		loadBundles();
 	}
 
@@ -273,6 +275,23 @@ namespace UI::Xml
 		}
 		// With nothing focused, the next is the first, skipping any hidden
 		lv_group_focus_next(group);
+	}
+
+	const std::filesystem::path& pluginsFolder()
+	{
+		return s_paths.plugins;
+	}
+
+	std::string commitPlugin(const std::filesystem::path& staged)
+	{
+		std::string problem = Bundles::checkPlugin(staged, s_loaded, s_paths);
+		if (problem.empty())
+		{
+			problem = PluginPackage::replace(staged, s_paths.plugins);
+		}
+		std::error_code ec;
+		std::filesystem::remove_all(staged.parent_path(), ec);
+		return problem;
 	}
 
 	const std::vector<LoadIssue>& getIssues()

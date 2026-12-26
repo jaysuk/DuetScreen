@@ -811,6 +811,8 @@ From [UsbSource.cpp](../src/UI/Xml/Data/UsbSource.cpp).
 | `source.usb.installing` | int | 1 while an update is installed: a dialog holds the screen until it restarts, or says why it couldn't |
 | `source.usb.install_text` | text | What installing the update is doing, or why it couldn't |
 | `source.usb.install_failed` | int | 1 if the update couldn't be installed, else 0 |
+| `source.usb.plugin` | int | Installing it as a plugin (actions.usb.install_plugin): 0 hidden (not a *.dsplugin), 1 disabled (being checked or installed, done, or refused: see `plugin_text`), 2 usable |
+| `source.usb.plugin_text` | text | What the plugin is, or how installing it went |
 
 ## Global actions
 
@@ -904,6 +906,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.usb.cancel_upload` | Cancel the upload from a USB drive that is going (source.usb.uploading): what was written of it is deleted | [UsbActions.cpp](../src/UI/Presenters/FileBrowser/UsbActions.cpp) |
 | `actions.usb.destination` | Upload the USB file dialog's file to the folder `arg`: 0 jobs, 1 macros, 2 system, 3 firmware (source.usb.destination) | [UsbActions.cpp](../src/UI/Presenters/FileBrowser/UsbActions.cpp) |
 | `actions.usb.install` | Update the screen with the USB file dialog's file, an update archive found installable (source.usb.update); a dialog holds the screen until it restarts | [UsbActions.cpp](../src/UI/Presenters/FileBrowser/UsbActions.cpp) |
+| `actions.usb.install_plugin` | Install the USB file dialog's file, a plugin found acceptable (source.usb.plugin), and build the UI again with it | [UsbActions.cpp](../src/UI/Presenters/FileBrowser/UsbActions.cpp) |
 | `actions.usb.show_upload` | Show the last upload from a USB drive in the USB file dialog: how it is going (with Cancel upload, while it can be), or how it went | [UsbActions.cpp](../src/UI/Presenters/FileBrowser/UsbActions.cpp) |
 | `actions.usb.upload` | Upload the USB file dialog's file to the folder chosen; the dialog shows how it goes (source.usb.upload_state), and the upload carries on if it is closed | [UsbActions.cpp](../src/UI/Presenters/FileBrowser/UsbActions.cpp) |
 

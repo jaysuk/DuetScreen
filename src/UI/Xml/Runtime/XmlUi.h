@@ -69,6 +69,16 @@ namespace UI::Xml
 	 */
 	void eraseUserLayouts();
 
+	/** The folder plugins are installed in */
+	const std::filesystem::path& pluginsFolder();
+
+	/**
+	 * Install the plugin unpacked at `staged` (PluginPackage::unpack()), if it wouldn't be refused when loaded. It takes
+	 * effect at the next reload().
+	 * @return why it wasn't installed, leaving any version there; empty once done
+	 */
+	std::string commitPlugin(const std::filesystem::path& staged);
+
 	/** Problems found by the last load */
 	const std::vector<LoadIssue>& getIssues();
 

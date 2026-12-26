@@ -29,6 +29,8 @@
 #include "UI/Xml/Binding/Subjects.h"
 #include "utils/UpgradeHelper.h"
 #include <cstdint>
+#include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -94,6 +96,9 @@ namespace UI::Xml
 		/** Install the dialog's file, an update, holding the screen until it restarts */
 		void install();
 
+		/** Install the dialog's file, a plugin, and build the UI again with it */
+		void installPlugin();
+
 	  protected:
 		/** Follow the drives coming and going, the printer's folders, and files being written */
 		void onInit() override;
@@ -115,6 +120,14 @@ namespace UI::Xml
 		/** The archive check of the dialog's file `generation` ended with `check` */
 		void updateChecked(uint64_t generation, const UpgradeHelper::UpdateCheck& check);
 
+		/** Offer the dialog's file, a plugin, once it has been read through */
+		void checkPlugin();
+
+		/** The plugin of the dialog's file `generation` was unpacked to `staged`, or `error` says why not */
+		void pluginUnpacked(uint64_t generation,
+							const std::optional<std::filesystem::path>& staged,
+							std::string error);
+
 		/** The upload was read through, and is being sent */
 		void uploadStarted();
 
@@ -129,6 +142,8 @@ namespace UI::Xml
 		uint64_t m_generation = 0;		  // Counts the files the dialog has been about, so late update checks are known
 		bool m_updateInstallable = false; // The dialog's file is an update the screen can install
 		bool m_uploading = false;		  // A file is being read or sent; only one at a time
+		bool m_pluginInstallable = false; ///< The dialog's file is a plugin that can be installed
+		bool m_installingPlugin = false;  ///< A plugin is being unpacked; only one at a time
 		std::string m_uploadName;		  // The last upload's file name, or empty if there has been none
 		std::string m_uploadPath;		  // Its path, on its drive
 		std::string m_uploadFolder;		  // The name of the printer's folder it goes to, e.g. "Jobs"
@@ -150,5 +165,7 @@ namespace UI::Xml
 		IntSubject m_installing;		   // `installing`
 		StringSubject<256> m_installText;  // `install_text`
 		IntSubject m_installFailed;		   // `install_failed`
+		IntSubject m_plugin;			   ///< `plugin`: a FilesSource::Control
+		StringSubject<512> m_pluginText;   ///< `plugin_text`
 	};
 } // namespace UI::Xml

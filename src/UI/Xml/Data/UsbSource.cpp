@@ -3,6 +3,8 @@
  */
 
 #include "UsbSource.h"
+#include "UI/Xml/Runtime/PluginPackage.h"
+#include "UI/Xml/Runtime/XmlUi.h"
 #include "Comm/Connection.h"
 #include "Comm/FileContents.h"
 #include "Debug.h"
@@ -114,6 +116,11 @@ namespace UI::Xml
 				"1 while an update is installed: a dialog holds the screen until it restarts, or says why it couldn't");
 		f.field("install_text", m_installText, "What installing the update is doing, or why it couldn't");
 		f.field("install_failed", m_installFailed, "1 if the update couldn't be installed, else 0");
+		f.field("plugin",
+				m_plugin,
+				"Installing it as a plugin (actions.usb.install_plugin): 0 hidden (not a *.dsplugin), 1 disabled (being "
+				"checked or installed, done, or refused: see `plugin_text`), 2 usable");
+		f.field("plugin_text", m_pluginText, "What the plugin is, or how installing it went");
 	}
 
 	void UsbSource::onInit()
@@ -207,6 +214,7 @@ namespace UI::Xml
 			show(m_update, FilesSource::Control::Hidden);
 			m_updateText.set("");
 		}
+		checkPlugin();
 		showAllowed();
 		m_dialog.set("file");
 	}
@@ -422,6 +430,115 @@ namespace UI::Xml
 											  usb.m_installFailed.set(1);
 										  }
 									  });
+	}
+
+	void UsbSource::checkPlugin()
+	{
+		m_pluginInstallable = false;
+		if (!PluginPackage::looksLikePlugin(m_path))
+		{
+			show(m_plugin, FilesSource::Control::Hidden);
+			m_pluginText.set("");
+			return;
+		}
+		show(m_plugin, FilesSource::Control::Disabled);
+		m_pluginText.set(_("usb.plugin_checking"));
+		std::weak_ptr<DataSource> self = weak_from_this();
+		std::thread(
+			[self, generation = m_generation, path = m_path]
+			{
+				tracy::SetThreadName("Plugin check");
+				std::string error;
+				const std::optional<PluginPackage::Info> info = PluginPackage::inspect(path, error);
+				auto source = self.lock();
+				if (!source)
+				{
+					return;
+				}
+				UI_LOCK();
+				auto& usb = static_cast<UsbSource&>(*source);
+				if (generation != usb.m_generation)
+				{
+					return; // the dialog is about another file now
+				}
+				if (!info)
+				{
+					usb.m_pluginText.set(_("usb.plugin_refused", error));
+					return;
+				}
+				std::string text = fmt::format("{:s} {:s}", info->name, info->version);
+				if (!info->author.empty())
+				{
+					text += fmt::format(" ({:s})", info->author);
+				}
+				if (!info->description.empty())
+				{
+					text += "\n" + info->description;
+				}
+				const std::string installed = PluginPackage::installedVersion(pluginsFolder(), info->id);
+				if (!installed.empty())
+				{
+					text += "\n" + std::string(_("usb.plugin_replaces", installed));
+				}
+				// First, so that a long description can't push it off the end
+				usb.m_pluginText.set(fmt::format("{:s}\n{:s}", std::string(_("usb.plugin_warning")), text));
+				usb.m_pluginInstallable = true;
+				show(usb.m_plugin, FilesSource::Control::Usable);
+			})
+			.detach();
+	}
+
+	void UsbSource::installPlugin()
+	{
+		ZoneScoped;
+		if (m_dialog.get() != "file" || !m_pluginInstallable || m_installingPlugin)
+		{
+			return;
+		}
+		m_installingPlugin = true;
+		m_pluginInstallable = false;
+		show(m_plugin, FilesSource::Control::Disabled);
+		m_pluginText.set(_("usb.plugin_installing"));
+		std::weak_ptr<DataSource> self = weak_from_this();
+		std::thread(
+			[self, generation = m_generation, path = m_path, plugins = pluginsFolder()]
+			{
+				tracy::SetThreadName("Plugin install");
+				std::string error;
+				const auto staged = PluginPackage::unpack(path, plugins, error);
+				if (auto source = self.lock())
+				{
+					static_cast<UsbSource&>(*source).pluginUnpacked(generation, staged, std::move(error));
+				}
+			})
+			.detach();
+	}
+
+	void UsbSource::pluginUnpacked(uint64_t generation,
+								   const std::optional<std::filesystem::path>& staged,
+								   std::string error)
+	{
+		ZoneScoped;
+		UI_LOCK();
+		m_installingPlugin = false;
+		if (staged)
+		{
+			error = commitPlugin(*staged);
+		}
+		if (error.empty())
+		{
+			// Building the UI again takes down the widgets, so not from inside one of their events
+			lv_async_call([](void*) { reload(); }, nullptr);
+		}
+		else
+		{
+			LOG_WARN("Couldn't install a plugin: {:s}", error);
+		}
+		if (generation == m_generation)
+		{
+			m_pluginText.set(error.empty() ? std::string(_("usb.plugin_installed"))
+										   : std::string(_("usb.plugin_refused", error)));
+		}
 	}
 
 	void UsbSource::driveChanged()

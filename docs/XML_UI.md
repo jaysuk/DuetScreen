@@ -176,6 +176,8 @@ A **plugin** is a bundle in its own folder, `/boot/ui-plugins/<id>/` on the scre
 
 A plugin can still send any G-code, so trust it as you would a macro from the same author.
 
+To install one from a USB drive, pack its folder's contents, `manifest.json` at the top, as `<id>-<version>.dsplugin` (a `.tar.gz`, at most 16 MiB and 500 files, no links), tap it under **Files → USB drive** and choose **Install plugin**. The manifest can give `name`, `version`, `author` and `description` for the dialog to show. It is unpacked aside and renamed into place, so a failed or interrupted install leaves the version there before.
+
 **Safe mode.** While `/boot/ui/` holds a file called `SAFE_MODE`, only the built-in bundle is loaded, and changes made on the screen aren't saved. If a user bundle makes the screen unusable, put an empty `SAFE_MODE` file on the card from a computer, then remove the bundle.
 
 ### Example: change how every fan is shown

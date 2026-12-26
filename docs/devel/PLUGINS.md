@@ -1,6 +1,6 @@
 # Plugins (proposal)
 
-Status: a proposal for discussion. Only stage 1, the plugin folder, is built, and the extension points it adds need the maintainer's agreement first.
+Status: a proposal for discussion. Only the plugin folder and installing from USB are built, and the extension points it adds need the maintainer's agreement first.
 
 ## Aim
 

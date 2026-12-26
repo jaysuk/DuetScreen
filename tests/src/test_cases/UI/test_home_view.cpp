@@ -1356,6 +1356,35 @@ TEST_F(TestHomeView, AUsbFileIsOfferedForUploadToTheFolderItsKindGoesIn)
 	EXPECT_EQ(openUsbDialog(), nullptr);
 }
 
+TEST_F(TestHomeView, APluginOnAUsbDriveIsCheckedAndInstalled)
+{
+	const std::filesystem::path drive = plugInUsbDrive();
+	writeArchive(drive / "demo.dsplugin",
+				 {{"manifest.json",
+				   R"({"id": "demo", "name": "Demo", "version": "1.0", "ui_api": "1.0", "components": ["*.xml"]})"},
+				  {"demo_card.xml", R"(<component><view extends="lv_obj"/></component>)"}});
+	writeArchive(drive / "broken.dsplugin", {{"holiday.jpg", "jpeg"}});
+	lv_obj_t* browser = openUsbBrowser();
+
+	lv_obj_send_event(fileItem(browser, "broken.dsplugin"), LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(openUsbDialog(), nullptr);
+	ASSERT_TRUE(waitFor([] { return TestDialogs::text("plugin_text") != _("usb.plugin_checking"); }));
+	EXPECT_NE(TestDialogs::text("plugin_text").find("manifest"), std::string::npos);
+	EXPECT_TRUE(lv_obj_has_state(TestDialogs::find("install_plugin"), LV_STATE_DISABLED));
+	TestDialogs::tap("cancel");
+
+	lv_obj_send_event(fileItem(browser, "demo.dsplugin"), LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(openUsbDialog(), nullptr);
+	ASSERT_TRUE(waitFor([] { return !lv_obj_has_state(TestDialogs::find("install_plugin"), LV_STATE_DISABLED); }));
+	EXPECT_NE(TestDialogs::text("plugin_text").find("Demo 1.0"), std::string::npos);
+	EXPECT_TRUE(lv_obj_has_flag(TestDialogs::find("install"), LV_OBJ_FLAG_HIDDEN)) << "it is no screen update";
+
+	TestDialogs::tap("install_plugin");
+	EXPECT_TRUE(waitFor([] { return UI::Xml::findComponent("demo_card") != nullptr; }))
+		<< "installed, and the UI built again with it";
+	EXPECT_TRUE(UI::Xml::getIssues().empty());
+}
+
 TEST_F(TestHomeView, AScreenUpdateOnAUsbDriveIsCheckedAndInstalled)
 {
 	const std::filesystem::path drive = plugInUsbDrive();
