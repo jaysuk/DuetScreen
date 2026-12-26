@@ -8,6 +8,6 @@ Context: bundles could add themes, but not typefaces or icons, and a user theme 
 
 Options: (a) `fonts` and `icons` file lists in the manifest, like `themes`, and a `title` attribute on `<theme>`; (b) fixed `fonts/` and `icons/` folders that are picked up without being listed; (c) leave these to the built-in assets.
 
-Assumed: (a), with `ui_api` left at 1.0. Older firmware ignores the new keys, so whether this should raise the minor version is also the maintainer's call.
+Assumed: (a), plus `typeface` and `icon_set` attributes on `<theme>`, selected when the user picks the theme and kept until they choose others. `ui_api` is left at 1.0. Older firmware ignores the new keys, so whether this should raise the minor version is also the maintainer's call.
 
 Difficulty: small; done on this branch. Fragility: low. A typeface stays loaded until restart, so removing a font file takes effect only then.

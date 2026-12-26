@@ -75,6 +75,14 @@ namespace UI::Themes
 			{
 				state.theme.title = title;
 			}
+			if (const char* typeface = attr(attrs, "typeface"))
+			{
+				state.theme.typeface = typeface;
+			}
+			if (const char* iconSet = attr(attrs, "icon_set"))
+			{
+				state.theme.iconSet = iconSet;
+			}
 			if (const char* extends = attr(attrs, "extends"))
 			{
 				state.theme.extends = extends;

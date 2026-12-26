@@ -94,8 +94,7 @@ namespace UI::DisplaySettings
 								{
 									return;
 								}
-								theme->setThemeActive();
-								StorageHelper::setData(ID_THEME, theme->getName());
+								theme->choose();
 								Model::get().post<EventType::ThemeChanged>();
 							},
 							.options = [] { return themeTitles(); }});

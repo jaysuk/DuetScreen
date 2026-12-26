@@ -109,6 +109,27 @@ namespace UI::Themes
 			return chain;
 		}
 
+		/** The `member` of theme `name`, else of the nearest theme it extends that sets one; empty if none does */
+		std::string inherited(std::string_view name, std::string ThemeFile::*member)
+		{
+			std::string value;
+			for (const ThemeFile* file : chainOf(name))
+			{
+				if (!(file->*member).empty())
+				{
+					value = file->*member;
+				}
+			}
+			return value;
+		}
+
+		/** Whether there is an icon set called `name` */
+		bool isIconSet(std::string_view name)
+		{
+			const auto sets = getIconSets();
+			return std::find(sets.begin(), sets.end(), name) != sets.end();
+		}
+
 		/** Merge palette, colours, fonts and consts down `chain` */
 		Merged merge(const std::vector<const ThemeFile*>& chain)
 		{
@@ -662,6 +683,28 @@ namespace UI::Themes
 		}
 	}
 
+	void Theme::choose()
+	{
+		ZoneScoped;
+		setThemeActive();
+		StorageHelper::setData(ID_THEME, m_name);
+
+		// Stored here too: setting what is already in use stores nothing, and the stored choice can differ from it when
+		// that one's bundle is missing
+		const std::string typeface = inherited(m_name, &ThemeFile::typeface);
+		if (FontManager::isFontLoaded(typeface))
+		{
+			FontManager::setActiveTypeface(typeface);
+			StorageHelper::setData(ID_FONT, typeface);
+		}
+		const std::string iconSet = inherited(m_name, &ThemeFile::iconSet);
+		if (isIconSet(iconSet))
+		{
+			setIconFolder(iconSet);
+			StorageHelper::setData(ID_ICON_FOLDER, iconSet);
+		}
+	}
+
 	std::string Theme::getDisplayName() const
 	{
 		// The file's own title only: a theme doesn't take the title of the one it extends
@@ -714,6 +757,23 @@ namespace UI::Themes
 				{
 					problems->emplace_back(file.source, problem);
 				}
+			}
+			// Only the file's own names, so a wrong one is reported once, where it is written
+			const auto report = [&](std::string problem)
+			{
+				LOG_WARN("Theme '{:s}': {:s}", name, problem);
+				if (problems)
+				{
+					problems->emplace_back(file.source, std::move(problem));
+				}
+			};
+			if (!file.typeface.empty() && !FontManager::isFontLoaded(file.typeface))
+			{
+				report(fmt::format("there is no typeface '{:s}'", file.typeface));
+			}
+			if (!file.iconSet.empty() && !isIconSet(file.iconSet))
+			{
+				report(fmt::format("there is no icon set '{:s}'", file.iconSet));
 			}
 			if (!file.abstract)
 			{

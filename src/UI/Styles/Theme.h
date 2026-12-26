@@ -83,6 +83,13 @@ namespace UI::Themes
 		/** Build every style and font from this theme and redraw */
 		void setThemeActive();
 
+		/**
+		 * The user picked this theme: make it active and store it, and select the typeface and icon set it (or a theme
+		 * it extends) names, as if the user had. What it doesn't name, or what isn't loaded, stays as it is. Use
+		 * setThemeActive() where the user isn't choosing, so a later choice of typeface or icon set stays.
+		 */
+		void choose();
+
 	  private:
 		std::string m_name; // Theme name
 	};

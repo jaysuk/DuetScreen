@@ -20,7 +20,9 @@
 #include "UI/Widgets/Layout/DsTabs.h"
 #include "UI/Xml/Binding/Globals.h"
 #include "UI/Xml/Binding/History.h"
+#include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Data/PrinterModel.h"
+#include "UI/Xml/Data/SettingsSource.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Om/OmList.h"
@@ -838,6 +840,72 @@ TEST_F(TestXmlUi, ABundleFontNamedLikeABuiltInOneIsReported)
 	ASSERT_EQ(UI::Xml::getIssues().size(), 1u);
 	EXPECT_NE(UI::Xml::getIssues()[0].message.find("already a typeface"), std::string::npos)
 		<< UI::Xml::getIssues()[0].message;
+}
+
+namespace
+{
+	/** Pick theme `name` as the Display settings do */
+	void pickTheme(std::string_view name)
+	{
+		const auto& themes = UI::Themes::getThemes();
+		const auto index = std::distance(themes.begin(), themes.find(name));
+		auto* settings = UI::Xml::DataSources::find<UI::Xml::SettingsSource>();
+		ASSERT_NE(settings, nullptr);
+		ASSERT_TRUE(settings->set("theme", static_cast<float>(index)));
+	}
+
+	constexpr std::string_view LOOK_MANIFEST = R"({"id": "test", "ui_api": "1.0", "themes": ["themes/*.xml"],
+		"fonts": ["fonts/*.ttf"], "icons": ["icons/**/*.png"]})";
+} // namespace
+
+TEST_F(TestXmlUi, PickingAThemeSelectsItsTypefaceAndIconSetUntilAnotherIsChosen)
+{
+	writeFile(bundleFile("manifest.json"), LOOK_MANIFEST);
+	writeFile(bundleFile("themes/look.xml"),
+			  R"(<theme name="look" extends="duetscreen" typeface="BundleFont" icon_set="mine"/>)");
+	// A theme takes the choices of the one it extends
+	writeFile(bundleFile("themes/child.xml"), R"(<theme name="child" extends="look"/>)");
+	writeFile(bundleFile("icons/mine/folder.png"), "png");
+	fs::create_directories(bundleFile("fonts"));
+	fs::copy_file("assets/fonts/OpenSans.ttf", bundleFile("fonts/BundleFont.ttf"));
+	restartWithUserBundles();
+	ASSERT_EQ(UI::Xml::getIssues().size(), 0u);
+
+	pickTheme("child");
+	EXPECT_EQ(UI::FontManager::getActiveTypefaceName(), "BundleFont");
+	EXPECT_EQ(UI::Themes::getIconFolder(), "mine");
+	EXPECT_EQ(StorageHelper::getData(ID_FONT), "BundleFont");
+	EXPECT_EQ(StorageHelper::getData(ID_ICON_FOLDER), "mine");
+
+	// A theme that names neither leaves them alone
+	pickTheme("neon");
+	EXPECT_EQ(UI::FontManager::getActiveTypefaceName(), "BundleFont");
+	EXPECT_EQ(UI::Themes::getIconFolder(), "mine");
+
+	// What the user chooses afterwards stays, also after a restart with the theme that names others
+	pickTheme("look");
+	UI::FontManager::setActiveTypeface("OpenSans");
+	UI::Themes::setIconFolder(DEFAULT_ICON_SET);
+	restartWithUserBundles();
+	EXPECT_EQ(UI::FontManager::getActiveTypefaceName(), "OpenSans");
+	EXPECT_EQ(UI::Themes::getIconFolder(), DEFAULT_ICON_SET);
+}
+
+TEST_F(TestXmlUi, AThemeNamingAMissingTypefaceOrIconSetIsReported)
+{
+	writeFile(bundleFile("manifest.json"), LOOK_MANIFEST);
+	writeFile(bundleFile("themes/look.xml"),
+			  R"(<theme name="look" extends="duetscreen" typeface="Nope" icon_set="nothing"/>)");
+	restartWithUserBundles();
+
+	ASSERT_EQ(UI::Xml::getIssues().size(), 2u);
+	EXPECT_NE(UI::Xml::getIssues()[0].message.find("typeface 'Nope'"), std::string::npos);
+	EXPECT_NE(UI::Xml::getIssues()[1].message.find("icon set 'nothing'"), std::string::npos);
+
+	const std::string typeface = UI::FontManager::getActiveTypefaceName();
+	pickTheme("look");
+	EXPECT_EQ(UI::FontManager::getActiveTypefaceName(), typeface);
+	EXPECT_EQ(UI::Themes::getIconFolder(), DEFAULT_ICON_SET);
 }
 
 TEST_F(TestXmlUi, DoubleStarFolderFindsComponentsInEveryFolderBelow)

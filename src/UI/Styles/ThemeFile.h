@@ -55,6 +55,8 @@ namespace UI::Themes
 	{
 		std::string name;			  // Theme name
 		std::string title;			  // Name shown to users; empty to translate theme.id.<name>
+		std::string typeface;		  // Typeface selected when the user picks the theme; empty for none
+		std::string iconSet;		  // Icon set selected when the user picks the theme; empty for none
 		std::string extends;		  // Parent theme, or empty
 		bool abstract = false;		  // Only a parent for other themes; never shown to users
 		std::filesystem::path source; // File it was read from
