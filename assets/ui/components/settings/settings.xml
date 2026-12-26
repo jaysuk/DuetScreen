@@ -39,7 +39,14 @@
 					</ds_pages>
 				</ds_tabs-tab>
 				<ds_tabs-tab name="system" icon="settings_system.png" title_tag="tr.settings.tabs.system">
-					<ds_view name="settings_system" view="settings_system" shown="true"/>
+					<ds_pages name="system_pages" width="100%" height="100%">
+						<ds_pages-page name="system" title_tag="tr.settings.tabs.system">
+							<ds_view name="settings_system" view="settings_system" shown="true"/>
+						</ds_pages-page>
+						<ds_pages-page name="plugins" title_tag="tr.plugins.title">
+							<ds_view name="settings_plugins" view="settings_plugins" shown="true"/>
+						</ds_pages-page>
+					</ds_pages>
 				</ds_tabs-tab>
 				<ds_tabs-tab name="developer" icon="settings_developer.png" title_tag="tr.settings.tabs.developer" end="true">
 					<ds_view name="settings_developer" view="settings_developer" shown="true"/>

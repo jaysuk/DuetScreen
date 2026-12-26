@@ -167,6 +167,7 @@
 			<xs:enumeration value="row.detail"/>
 			<xs:enumeration value="row.direction_hint"/>
 			<xs:enumeration value="row.directions"/>
+			<xs:enumeration value="row.enabled"/>
 			<xs:enumeration value="row.extruders"/>
 			<xs:enumeration value="row.fans"/>
 			<xs:enumeration value="row.fault"/>
@@ -378,6 +379,8 @@
 			<xs:enumeration value="source.move.speed_text"/>
 			<xs:enumeration value="source.move.speed_top"/>
 			<xs:enumeration value="source.navigation.screen"/>
+			<xs:enumeration value="source.plugins.count"/>
+			<xs:enumeration value="source.plugins.list"/>
 			<xs:enumeration value="source.response.count"/>
 			<xs:enumeration value="source.screen.portrait"/>
 			<xs:enumeration value="source.settings.adb"/>
@@ -552,6 +555,7 @@
 			<xs:enumeration value="source.files.recent"/>
 			<xs:enumeration value="source.jog.distance.choices"/>
 			<xs:enumeration value="source.jog.feedrate.choices"/>
+			<xs:enumeration value="source.plugins.list"/>
 			<xs:enumeration value="source.simulator.axes"/>
 			<xs:enumeration value="source.simulator.extruders"/>
 			<xs:enumeration value="source.simulator.fans"/>
@@ -622,6 +626,8 @@
 			<xs:enumeration value="actions.navigation.home"/>
 			<xs:enumeration value="actions.navigation.open"/>
 			<xs:enumeration value="actions.navigation.open_page"/>
+			<xs:enumeration value="actions.plugins.remove"/>
+			<xs:enumeration value="actions.plugins.toggle"/>
 			<xs:enumeration value="actions.selector.decrement"/>
 			<xs:enumeration value="actions.selector.edit"/>
 			<xs:enumeration value="actions.selector.edit_choice"/>
@@ -989,6 +995,8 @@
 			<xs:enumeration value="settings_general"/>
 			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
+			<xs:enumeration value="settings_plugin"/>
+			<xs:enumeration value="settings_plugins"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
 			<xs:enumeration value="settings_simulator_choice"/>
@@ -1184,6 +1192,8 @@
 			<xs:enumeration value="settings_general"/>
 			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
+			<xs:enumeration value="settings_plugin"/>
+			<xs:enumeration value="settings_plugins"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
 			<xs:enumeration value="settings_simulator_choice"/>
@@ -1441,6 +1451,8 @@
 			<xs:enumeration value="settings_general"/>
 			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
+			<xs:enumeration value="settings_plugin"/>
+			<xs:enumeration value="settings_plugins"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
 			<xs:enumeration value="settings_simulator_choice"/>
@@ -2324,6 +2336,15 @@
 			<xs:enumeration value="tr.object_cancel.resume_named"/>
 			<xs:enumeration value="tr.object_cancel.title"/>
 			<xs:enumeration value="tr.object_cancel.to_print"/>
+			<xs:enumeration value="tr.plugins.installed"/>
+			<xs:enumeration value="tr.plugins.manage"/>
+			<xs:enumeration value="tr.plugins.not_loaded"/>
+			<xs:enumeration value="tr.plugins.remove"/>
+			<xs:enumeration value="tr.plugins.remove_text"/>
+			<xs:enumeration value="tr.plugins.remove_title"/>
+			<xs:enumeration value="tr.plugins.title"/>
+			<xs:enumeration value="tr.plugins.turn_off"/>
+			<xs:enumeration value="tr.plugins.turn_on"/>
 			<xs:enumeration value="tr.settings.advanced"/>
 			<xs:enumeration value="tr.settings.back_up"/>
 			<xs:enumeration value="tr.settings.backup_failed"/>
@@ -18334,6 +18355,23 @@
 	</xs:element>
 	<xs:element name="settings_notifications">
 		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_notifications.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="settings_plugin">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_plugin.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="ds_setting.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="settings_plugins">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_plugins.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>

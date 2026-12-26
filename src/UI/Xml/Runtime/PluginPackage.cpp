@@ -51,6 +51,14 @@ namespace UI::Xml::PluginPackage
 			return it != manifest.end() && it->is_string() ? it->get<std::string>() : std::move(missing);
 		}
 
+		/** Whether `id` names a folder in `plugins` that a plugin could be in: never `.`, `..` or a path */
+		bool isPluginFolder(const fs::path& plugins, const std::string& id)
+		{
+			std::error_code ec;
+			return !plugins.empty() && !id.empty() && !id.starts_with('.') && fs::path(id).filename() == id &&
+				   fs::is_directory(plugins / id, ec);
+		}
+
 		/** What the manifest `text` says, or nullopt with `error` set */
 		std::optional<Info> readInfo(const std::string& text, std::string& error)
 		{
@@ -144,6 +152,73 @@ namespace UI::Xml::PluginPackage
 		std::string error;
 		const std::optional<Info> info = readInfo(text, error);
 		return info ? info->version : std::string();
+	}
+
+	std::vector<Installed> list(const fs::path& plugins)
+	{
+		ZoneScoped;
+		std::vector<Installed> found;
+		std::error_code ec;
+		if (plugins.empty())
+		{
+			return found;
+		}
+		for (auto it = fs::directory_iterator(plugins, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+		{
+			const std::string id = it->path().filename().string();
+			std::error_code lookError;
+			if (!isPluginFolder(plugins, id) || !fs::exists(it->path() / "manifest.json", lookError))
+			{
+				continue;
+			}
+			std::ifstream file(it->path() / "manifest.json");
+			const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+			std::string error;
+			std::optional<Info> info = readInfo(text, error);
+			if (!info || info->id != id)
+			{
+				info = Info{};
+				info->id = id;
+				info->name = id;
+			}
+			found.push_back({std::move(*info), fs::exists(it->path() / DISABLED_FILE, lookError)});
+		}
+		std::sort(found.begin(),
+				  found.end(),
+				  [](const Installed& a, const Installed& b) { return a.info.id < b.info.id; });
+		return found;
+	}
+
+	bool setDisabled(const fs::path& plugins, const std::string& id, bool disabled)
+	{
+		if (!isPluginFolder(plugins, id))
+		{
+			return false;
+		}
+		const fs::path marker = plugins / id / DISABLED_FILE;
+		std::error_code ec;
+		if (!disabled)
+		{
+			fs::remove(marker, ec);
+		}
+		else if (!std::ofstream(marker))
+		{
+			return false;
+		}
+		::sync();
+		return !ec;
+	}
+
+	bool remove(const fs::path& plugins, const std::string& id)
+	{
+		if (!isPluginFolder(plugins, id))
+		{
+			return false;
+		}
+		std::error_code ec;
+		fs::remove_all(plugins / id, ec);
+		::sync();
+		return !ec;
 	}
 
 	std::optional<fs::path> unpack(const fs::path& path, const fs::path& plugins, std::string& error)

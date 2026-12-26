@@ -172,3 +172,31 @@ TEST_F(TestPluginInstall, AnInterruptedReplaceIsPutBack)
 	EXPECT_FALSE(fs::exists(plugins() / ".old"));
 	EXPECT_FALSE(fs::exists(plugins() / ".staging"));
 }
+
+TEST_F(TestPluginInstall, PluginsAreListedTurnedOffAndRemoved)
+{
+	start();
+	ASSERT_EQ(install(demo()), "");
+	start();
+	ASSERT_NE(UI::Xml::findComponent("demo_card"), nullptr);
+	auto plugins_ = PluginPackage::list(plugins());
+	ASSERT_EQ(plugins_.size(), 1u);
+	EXPECT_EQ(plugins_[0].info.name, "Demo");
+	EXPECT_FALSE(plugins_[0].disabled);
+
+	ASSERT_TRUE(PluginPackage::setDisabled(plugins(), "demo", true));
+	start();
+	EXPECT_EQ(UI::Xml::findComponent("demo_card"), nullptr) << "off, and still off after a restart";
+	EXPECT_TRUE(PluginPackage::list(plugins())[0].disabled);
+	EXPECT_TRUE(UI::Xml::getIssues().empty());
+
+	ASSERT_TRUE(PluginPackage::setDisabled(plugins(), "demo", false));
+	start();
+	EXPECT_NE(UI::Xml::findComponent("demo_card"), nullptr);
+
+	EXPECT_FALSE(PluginPackage::remove(plugins(), ".."));
+	EXPECT_FALSE(PluginPackage::remove(plugins(), "other"));
+	ASSERT_TRUE(PluginPackage::remove(plugins(), "demo"));
+	EXPECT_TRUE(PluginPackage::list(plugins()).empty());
+	EXPECT_TRUE(fs::exists(m_dir));
+}

@@ -3,6 +3,7 @@
  */
 
 #include "Bundles.h"
+#include "PluginPackage.h"
 #include "UI/Styles/Styles.h"
 #include "Debug.h"
 #include "JsonFields.h"
@@ -146,7 +147,11 @@ namespace UI::Xml::Bundles
 				}
 				for (const auto& dir : userBundles(paths.plugins))
 				{
-					loadBundle(dir, false, true);
+					std::error_code disabledError;
+					if (!std::filesystem::exists(dir / PluginPackage::DISABLED_FILE, disabledError))
+					{
+						loadBundle(dir, false, true);
+					}
 				}
 				for (const auto& dir : userBundles(paths.user))
 				{

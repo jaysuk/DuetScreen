@@ -117,6 +117,17 @@
       "confirm_unload_title": "Scaricare {:s}?",
       "confirm_unload_text": "{:s} scarica {:s}."
     },
+    "plugins": {
+      "title": "Plugin",
+      "manage": "Plugin installati",
+      "installed": "Installati",
+      "turn_on": "Attiva",
+      "turn_off": "Disattiva",
+      "remove": "Rimuovi",
+      "remove_title": "Rimuovi plugin",
+      "remove_text": "Rimuovere il plugin {:s} dallo schermo?",
+      "not_loaded": "Non caricato: {:s}"
+    },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
       "title": "Chiavetta USB",
       "no_drive": "Inserisci una chiavetta USB nello schermo per vederne i file",

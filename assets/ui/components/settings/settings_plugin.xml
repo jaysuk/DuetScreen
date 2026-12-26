@@ -1,0 +1,26 @@
+<!--
+  One plugin installed, a row of Settings > System > Plugins: its name and version, its author or why it didn't load,
+  whether it is on (tapping turns it off or on), and removing it.
+
+  Fields:   a plugins row (src/UI/Xml/Data/PluginsSource.h)
+  Actions:  actions.plugins.* (src/UI/Presenters/Settings/PluginsActions.h)
+-->
+<component>
+	<view extends="ds_setting" bind_title="row.title" bind_hint="row.detail">
+		<ds_button name="enable" translation_tag="tr.plugins.turn_on">
+			<style name="setting_control"/>
+			<bind_flag_if_eq subject="row.enabled" flag="hidden" ref_value="1"/>
+			<action trigger="clicked" name="actions.plugins.toggle" arg="{row.id}"/>
+		</ds_button>
+		<ds_button name="disable" translation_tag="tr.plugins.turn_off">
+			<style name="setting_control"/>
+			<bind_flag_if_eq subject="row.enabled" flag="hidden" ref_value="0"/>
+			<action trigger="clicked" name="actions.plugins.toggle" arg="{row.id}"/>
+		</ds_button>
+		<ds_button name="remove" translation_tag="tr.plugins.remove">
+			<style name="setting_control"/>
+			<style name="danger_btn"/>
+			<action trigger="clicked" name="actions.plugins.remove" arg="{row.id}"/>
+		</ds_button>
+	</view>
+</component>

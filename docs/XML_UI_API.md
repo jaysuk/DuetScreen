@@ -507,6 +507,25 @@ From [NavigationSource.cpp](../src/UI/Xml/Data/NavigationSource.cpp).
 | --- | --- | --- |
 | `source.navigation.screen` | text | Name of the open screen, or empty when the home screens are showing |
 
+### plugins
+
+From [PluginsSource.cpp](../src/UI/Xml/Data/PluginsSource.cpp).
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `source.plugins.count` | int | How many plugins are installed |
+| `source.plugins.list` | list | The plugins installed, in id order |
+
+Each row of `source.plugins.list`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.id` | text | The plugin's id (actions.plugins.toggle, actions.plugins.remove) |
+| `row.title` | text | Its name and version, e.g. "Sliders 1.0" |
+| `row.detail` | text | Its author, or why it didn't load |
+| `row.enabled` | int | 1 if it is turned on, else 0 |
+
 ### response
 
 From [ResponseSource.cpp](../src/UI/Xml/Data/ResponseSource.cpp).
@@ -871,6 +890,8 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.navigation.home` | Close every screen and show the home screens | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
 | `actions.navigation.open` | Open the screen registered as `arg`, e.g. `arg="control"`; `arg="files/jobs"` opens it on its tab called `jobs`. Offered to users for their widgets' action settings, as `tr.actions.navigation_open`. | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
 | `actions.navigation.open_page` | Open the page called `arg` in the <ds_pages> around the widget, e.g. `arg="colours"` | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
+| `actions.plugins.remove` | Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI again | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
+| `actions.plugins.toggle` | Turn the plugin whose id is `arg` on or off, and build the UI again | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.selector.decrement` | Step the selector named by `arg` (its id, e.g. `jog.distance`) down | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.selector.edit` | Ask for a value for the selector named by `arg` (its id) with a number pad | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.selector.edit_choice` | Ask for a new value for the preset with a number pad, and use it. From a row of a selector's `choices`. | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
@@ -3331,7 +3352,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `babystep_dialog` |  |  | `home` | [babystep_dialog.xml](../assets/ui/components/modals/babystep_dialog.xml) |
 | `card_view` |  | `view`, `presenter` | `babystep`, `extrude`, `job_status`, `jobs`, `macros` | [card_view.xml](../assets/ui/components/common/card_view.xml) |
 | `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_current`, `tools_tile` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
-| `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
+| `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_system`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
 | [`console`](#console) | `gcode_reference` |  | `home`, `console` | [console.xml](../assets/ui/components/console/console.xml) |
 | `console_command_list` | `gcode_reference` |  | `console_command_list` | [console_command_list.xml](../assets/ui/components/console/console_command_list.xml) |
 | `console_gcode` |  |  | `console`, `console_command_list` | [console_gcode.xml](../assets/ui/components/console/console_gcode.xml) |
@@ -3456,6 +3477,8 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`settings_general`](#settings) |  |  | `settings` | [settings_general.xml](../assets/ui/components/settings/settings_general.xml) |
 | `settings_jog_direction` |  |  | `settings_general` | [settings_jog_direction.xml](../assets/ui/components/settings/settings_jog_direction.xml) |
 | [`settings_notifications`](#settings_notifications) |  |  | `settings` | [settings_notifications.xml](../assets/ui/components/settings/settings_notifications.xml) |
+| `settings_plugin` |  |  | `settings_plugins` | [settings_plugin.xml](../assets/ui/components/settings/settings_plugin.xml) |
+| [`settings_plugins`](#settings_plugins) |  |  | `settings` | [settings_plugins.xml](../assets/ui/components/settings/settings_plugins.xml) |
 | [`settings_simulator`](#settings_simulator) |  |  | `settings` | [settings_simulator.xml](../assets/ui/components/settings/settings_simulator.xml) |
 | `settings_simulator_axis` |  |  | `settings_simulator` | [settings_simulator_axis.xml](../assets/ui/components/settings/settings_simulator_axis.xml) |
 | `settings_simulator_choice` |  |  | `settings_simulator_tool` | [settings_simulator_choice.xml](../assets/ui/components/settings/settings_simulator_choice.xml) |
@@ -3617,6 +3640,10 @@ Also shows `settings_wifi`.
 #### settings_notifications
 
 ![settings_notifications](../tests/ref_imgs/xml_ui_api/views/settings_notifications.png)
+
+#### settings_plugins
+
+![settings_plugins](../tests/ref_imgs/xml_ui_api/views/settings_plugins.png)
 
 #### settings_simulator
 

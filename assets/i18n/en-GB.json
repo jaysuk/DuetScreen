@@ -118,6 +118,17 @@
       "confirm_unload_title": "Unload {:s}?",
       "confirm_unload_text": "{:s} unloads {:s}."
     },
+    "plugins": {
+      "title": "Plugins",
+      "manage": "Installed plugins",
+      "installed": "Installed",
+      "turn_on": "Turn on",
+      "turn_off": "Turn off",
+      "remove": "Remove",
+      "remove_title": "Remove plugin",
+      "remove_text": "Remove the plugin {:s} from the screen?",
+      "not_loaded": "Not loaded: {:s}"
+    },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
       "title": "USB drive",
       "no_drive": "Plug a USB drive into the screen to see its files",

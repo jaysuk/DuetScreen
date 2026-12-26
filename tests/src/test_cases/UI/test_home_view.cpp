@@ -34,6 +34,8 @@
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Runtime/Services.h"
+#include "UI/Xml/Data/DataSources.h"
+#include "UI/Xml/Data/PluginsSource.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/Actions.h"
 #include "UI/Xml/View/XmlView.h"
@@ -1383,6 +1385,16 @@ TEST_F(TestHomeView, APluginOnAUsbDriveIsCheckedAndInstalled)
 	EXPECT_TRUE(waitFor([] { return UI::Xml::findComponent("demo_card") != nullptr; }))
 		<< "installed, and the UI built again with it";
 	EXPECT_TRUE(UI::Xml::getIssues().empty());
+
+	auto* source = UI::Xml::DataSources::find<UI::Xml::PluginsSource>();
+	ASSERT_NE(source, nullptr);
+	source->update();
+	source->toggle("demo");
+	EXPECT_TRUE(waitFor([] { return UI::Xml::findComponent("demo_card") == nullptr; })) << "turned off";
+	source->toggle("demo");
+	EXPECT_TRUE(waitFor([] { return UI::Xml::findComponent("demo_card") != nullptr; })) << "turned on";
+	source->remove("demo");
+	EXPECT_TRUE(waitFor([] { return UI::Xml::findComponent("demo_card") == nullptr; })) << "removed";
 }
 
 TEST_F(TestHomeView, AScreenUpdateOnAUsbDriveIsCheckedAndInstalled)

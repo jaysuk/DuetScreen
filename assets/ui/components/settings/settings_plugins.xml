@@ -1,0 +1,18 @@
+<!--
+  The plugins installed (settings_plugin.xml), a page within Settings > System. Plugins are installed from a USB drive
+  in the file browser.
+
+  Data:     source.plugins.* (src/UI/Xml/Data/PluginsSource.h)
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column">
+		<style name="card"/>
+		<style name="setting_page"/>
+
+		<ds_setting_group name="installed" title_tag="tr.plugins.installed">
+			<ds_list name="list" list="source.plugins.list" item="settings_plugin">
+				<style name="setting_list"/>
+			</ds_list>
+		</ds_setting_group>
+	</view>
+</component>

@@ -117,6 +117,17 @@
       "confirm_unload_title": "Descarregar {:s}?",
       "confirm_unload_text": "{:s} descarrega {:s}."
     },
+    "plugins": {
+      "title": "Plugins",
+      "manage": "Plugins instalados",
+      "installed": "Instalados",
+      "turn_on": "Ativar",
+      "turn_off": "Desativar",
+      "remove": "Remover",
+      "remove_title": "Remover plugin",
+      "remove_text": "Remover o plugin {:s} do ecrã?",
+      "not_loaded": "Não carregado: {:s}"
+    },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
       "title": "Pen USB",
       "no_drive": "Ligue uma pen USB ao ecrã para ver os seus ficheiros",

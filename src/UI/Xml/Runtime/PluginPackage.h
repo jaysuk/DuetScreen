@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace UI::Xml::PluginPackage
 {
@@ -31,6 +32,25 @@ namespace UI::Xml::PluginPackage
 		std::string author;
 		std::string description;
 	};
+
+	/** A file in a plugin's folder that turns it off */
+	inline constexpr std::string_view DISABLED_FILE = "DISABLED";
+
+	/** A plugin in the plugin folder */
+	struct Installed
+	{
+		Info info; ///< Its manifest; only the id, the folder's name, if that can't be read
+		bool disabled = false;
+	};
+
+	/** The plugins in `plugins`, in id order */
+	std::vector<Installed> list(const std::filesystem::path& plugins);
+
+	/** Turn plugin `id` on or off, from the next load; false if it couldn't be */
+	bool setDisabled(const std::filesystem::path& plugins, const std::string& id, bool disabled);
+
+	/** Delete plugin `id`; false if it couldn't be */
+	bool remove(const std::filesystem::path& plugins, const std::string& id);
 
 	/** Whether a file called `filename` is offered as a plugin */
 	bool looksLikePlugin(std::string_view filename);

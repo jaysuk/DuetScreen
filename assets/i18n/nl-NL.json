@@ -117,6 +117,17 @@
       "confirm_unload_title": "{:s} ontladen?",
       "confirm_unload_text": "{:s} ontlaadt {:s}."
     },
+    "plugins": {
+      "title": "Plugins",
+      "manage": "Geïnstalleerde plugins",
+      "installed": "Geïnstalleerd",
+      "turn_on": "Inschakelen",
+      "turn_off": "Uitschakelen",
+      "remove": "Verwijderen",
+      "remove_title": "Plugin verwijderen",
+      "remove_text": "De plugin {:s} van het scherm verwijderen?",
+      "not_loaded": "Niet geladen: {:s}"
+    },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
       "title": "USB-stick",
       "no_drive": "Steek een USB-stick in het scherm om de bestanden te zien",
