@@ -766,6 +766,22 @@ TEST_F(TestXmlUi, AManifestWithAFieldOfTheWrongTypeIsReportedNotLoaded)
 	}
 }
 
+TEST_F(TestXmlUi, AThemeIsOfferedUnderItsTitle)
+{
+	writeFile(bundleFile("manifest.json"), R"({"id": "test", "ui_api": "1.0", "themes": ["themes/*.xml"]})");
+	writeFile(bundleFile("themes/midnight.xml"), R"(<theme name="midnight" title="Midnight" extends="duetscreen"/>)");
+	restartWithUserBundles();
+
+	ASSERT_EQ(UI::Xml::getIssues().size(), 0u);
+	const auto* titled = UI::Themes::getThemeByName("midnight");
+	ASSERT_NE(titled, nullptr);
+	EXPECT_EQ(titled->getDisplayName(), "Midnight");
+	// Without a title, the built-in themes keep their translated names
+	const auto* builtin = UI::Themes::getThemeByName("neon");
+	ASSERT_NE(builtin, nullptr);
+	EXPECT_EQ(builtin->getDisplayName(), i18n::translate("theme.id.neon"));
+}
+
 TEST_F(TestXmlUi, DoubleStarFolderFindsComponentsInEveryFolderBelow)
 {
 	writeFile(bundleFile("manifest.json"), R"({"id": "test", "ui_api": "1.0", "components": ["components/**/*.xml"]})");

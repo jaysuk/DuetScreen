@@ -10,6 +10,7 @@
 #include "UI/Lvgl/LvObj.h"
 #include "UI/Styles/UiSize.h"
 #include "helix_xml.h"
+#include "i18n/i18n.h"
 #include "src/xml/lv_xml_base_types.h"
 #include "utils/StorageHelper.h"
 #include <algorithm>
@@ -659,6 +660,17 @@ namespace UI::Themes
 		{
 			listener();
 		}
+	}
+
+	std::string Theme::getDisplayName() const
+	{
+		// The file's own title only: a theme doesn't take the title of the one it extends
+		const auto it = s_files.find(m_name);
+		if (it != s_files.end() && !it->second.title.empty())
+		{
+			return it->second.title;
+		}
+		return i18n::translate(fmt::format("theme.id.{:s}", m_name));
 	}
 
 	size_t addThemeListener(std::function<void()> listener)

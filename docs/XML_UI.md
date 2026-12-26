@@ -521,7 +521,7 @@ How it is built:
 A theme is an XML file that sets the palette, the fonts (`header`, `normal`, `emphasis`, `subdued`, and `small`, `large`, `xlarge` and `huge` for widgets' text and values) and the properties of every style. Themes extend each other: the built-in ones all extend [base.xml](../assets/ui/themes/base.xml), which defines every style, and change only what makes them different. A user bundle can add a theme, or replace a built-in one by giving it the same name.
 
 ```xml
-<theme name="midnight" extends="duetscreen">
+<theme name="midnight" title="Midnight" extends="duetscreen">
 	<palette primary_hue="300" chroma="0.08">
 		<color name="primary" lightness="+0.1"/>
 	</palette>
@@ -538,6 +538,7 @@ A theme is an XML file that sets the palette, the fonts (`header`, `normal`, `em
 </theme>
 ```
 
+- **Title.** `title` is the name the settings show. Without it they show the translation of `theme.id.<name>`, which only the built-in themes have.
 - **Palette.** Every colour (`bg`, `primary`, `text`, …) is generated from two hues, a chroma and light or dark mode, then the `<color>` adjustments run. Each colour's lightness suits its role, so body text stays readable on a card, a control and an accent whatever the hues; see [Palette.h](../src/UI/Styles/Palette.h). `customisable="true"` lets the user pick the hues in the settings.
 - **Colour has a meaning**, the same in every theme (the top of [base.xml](../assets/ui/themes/base.xml) has the rules): a plain button is a neutral control (`btn`), a button that acts on the machine is filled with the accent (`action_btn`), and a chosen option, the open page or the selected tab is tinted and edged in the accent (`btn_checked`, `tab_btn`), so a choice never looks like an action. A heater's state is the accent when active, the secondary accent on standby, neutral when off and the error colour at fault (`heater_*`, `gauge_*`). A theme changes how these look, not what they mean: a theme that draws actions as outlines (neon) draws its heater states as outlines too.
 - **Both modes.** A customisable theme can be switched between light and dark, so a `<color>` that sets a lightness outright (rather than `+`/`-` it) belongs to one mode: give it `when="light"` or `when="dark"`. [XML_UI_THEMES.md](XML_UI_THEMES.md) pictures each theme in its other mode too.

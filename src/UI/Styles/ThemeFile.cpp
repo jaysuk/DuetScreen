@@ -71,6 +71,10 @@ namespace UI::Themes
 				return;
 			}
 			state.theme.name = name;
+			if (const char* title = attr(attrs, "title"))
+			{
+				state.theme.title = title;
+			}
 			if (const char* extends = attr(attrs, "extends"))
 			{
 				state.theme.extends = extends;

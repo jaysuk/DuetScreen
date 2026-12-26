@@ -58,6 +58,17 @@ namespace UI::DisplaySettings
 			return names;
 		}
 
+		/** The names of the themes as shown, one per line, in the order of themeNames() */
+		std::string themeTitles()
+		{
+			std::vector<std::string> titles;
+			for (const auto& [name, theme] : Themes::getThemes())
+			{
+				titles.push_back(theme->getDisplayName());
+			}
+			return Xml::Settings::lines(titles);
+		}
+
 		/** `items` translated under `prefix`, one per line */
 		std::string translated(const std::vector<std::string>& items, std::string_view prefix)
 		{
@@ -87,7 +98,7 @@ namespace UI::DisplaySettings
 								StorageHelper::setData(ID_THEME, theme->getName());
 								Model::get().post<EventType::ThemeChanged>();
 							},
-							.options = [] { return translated(themeNames(), "theme.id."); }});
+							.options = [] { return themeTitles(); }});
 		Xml::Settings::add(
 			{.name = "font",
 			 .description = "Index of the typeface in use",

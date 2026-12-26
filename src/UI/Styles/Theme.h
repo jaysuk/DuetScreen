@@ -56,6 +56,9 @@ namespace UI::Themes
 		/** The theme's name */
 		std::string_view getName() const { return m_name; }
 
+		/** The name shown to users: the theme file's `title`, else the translation of `theme.id.<name>`. */
+		std::string getDisplayName() const;
+
 		/** Whether the user can choose the palette's hues, chroma and mode (`<palette customisable="true">`) */
 		bool isCustomisable() const;
 
