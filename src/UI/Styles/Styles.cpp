@@ -1203,6 +1203,8 @@ namespace UI::Themes
 	}
 
 	static std::string s_iconFolder(DEFAULT_ICON_SET);
+	// The bundles' icons: set name, then icon file name, to the file
+	static std::map<std::string, std::map<std::string, std::string, std::less<>>, std::less<>> s_bundleIcons;
 
 	void resetIconFolder()
 	{
@@ -1256,6 +1258,13 @@ namespace UI::Themes
 				continue;
 			sets.push_back(it->path().filename().string());
 		}
+		for (const auto& [set, icons] : s_bundleIcons)
+		{
+			if (std::find(sets.begin(), sets.end(), set) == sets.end())
+			{
+				sets.push_back(set);
+			}
+		}
 		if (ec)
 		{
 			LOG_ERROR("Couldn't read all of " ASSETS_FOLDER "icons/: {:s}", ec.message());
@@ -1282,7 +1291,62 @@ namespace UI::Themes
 	{
 		ZoneScoped;
 		UI_LOCK();
-		return fmt::format(ASSETS_FOLDER "icons/{:s}/{:s}", folder, icon_name);
+		std::string builtin = fmt::format(ASSETS_FOLDER "icons/{:s}/{:s}", folder, icon_name);
+		if (s_bundleIcons.empty())
+		{
+			return builtin;
+		}
+		const auto bundleIcon = [icon_name](std::string_view set) -> const std::string*
+		{
+			const auto icons = s_bundleIcons.find(set);
+			if (icons == s_bundleIcons.end())
+			{
+				return nullptr;
+			}
+			const auto icon = icons->second.find(icon_name);
+			return icon == icons->second.end() ? nullptr : &icon->second;
+		};
+		if (const std::string* icon = bundleIcon(folder))
+		{
+			return *icon;
+		}
+		// A bundle's set needn't have every icon: what it lacks comes from the default set
+		std::error_code ec;
+		if (std::filesystem::exists(builtin, ec))
+		{
+			return builtin;
+		}
+		if (const std::string* icon = bundleIcon(DEFAULT_ICON_SET))
+		{
+			return *icon;
+		}
+		return fmt::format(ASSETS_FOLDER "icons/{:s}/{:s}", DEFAULT_ICON_SET, icon_name);
+	}
+
+	void setBundleIcons(const std::vector<std::filesystem::path>& files)
+	{
+		ZoneScoped;
+		UI_LOCK();
+		s_bundleIcons.clear();
+		for (const auto& file : files)
+		{
+			const std::string set = file.parent_path().filename().string();
+			if (set == "examples" || set == "hardware_test")
+			{
+				continue;
+			}
+			s_bundleIcons[set][file.filename().string()] = file.string();
+		}
+
+		// The stored set may be a bundle's, so it can only be chosen now; and the set in use may have gone
+		const auto sets = getIconSets();
+		std::string wanted(StorageHelper::getData(ID_ICON_FOLDER));
+		if (std::find(sets.begin(), sets.end(), wanted) == sets.end())
+		{
+			wanted = DEFAULT_ICON_SET;
+		}
+		s_iconFolder = std::move(wanted);
+		lv_obj_refresh(lv_screen_active());
 	}
 
 	bool iconExists(std::string_view icon_name)

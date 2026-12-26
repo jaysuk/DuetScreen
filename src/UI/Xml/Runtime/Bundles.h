@@ -11,8 +11,13 @@
  *       "components": ["components/fan_row.xml", "screens/main.xml"],
  *       "themes": ["themes/midnight.xml"],
  *       "widgets": ["widgets/fan.json"],
- *       "layouts": ["layouts/dashboard.json"]
+ *       "layouts": ["layouts/dashboard.json"],
+ *       "fonts": ["fonts/Marker.ttf"],
+ *       "icons": ["icons/mine/folder.png"]
  *     }
+ *
+ * A font is offered as a typeface named after its file, and an icon belongs to the icon set named by its folder (see
+ * docs/XML_UI.md).
  *
  * A component's name is its file name without `.xml`, wherever it is in the bundle, so it must be unique in the
  * bundle; a theme's is its `name` attribute (see UI/Styles/Theme.h); a widget's is its file name without
@@ -51,6 +56,12 @@ namespace UI::Xml
 		std::filesystem::path user;	   // Directory of user bundle directories; empty for none
 	};
 
+	/** An icon a bundle brings */
+	struct IconFile
+	{
+		std::filesystem::path file; ///< The image; its folder names the icon set, its file name the icon
+	};
+
 	/** A problem found while loading */
 	struct LoadIssue
 	{
@@ -76,6 +87,8 @@ namespace UI::Xml
 			std::vector<Themes::ThemeFile> themes;						  // Themes read, in load order
 			std::vector<WidgetDef> widgets;								  // Widgets read, in load order
 			std::vector<LayoutFile> layouts;							  // Layouts read, in load order
+			std::vector<std::filesystem::path> fonts; ///< Font files, in load order
+			std::vector<IconFile> icons;			  ///< Icon files, in load order
 			std::vector<LoadIssue> issues;								  // Problems found
 			std::vector<std::filesystem::path> files; // Every file read (manifests and components), for hot reload
 		};

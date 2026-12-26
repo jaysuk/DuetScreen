@@ -143,6 +143,14 @@ A bundle is a directory with a `manifest.json` and component files. A component'
 }
 ```
 
+A user bundle can also bring fonts and icons:
+
+```json
+{ "id": "my-look", "ui_api": "1.0", "themes": ["themes/*.xml"], "fonts": ["fonts/*.ttf"], "icons": ["icons/**/*.png"] }
+```
+
+A font (`.ttf` or `.bin`) is offered under *Settings > Display* as a typeface named after the file; a name already taken is reported and the file ignored. A typeface stays loaded until DuetScreen restarts. An icon belongs to the icon set named by the folder it is in: `icons/material/folder.png` replaces the default set's folder icon, and `icons/mine/folder.png` adds a set called `mine`, which takes the icons it lacks from the default set. Icons are drawn in the theme's colour, as the built-in ones are.
+
 `widgets` and `layouts` are the widgets a user can place and the layouts of the slots; see [Layouts and widgets](#layouts-and-widgets).
 
 An entry is a file, or a file name with one `*` wildcard (`themes/*.xml`). A `**` folder just before the file name also looks in every folder below, so `components/**/*.xml` is every XML file anywhere under `components/`.

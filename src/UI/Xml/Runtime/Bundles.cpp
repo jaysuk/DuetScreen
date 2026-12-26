@@ -270,10 +270,14 @@ namespace UI::Xml::Bundles
 				const Patterns components = JsonFields::field<std::vector<std::string>>(manifest, "components", {});
 				const Patterns widgets = JsonFields::field<std::vector<std::string>>(manifest, "widgets", {});
 				const Patterns layouts = JsonFields::field<std::vector<std::string>>(manifest, "layouts", {});
+				const Patterns fonts = JsonFields::field<std::vector<std::string>>(manifest, "fonts", {});
+				const Patterns icons = JsonFields::field<std::vector<std::string>>(manifest, "icons", {});
 				for (const auto& [kind, list] : {std::pair{"themes", &themes},
 												 std::pair{"components", &components},
 												 std::pair{"widgets", &widgets},
-												 std::pair{"layouts", &layouts}})
+												 std::pair{"layouts", &layouts},
+												 std::pair{"fonts", &fonts},
+												 std::pair{"icons", &icons}})
 				{
 					if (!*list)
 					{
@@ -323,6 +327,22 @@ namespace UI::Xml::Bundles
 					for (const auto& file : expand(dir, pattern))
 					{
 						loadLayout(file, local);
+					}
+				}
+				for (const auto& pattern : *fonts)
+				{
+					for (const auto& file : expand(dir, pattern))
+					{
+						m_result.files.push_back(file);
+						m_result.fonts.push_back(file);
+					}
+				}
+				for (const auto& pattern : *icons)
+				{
+					for (const auto& file : expand(dir, pattern))
+					{
+						m_result.files.push_back(file);
+						m_result.icons.push_back({file});
 					}
 				}
 			}

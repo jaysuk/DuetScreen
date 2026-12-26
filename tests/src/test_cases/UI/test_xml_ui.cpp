@@ -10,6 +10,8 @@
 #include "ObjectModel/Utils.h"
 #include "UI/Core/Model.h"
 #include "UI/Core/Navigation.h"
+#include "Storage.h"
+#include "UI/Styles/Font.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
 #include "UI/Widgets/Buttons/Button.h"
@@ -780,6 +782,62 @@ TEST_F(TestXmlUi, AThemeIsOfferedUnderItsTitle)
 	const auto* builtin = UI::Themes::getThemeByName("neon");
 	ASSERT_NE(builtin, nullptr);
 	EXPECT_EQ(builtin->getDisplayName(), i18n::translate("theme.id.neon"));
+}
+
+TEST_F(TestXmlUi, ABundleIconReplacesTheBuiltInOne)
+{
+	writeFile(bundleFile("manifest.json"), R"({"id": "test", "ui_api": "1.0", "icons": ["icons/**/*.png"]})");
+	writeFile(bundleFile("icons/material/folder.png"), "png");
+	restartWithUserBundles();
+
+	ASSERT_EQ(UI::Xml::getIssues().size(), 0u);
+	EXPECT_EQ(UI::Themes::getFixedIconPath("material", "folder.png"),
+			  bundleFile("icons/material/folder.png").string());
+	EXPECT_EQ(UI::Themes::getFixedIconPath("material", "tools.png"), "assets/icons/material/tools.png");
+}
+
+TEST_F(TestXmlUi, ABundleIconSetIsOfferedAndFallsBackToTheDefaultSet)
+{
+	writeFile(bundleFile("manifest.json"), R"({"id": "test", "ui_api": "1.0", "icons": ["icons/**/*.png"]})");
+	writeFile(bundleFile("icons/mine/folder.png"), "png");
+	StorageHelper::setData(ID_ICON_FOLDER, "mine");
+	restartWithUserBundles();
+
+	const auto sets = UI::Themes::getIconSets();
+	EXPECT_NE(std::find(sets.begin(), sets.end(), "mine"), sets.end());
+	EXPECT_EQ(UI::Themes::getIconFolder(), "mine") << "the stored set is used once its bundle has loaded";
+	EXPECT_EQ(UI::Themes::getIconPath("folder.png"), bundleFile("icons/mine/folder.png").string());
+	EXPECT_EQ(UI::Themes::getIconPath("tools.png"), "assets/icons/material/tools.png");
+
+	// With the bundle gone, the default set is used
+	fs::remove_all(m_userDir);
+	restartWithUserBundles();
+	EXPECT_EQ(UI::Themes::getIconFolder(), DEFAULT_ICON_SET);
+}
+
+TEST_F(TestXmlUi, ABundleFontIsOfferedAsATypeface)
+{
+	writeFile(bundleFile("manifest.json"), R"({"id": "test", "ui_api": "1.0", "fonts": ["fonts/*.ttf"]})");
+	fs::create_directories(bundleFile("fonts"));
+	fs::copy_file("assets/fonts/OpenSans.ttf", bundleFile("fonts/BundleFont.ttf"));
+	StorageHelper::setData(ID_FONT, "BundleFont");
+	restartWithUserBundles();
+
+	ASSERT_EQ(UI::Xml::getIssues().size(), 0u);
+	EXPECT_TRUE(UI::FontManager::isFontLoaded("BundleFont"));
+	EXPECT_EQ(UI::FontManager::getActiveTypefaceName(), "BundleFont");
+}
+
+TEST_F(TestXmlUi, ABundleFontNamedLikeABuiltInOneIsReported)
+{
+	writeFile(bundleFile("manifest.json"), R"({"id": "test", "ui_api": "1.0", "fonts": ["fonts/*.ttf"]})");
+	fs::create_directories(bundleFile("fonts"));
+	fs::copy_file("assets/fonts/OpenSans.ttf", bundleFile("fonts/OpenSans.ttf"));
+	restartWithUserBundles();
+
+	ASSERT_EQ(UI::Xml::getIssues().size(), 1u);
+	EXPECT_NE(UI::Xml::getIssues()[0].message.find("already a typeface"), std::string::npos)
+		<< UI::Xml::getIssues()[0].message;
 }
 
 TEST_F(TestXmlUi, DoubleStarFolderFindsComponentsInEveryFolderBelow)

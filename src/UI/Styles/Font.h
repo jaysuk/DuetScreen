@@ -8,6 +8,9 @@
 #pragma once
 
 #include "lvgl/lvgl.h"
+#include <expected>
+#include <filesystem>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -32,6 +35,18 @@ namespace UI::FontManager
 	};
 
 	void init();
+
+	/**
+	 * Load a font file (.ttf or .bin) as a typeface named after the file. Loading the same file again does nothing.
+	 * A typeface stays loaded until the program ends, as styles may be using it.
+	 *
+	 * @param path The font file
+	 * @return Nothing, or why the font wasn't added
+	 */
+	[[nodiscard]] std::expected<void, std::string> addFont(const std::filesystem::path& path);
+
+	/** Make the stored typeface the active one if it is loaded, without redrawing: for before the themes are built. */
+	void restoreStoredTypeface();
 	Font createFont(const std::string& typeface, uint32_t size, uint32_t style = LV_FREETYPE_FONT_STYLE_NORMAL);
 
 	const std::vector<std::string>& getLoadedFontNames();

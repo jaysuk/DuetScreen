@@ -17,6 +17,8 @@
 #include "UI/Styles/UiSize.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Binding/Constants.h"
+#include "UI/Styles/Font.h"
+#include "UI/Styles/Styles.h"
 #include "UI/Xml/Binding/Globals.h"
 #include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Dialogs/DialogActions.h"
@@ -51,6 +53,22 @@ namespace UI::Xml
 			ZoneScoped;
 			s_loaded = Bundles::loadAll(s_paths);
 			HotReload::watch(s_loaded.files);
+
+			// Fonts and icons come before the themes, which are built with the chosen typeface
+			for (const auto& font : s_loaded.fonts)
+			{
+				if (auto added = FontManager::addFont(font); !added)
+				{
+					s_loaded.issues.push_back({font, added.error()});
+				}
+			}
+			FontManager::restoreStoredTypeface();
+			std::vector<std::filesystem::path> icons;
+			for (const auto& icon : s_loaded.icons)
+			{
+				icons.push_back(icon.file);
+			}
+			Themes::setBundleIcons(icons);
 
 			// Themes can only be checked once all are loaded: a theme's parent may come from another bundle
 			std::vector<std::pair<std::filesystem::path, std::string>> themeProblems;
@@ -169,6 +187,7 @@ namespace UI::Xml
 		LayoutLibrary::setFolder({});
 		WidgetCatalogue::set({});
 		Themes::clearThemes();
+		Themes::setBundleIcons({});
 		Globals::clear();
 		Actions::deinit();
 		lv_xml_deinit();

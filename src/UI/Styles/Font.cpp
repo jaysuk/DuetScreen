@@ -11,6 +11,8 @@
 #include "UI/Styles/Styles.h"
 #include "utils/StorageHelper.h"
 #include <filesystem>
+#include <fmt/format.h>
+#include <map>
 
 #define FONTS_FOLDER ASSETS_FOLDER "fonts/"
 #define FONT_MANAGER_STATIC_BOLD 0
@@ -20,6 +22,7 @@ namespace UI::FontManager
 	static lv_font_manager_t* s_fontManager = nullptr;
 	static std::vector<std::string> s_loadedFontNames;
 	static std::string s_activeTypeface;
+	static std::map<std::string, std::filesystem::path> s_fontPaths; // Where each loaded typeface came from
 
 	Font::Font(const lv_font_t* font)
 		: m_font(font)
@@ -80,43 +83,77 @@ namespace UI::FontManager
 				continue;
 			}
 			const auto& path = it->path();
-			const std::string name = path.stem().string();
-
-			bool success = false;
-			if (path.extension() == ".bin")
-			{
-				LOG_DBG("Loading .bin font: {:s}", path.filename().c_str());
-				success = lv_font_manager_add_src(s_fontManager, name.c_str(), path.c_str(), &lv_binfont_font_class);
-			}
-			else if (path.extension() == ".ttf")
-			{
-				LOG_DBG("Loading FreeType font: {:s}", path.filename().c_str());
-				success = lv_font_manager_add_src(s_fontManager, name.c_str(), path.c_str(), &lv_freetype_font_class);
-			}
-			else
+			if (path.extension() != ".bin" && path.extension() != ".ttf")
 			{
 				LOG_VERBOSE("Skipping unsupported font file: {:s}", path.filename().c_str());
 				continue;
 			}
-
-			if (!success)
+			if (auto added = addFont(path); !added)
 			{
-				LOG_ERROR("Failed to load font: {:s}", path.c_str());
-				continue;
+				LOG_ERROR("Failed to load font: {:s}: {:s}", path.c_str(), added.error());
 			}
-
-			LOG_VERBOSE("Loaded font: {:s}", name);
-			s_loadedFontNames.push_back(name);
 		}
 		if (ec)
 		{
 			LOG_ERROR("Couldn't read all of {:s}: {:s}", FONTS_FOLDER, ec.message());
 		}
 
-		std::string selected_font(StorageHelper::getData(ID_FONT));
-		if (isFontLoaded(selected_font))
+		restoreStoredTypeface();
+	}
+
+	std::expected<void, std::string> addFont(const std::filesystem::path& path)
+	{
+		ZoneScoped;
+		if (!s_fontManager)
 		{
-			s_activeTypeface = selected_font;
+			return std::unexpected("the font manager isn't running");
+		}
+		const std::string name = path.stem().string();
+		if (const auto it = s_fontPaths.find(name); it != s_fontPaths.end())
+		{
+			if (it->second == path)
+			{
+				return {};
+			}
+			return std::unexpected(fmt::format("there is already a typeface called '{:s}'", name));
+		}
+
+		std::error_code ec;
+		if (!std::filesystem::is_regular_file(path, ec))
+		{
+			return std::unexpected("can't be read");
+		}
+		const lv_font_class_t* fontClass = nullptr;
+		if (path.extension() == ".bin")
+		{
+			fontClass = &lv_binfont_font_class;
+		}
+		else if (path.extension() == ".ttf")
+		{
+			fontClass = &lv_freetype_font_class;
+		}
+		else
+		{
+			return std::unexpected("a font is a .ttf or .bin file");
+		}
+		if (!lv_font_manager_add_src(s_fontManager, name.c_str(), path.c_str(), fontClass))
+		{
+			return std::unexpected("isn't a font that can be loaded");
+		}
+
+		LOG_VERBOSE("Loaded font: {:s}", name);
+		s_loadedFontNames.push_back(name);
+		s_fontPaths.emplace(name, path);
+		return {};
+	}
+
+	void restoreStoredTypeface()
+	{
+		ZoneScoped;
+		std::string stored(StorageHelper::getData(ID_FONT));
+		if (isFontLoaded(stored))
+		{
+			s_activeTypeface = stored;
 		}
 	}
 

@@ -519,6 +519,14 @@ namespace UI::Themes
 	std::string getFixedIconPath(std::string_view folder, std::string_view icon_name);
 	bool iconExists(std::string_view icon_name);
 
+	/**
+	 * Replace the icons the UI bundles bring, then use the stored icon set, or the default one if there is no such
+	 * set. An icon's folder names its set and its file name the icon; a later file replaces an earlier one.
+	 *
+	 * @param files The icon images, in bundle load order
+	 */
+	void setBundleIcons(const std::vector<std::filesystem::path>& files);
+
 #if DEBUG_BORDERS
 	bool isdebugBorderVisible(lv_obj_t* obj);
 	void showDebugBorders(lv_obj_t* obj, const bool show, const bool recursive = true);
