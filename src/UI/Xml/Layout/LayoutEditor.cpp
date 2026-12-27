@@ -5,6 +5,7 @@
 #include "LayoutEditor.h"
 #include "UI/Core/Navigation.h"
 #include "LayoutStore.h"
+#include "PageButtons.h"
 #include "WidgetCatalogue.h"
 #include <algorithm>
 
@@ -12,9 +13,7 @@ namespace UI::Xml
 {
 	namespace
 	{
-		constexpr std::string_view SIDEBAR = "sidebar";
 		constexpr std::string_view DASHBOARD = "dashboard";
-		constexpr std::string_view PAGE_BUTTON = "page_button";
 	} // namespace
 
 	LayoutEditor& LayoutEditor::get()
@@ -263,7 +262,8 @@ namespace UI::Xml
 		const std::string slot = targetSlot();
 		Layout* layout = editable(slot);
 		const WidgetDef* widget = WidgetCatalogue::find(widgetId);
-		if (layout == nullptr || widget == nullptr || !widget->fits(*layout))
+		if (layout == nullptr || widget == nullptr || !widget->fits(*layout) ||
+			(widgetId == PageButtons::WIDGET && !canAddPageButton()))
 		{
 			return std::nullopt;
 		}
@@ -438,6 +438,12 @@ namespace UI::Xml
 		return usable.size();
 	}
 
+	bool LayoutEditor::canAddPageButton() const
+	{
+		const Layout* sidebar = draft(PageButtons::SIDEBAR);
+		return sidebar != nullptr && PageButtons::count(*sidebar) < PageButtons::MAX;
+	}
+
 	std::vector<Layout> LayoutEditor::drafts() const
 	{
 		std::vector<Layout> result;
@@ -557,15 +563,10 @@ namespace UI::Xml
 								.page = LayoutPage{.title = title, .icon = icon}});
 		Layouts::preview(m_drafts.at(slot));
 
-		if (const auto it = m_drafts.find(SIDEBAR); it != m_drafts.end())
+		// With its button, if the sidebar has room; else it is reached from the list of pages
+		if (const auto it = m_drafts.find(PageButtons::SIDEBAR);
+			it != m_drafts.end() && PageButtons::add(it->second, slot))
 		{
-			Layout& sidebar = it->second;
-			LayoutItem button{.id = sidebar.newId(PAGE_BUTTON), .widget = std::string(PAGE_BUTTON)};
-			button.settings["page"] = slot;
-			// Before the buttons that are always there
-			const auto at = std::find_if(
-				sidebar.items.begin(), sidebar.items.end(), [](const LayoutItem& item) { return item.locked; });
-			sidebar.items.insert(at, std::move(button));
 			changed(it->first);
 		}
 		else
@@ -596,19 +597,13 @@ namespace UI::Xml
 		}
 		record();
 		m_drafts.erase(slot);
-		if (m_selection.slot == slot || m_selection.slot == SIDEBAR)
+		if (m_selection.slot == slot || m_selection.slot == PageButtons::SIDEBAR)
 		{
 			m_selection = {};
 		}
-		if (const auto it = m_drafts.find(SIDEBAR); it != m_drafts.end())
+		if (const auto it = m_drafts.find(PageButtons::SIDEBAR); it != m_drafts.end())
 		{
-			std::erase_if(it->second.items,
-						  [&slot](const LayoutItem& item)
-						  {
-							  // "user_1" is the button's default page
-							  return item.widget == PAGE_BUTTON &&
-									 item.settings.value("page", std::string("user_1")) == slot;
-						  });
+			PageButtons::remove(it->second, slot);
 			changed(it->first);
 		}
 		Layouts::hide(slot);

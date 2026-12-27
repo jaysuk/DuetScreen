@@ -58,6 +58,7 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/LayoutEditor.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/LayoutLibrary.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/LayoutStore.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Layout/PageButtons.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/Snap.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Layout/WidgetCatalogue.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Om/Converters.cpp

@@ -148,6 +148,9 @@ namespace UI::Xml
 		/** Whether `slot` is a page the user can rename and delete: one of their own, not a bundle's */
 		bool isUserPage(std::string_view slot) const;
 
+		/** Whether the sidebar has room for another page's button */
+		bool canAddPageButton() const;
+
 		/** Whether another page can be added */
 		bool canAddPage() const;
 

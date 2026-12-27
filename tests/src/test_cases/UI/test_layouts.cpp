@@ -81,6 +81,7 @@ namespace
 								 "settings": [{"name": "fan", "kind": "int", "min": 0, "max": 9, "default": 0}]})"),
 				widget("graph", R"({"slots": ["dashboard"], "size": {"default": [400, 300], "min": [300, 200]}})"),
 				widget("button", R"({"slots": ["sidebar"]})"),
+				widget("page_button", R"({"slots": ["sidebar"]})"),
 			});
 		}
 
@@ -1147,4 +1148,19 @@ TEST_F(TestLayoutEditor, LoadingASavedLayoutBringsBackADeletedPage)
 	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 3u);
 	editor().undo();
 	EXPECT_EQ(Layouts::find("user_1"), nullptr);
+}
+
+TEST_F(TestLayoutEditor, TheSidebarTakesNoMoreThanThreePageButtons)
+{
+	editor().select("sidebar", "a");
+	for (int i = 0; i < 3; i++)
+	{
+		EXPECT_TRUE(editor().add("page_button").has_value());
+	}
+	EXPECT_FALSE(editor().canAddPageButton());
+	EXPECT_FALSE(editor().add("page_button").has_value());
+
+	// A page can still be added, without a button
+	EXPECT_TRUE(editor().addPage("Chamber", "").has_value());
+	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 5u);
 }

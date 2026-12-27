@@ -10,6 +10,7 @@
 #include "UI/Core/Navigation.h"
 #include "UI/Xml/Dialogs/Prompts.h"
 #include "UI/Xml/Layout/LayoutLibrary.h"
+#include "UI/Xml/Layout/PageButtons.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/View/XmlView.h"
@@ -461,7 +462,8 @@ namespace UI
 		std::map<std::string, std::vector<const Xml::WidgetDef*>> byCategory;
 		for (const auto& [id, widget] : Xml::WidgetCatalogue::all())
 		{
-			if (target != nullptr && widget.fits(*target))
+			if (target != nullptr && widget.fits(*target) &&
+				(id != Xml::PageButtons::WIDGET || editor().canAddPageButton()))
 			{
 				byCategory[shown(widget.categoryTag, widget.category.empty() ? "?" : widget.category)].push_back(
 					&widget);
