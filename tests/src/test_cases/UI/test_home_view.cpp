@@ -1647,6 +1647,30 @@ TEST_F(TestHomeViewWithSimulator, APluginsMacrosAreCopiedToThePrinter)
 			return written.has_value();
 		}));
 	EXPECT_EQ(*written, "G28\n");
+
+	// Recorded, and still known once an update no longer has it
+	const std::vector<std::string> onPrinter{"0:/macros/demo/Park.g"};
+	EXPECT_EQ(UI::Xml::PluginMacros::onPrinter("demo"), onPrinter);
+	std::filesystem::rename(plugin / "macros" / "Park.g", plugin / "macros" / "Other.g");
+	EXPECT_EQ(UI::Xml::PluginMacros::onPrinter("demo"), onPrinter);
+
+	// Removing the plugin asks about them, and deletes them if told to
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.plugins.remove", "demo");
+	runTimers();
+	TestDialogs::tap("yes");
+	runTimers();
+	ASSERT_NE(TestDialogs::shown(), nullptr);
+	EXPECT_EQUAL_SCREENSHOT("home_view/plugin_remove_files.png")
+	TestDialogs::tap("yes");
+	EXPECT_FALSE(std::filesystem::exists(plugin));
+
+	ASSERT_TRUE(waitFor(
+		[]
+		{
+			pollSimulator();
+			return Sim::Simulator::get().withMachine(
+				[](Sim::Machine& machine) { return !machine.writtenFile("0:/macros/demo/Park.g").has_value(); });
+		}));
 }
 
 TEST_F(TestHomeViewWithSimulator, AFileOnAUsbDriveIsUploadedWithItsProgressShown)

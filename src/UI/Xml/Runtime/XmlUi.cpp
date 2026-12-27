@@ -26,6 +26,7 @@
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/LayoutLibrary.h"
 #include "UI/Xml/Layout/LayoutStore.h"
+#include "UI/Xml/Data/PluginMacros.h"
 #include "UI/Xml/Layout/PageButtons.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Theme/ThemeStyles.h"
@@ -297,7 +298,14 @@ namespace UI::Xml
 		std::string problem = Bundles::checkPlugin(staged, s_loaded, s_paths);
 		if (problem.empty())
 		{
+			const std::string id = staged.filename().string();
+			std::error_code lookError;
+			const bool wasThere = std::filesystem::exists(s_paths.plugins / id, lookError);
 			problem = PluginPackage::replace(staged, s_paths.plugins);
+			if (problem.empty() && !wasThere)
+			{
+				PluginMacros::startRecord(id);
+			}
 		}
 		std::error_code ec;
 		std::filesystem::remove_all(staged.parent_path(), ec);

@@ -653,6 +653,10 @@ namespace Sim
 				m_config.files.erase(m_config.files.begin() + (file - m_config.files.data()));
 				m_configChanged = true;
 			}
+			else
+			{
+				m_writtenFiles.erase(sdPath(command.file()));
+			}
 			break;
 		case 32:
 			startJob(command.file(), reply);

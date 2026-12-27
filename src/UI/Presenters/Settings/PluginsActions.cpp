@@ -15,29 +15,60 @@ namespace UI::PluginsActions
 {
 	namespace
 	{
-		/** Delete plugin `id`, first noting its macros, to offer to delete them from the printer too */
-		void removePlugin(const std::string& id)
+		/** The most files named in a question: more wouldn't fit on the screen */
+		constexpr size_t MAX_LISTED = 6;
+
+		/** `files`, a line each, as they are in the printer's folders, the rest counted */
+		std::string listed(const std::vector<std::string>& files)
 		{
-			auto* source = Xml::DataSources::find<Xml::PluginsSource>();
-			if (source == nullptr)
+			std::string text;
+			for (size_t i = 0; i < std::min(files.size(), MAX_LISTED); i++)
 			{
+				text += "\n" + files[i];
+			}
+			if (files.size() > MAX_LISTED)
+			{
+				text += "\n" + std::string(_("plugins.more_files", files.size() - MAX_LISTED));
+			}
+			return text;
+		}
+
+		void removeFromScreen(const std::string& id)
+		{
+			if (auto* source = Xml::DataSources::find<Xml::PluginsSource>())
+			{
+				source->remove(id);
+			}
+		}
+
+		/** Ask what to do with the files plugin `id` put on the printer, if any, and delete the plugin */
+		void removePlugin(const std::string& id, lv_obj_t* asker)
+		{
+			const std::vector<std::string> files = Xml::PluginMacros::onPrinter(id);
+			if (files.empty())
+			{
+				removeFromScreen(id);
 				return;
 			}
-			const std::vector<std::string> macros = Xml::PluginMacros::of(id);
-			source->remove(id);
-			if (macros.empty() || !Xml::PluginMacros::blocked().empty())
+			if (const std::string reason = Xml::PluginMacros::blocked(); !reason.empty())
 			{
+				Xml::Prompts::askQuestion({.title = _("plugins.remove_title"),
+										   .text = std::string(_("plugins.files_unreachable", reason)) + listed(files),
+										   .yes = _("plugins.remove_keep"),
+										   .no = _("common.cancel"),
+										   .onYes = [id] { removeFromScreen(id); },
+										   .asker = asker});
 				return;
 			}
 			Xml::Prompts::askQuestion({.title = _("plugins.remove_title"),
-									   .text = _("plugins.remove_macros", id),
-									   .yes = _("plugins.remove"),
+									   .text = std::string(_("plugins.delete_files", id)) + listed(files),
+									   .yes = _("plugins.delete"),
 									   .no = _("plugins.keep"),
 									   .onYes =
-										   [id, macros]
+										   [id, files]
 									   {
 										   Xml::PluginMacros::erase(id,
-																	macros,
+																	files,
 																	[](const std::string& error)
 																	{
 																		if (!error.empty())
@@ -45,7 +76,10 @@ namespace UI::PluginsActions
 																			LOG_WARN("Couldn't delete macros: {:s}", error);
 																		}
 																	});
-									   }});
+										   removeFromScreen(id);
+									   },
+									   .onNo = [id] { removeFromScreen(id); },
+									   .asker = asker});
 		}
 	} // namespace
 
@@ -71,14 +105,15 @@ namespace UI::PluginsActions
 								});
 		Xml::Actions::addGlobal("plugins.remove",
 								"Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI "
-								"again; if it has macros, ask whether to delete those from the printer too",
+								"again; if it has put files on the printer, ask whether to delete those too",
 								[](const Xml::ActionArgs& args)
 								{
 									Xml::Prompts::askQuestion({.title = _("plugins.remove_title"),
 															   .text = _("plugins.remove_text", args.arg),
 															   .yes = _("plugins.remove"),
 															   .no = _("common.cancel"),
-															   .onYes = [id = args.arg] { removePlugin(id); },
+															   .onYes = [id = args.arg, asker = args.target]
+															   { removePlugin(id, asker); },
 															   .asker = args.target});
 								});
 	}
