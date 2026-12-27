@@ -858,6 +858,8 @@
       "rule_to": "Confrontato con",
       "rule_then": "Allora",
       "rule_remove": "Rimuovi regola",
+      "rule_add": "Aggiungi regola",
+      "rule_number": "Regola {:d}",
       "rule_choose": "Scegli",
       "rule_problem": "Questo percorso o valore non è utilizzabile",
       "page_missing": "Pagina mancante",

@@ -1158,3 +1158,45 @@ TEST_F(TestCustomiseHome, APageIsMadeRenamedAndDeletedByTouch)
 	update();
 	EXPECT_EQ(UI::findView("user_1"), nullptr);
 }
+
+TEST_F(TestCustomiseHome, AWidgetTakesSeveralRules)
+{
+	UI::Xml::Actions::dispatch(m_home->getRootPtr(), "actions.customise.start", "");
+	UI::Xml::LayoutEditor& editor = UI::Xml::LayoutEditor::get();
+	update();
+	editor.select("dashboard", "temperature_graph");
+	const UI::Xml::WidgetRule hide{.value = "state.status", .test = "eq", .to = "processing", .then = "hide"};
+	const UI::Xml::WidgetRule mark{.value = "state.status", .test = "eq", .to = "paused", .then = "warning"};
+	const auto rules = [&editor] { return editor.draft("dashboard")->find("temperature_graph")->rules; };
+
+	EXPECT_FALSE(editor.setRule(mark, 1)) << "there is no first one yet";
+	ASSERT_TRUE(editor.setRule(hide));
+	ASSERT_TRUE(editor.setRule(mark, 1));
+	EXPECT_EQ(rules(), (std::vector<UI::Xml::WidgetRule>{hide, mark}));
+	ASSERT_TRUE(editor.setRule(std::nullopt, 0));
+	EXPECT_EQ(rules(), (std::vector<UI::Xml::WidgetRule>{mark}));
+	for (size_t i = 1; i < UI::Xml::LayoutEditor::MAX_RULES; i++)
+	{
+		ASSERT_TRUE(editor.setRule(hide, i));
+	}
+	EXPECT_FALSE(editor.setRule(hide, UI::Xml::LayoutEditor::MAX_RULES));
+	ASSERT_TRUE(editor.setRule(std::nullopt, 3));
+	ASSERT_TRUE(editor.setRule(std::nullopt, 2));
+
+	// In the dialog: two rules, so which one is shown is chosen, and another can be added
+	tapToolbar("configure");
+	update();
+	const auto press = [](const char* name)
+	{
+		lv_obj_t* button = TestDialogs::find(name);
+		ASSERT_NE(button, nullptr) << name;
+		tap(middleOf(button));
+		update();
+	};
+	press("rule");
+	ASSERT_NE(TestDialogs::shownNamed("rule_dialog"), nullptr);
+	EXPECT_EQUAL_SCREENSHOT("customise/rules.png")
+	press("add_rule");
+	EXPECT_EQ(rules().size(), 2u) << "not until it says everything";
+	press("done");
+}

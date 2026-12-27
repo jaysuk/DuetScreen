@@ -857,6 +857,8 @@
       "rule_to": "Verglichen mit",
       "rule_then": "Dann",
       "rule_remove": "Regel entfernen",
+      "rule_add": "Regel hinzufügen",
+      "rule_number": "Regel {:d}",
       "rule_choose": "Wählen",
       "rule_problem": "Dieser Pfad oder Wert kann nicht verwendet werden",
       "page_missing": "Seite fehlt",

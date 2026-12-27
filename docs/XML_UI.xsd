@@ -29,6 +29,7 @@
 			<xs:enumeration value="presenter.alert.warning"/>
 			<xs:enumeration value="presenter.blocked"/>
 			<xs:enumeration value="presenter.can_add_page"/>
+			<xs:enumeration value="presenter.can_add_rule"/>
 			<xs:enumeration value="presenter.can_close"/>
 			<xs:enumeration value="presenter.can_go_back"/>
 			<xs:enumeration value="presenter.can_save"/>
@@ -702,6 +703,7 @@
 			<xs:enumeration value="presenter.choice.choose"/>
 			<xs:enumeration value="presenter.confirm"/>
 			<xs:enumeration value="presenter.customise.add"/>
+			<xs:enumeration value="presenter.customise.add_rule"/>
 			<xs:enumeration value="presenter.customise.ask_delete"/>
 			<xs:enumeration value="presenter.customise.cancel"/>
 			<xs:enumeration value="presenter.customise.configure"/>
@@ -1909,7 +1911,9 @@
 			<xs:enumeration value="tr.customise.remove"/>
 			<xs:enumeration value="tr.customise.reset"/>
 			<xs:enumeration value="tr.customise.rule"/>
+			<xs:enumeration value="tr.customise.rule_add"/>
 			<xs:enumeration value="tr.customise.rule_choose"/>
+			<xs:enumeration value="tr.customise.rule_number"/>
 			<xs:enumeration value="tr.customise.rule_path"/>
 			<xs:enumeration value="tr.customise.rule_problem"/>
 			<xs:enumeration value="tr.customise.rule_remove"/>

@@ -130,11 +130,16 @@ namespace UI::Xml
 		/** Whether the selected item can have a rule: it isn't locked */
 		bool canRule() const;
 
+		/** The most rules one widget can have */
+		static constexpr size_t MAX_RULES = 4;
+
 		/**
-		 * Give the selected item `rule` in place of its rules, or none. @return whether it can have that: it isn't
-		 * locked, and the rule can be used (see WidgetRule::problem())
+		 * Change rule `index` of the selected widget: replace it, add one (`index` is how many it has), or with
+		 * nullopt take it away
+		 * @return false if the widget can't have rules, there is no such rule to change, it has MAX_RULES already, or
+		 * the rule can't be used (see WidgetRule::problem())
 		 */
-		bool setRule(const std::optional<WidgetRule>& rule);
+		bool setRule(const std::optional<WidgetRule>& rule, size_t index = 0);
 
 		/** Turn snapping of dragged widgets in free `slot` on or off. @return whether it is a free layout */
 		bool setSnap(const std::string& slot, bool snap);

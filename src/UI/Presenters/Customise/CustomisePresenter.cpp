@@ -23,6 +23,12 @@ namespace UI
 {
 	namespace
 	{
+		/** A rule not yet made */
+		Xml::WidgetRule newRule()
+		{
+			return {.value = "", .test = "eq", .to = "", .then = "hide"};
+		}
+
 		/** The editor */
 		Xml::LayoutEditor& editor()
 		{
@@ -262,11 +268,27 @@ namespace UI
 			   "Show the selected widget's rule, in place of its settings",
 			   [this](const Xml::ActionArgs&) { openRule(); });
 		action("customise.remove_rule",
-			   "Take the selected widget's rule away, and close it",
+			   "Take away the rule shown, and close the dialog if it was the last",
 			   [this](const Xml::ActionArgs&)
 			   {
-				   editor().setRule(std::nullopt);
-				   closeRule();
+				   editor().setRule(std::nullopt, m_ruleIndex);
+				   const Xml::LayoutItem* item = editor().selectedItem();
+				   if (item == nullptr || item->rules.empty())
+				   {
+					   closeRule();
+					   return;
+				   }
+				   // The others stay, to be seen
+				   showRuleAt(std::min(m_ruleIndex, item->rules.size() - 1));
+			   });
+		action("customise.add_rule",
+			   "Start another rule for the selected widget",
+			   [this](const Xml::ActionArgs&)
+			   {
+				   if (const Xml::LayoutItem* item = editor().selectedItem())
+				   {
+					   showRuleAt(item->rules.size());
+				   }
 			   });
 		action("customise.edit_setting",
 			   "Change the setting of the row: on a number pad or a choice of its values, the settings' next step",
@@ -413,7 +435,8 @@ namespace UI
 		f.field("settings_open", m_settingsOpen, "1 while the selected widget's settings are open");
 		f.list("rule", m_ruleRows, "The parts of the selected widget's rule, as rows of settings");
 		f.field("rule_open", m_ruleOpen, "1 while the selected widget's rule is open");
-		f.field("has_rule", m_hasRule, "1 if the selected widget has a rule, else 0");
+		f.field("has_rule", m_hasRule, "1 if the rule shown is one the widget has, else 0");
+		f.field("can_add_rule", m_canAddRule, "1 if the widget can have another rule, else 0");
 		f.field("rule_problem", m_ruleProblem, "Why the rule can't be used yet, translated; empty if it can");
 		f.field("can_save", m_canSave, "1 if layouts can be saved (not in safe mode), else 0");
 		f.field("save_open", m_saveOpen, "1 while asking for a name to save the layouts as");
@@ -569,8 +592,8 @@ namespace UI
 		{
 			return;
 		}
-		m_rule = item->rules.empty() ? Xml::WidgetRule{.value = "", .test = "eq", .to = "", .then = "hide"}
-									 : item->rules.front();
+		m_ruleIndex = 0;
+		m_rule = item->rules.empty() ? newRule() : item->rules.front();
 		// What the values are listed from: the screen may not be showing all of it
 		if (!m_ruleWant)
 		{
@@ -585,7 +608,12 @@ namespace UI
 	void CustomisePresenter::showRule()
 	{
 		const Xml::LayoutItem* item = editor().selectedItem();
-		m_hasRule.set(item != nullptr && !item->rules.empty() ? 1 : 0);
+		const size_t made = item != nullptr ? item->rules.size() : 0;
+		m_hasRule.set(m_ruleIndex < made ? 1 : 0);
+		// Another only once this one is made
+		m_canAddRule.set(m_ruleIndex < made && made < Xml::LayoutEditor::MAX_RULES ? 1 : 0);
+		// Which of them is shown, once there is more than one, counting one being made
+		const size_t listed = std::max(made, m_ruleIndex + 1);
 
 		struct Part
 		{
@@ -596,7 +624,7 @@ namespace UI
 		};
 		const auto comparisons = ruleComparisons(m_rule.value);
 		const std::string choose = _("customise.rule_choose");
-		const std::vector<Part> parts{
+		std::vector<Part> parts{
 			{"rule.value",
 			 _("customise.rule_value"),
 			 "button",
@@ -609,6 +637,14 @@ namespace UI
 			 m_rule.to.empty() && !comparisons.empty() ? choose : titleOf(comparisons, m_rule.to)},
 			{"rule.then", _("customise.rule_then"), "button", titleOf(ruleEffects(), m_rule.then)},
 		};
+		if (listed > 1)
+		{
+			parts.insert(parts.begin(),
+						 {"rule.which",
+						  _("customise.rule"),
+						  "button",
+						  std::string(_("customise.rule_number", m_ruleIndex + 1))});
+		}
 		m_ruleRows.sync(parts.size(),
 						[&parts](SettingRow& row, size_t index)
 						{
@@ -626,6 +662,11 @@ namespace UI
 	{
 		if (m_ruleOpen.get() == 0)
 		{
+			return;
+		}
+		if (name == "rule.which")
+		{
+			showRuleAt(static_cast<size_t>(std::atoi(value.c_str())));
 			return;
 		}
 		if (name == "rule.value" || name == "rule.path")
@@ -650,12 +691,30 @@ namespace UI
 		}
 		// Given to the widget once it says everything: until then the widget keeps what it had
 		const bool complete = !m_rule.value.empty() && !m_rule.to.empty();
-		m_ruleProblem.set(complete && !editor().setRule(m_rule) ? _("customise.rule_problem") : "");
+		m_ruleProblem.set(complete && !editor().setRule(m_rule, m_ruleIndex) ? _("customise.rule_problem") : "");
 		showRule();
 	}
 
 	void CustomisePresenter::chooseRulePart(const std::string& name, lv_obj_t* asker)
 	{
+		if (name == "rule.which")
+		{
+			const Xml::LayoutItem* item = editor().selectedItem();
+			const size_t listed = std::max(item != nullptr ? item->rules.size() : 0, m_ruleIndex + 1);
+			std::vector<Xml::Prompts::Choice> rules;
+			for (size_t i = 0; i < listed; i++)
+			{
+				rules.push_back(
+					{.value = std::to_string(i), .title = std::string(_("customise.rule_number", i + 1))});
+			}
+			Xml::Prompts::askChoice({.title = _("customise.rule"),
+									 .choices = std::move(rules),
+									 .chosen = std::to_string(m_ruleIndex),
+									 .onChoose = [this, name](const std::string& chosen)
+									 { setRulePart(name, chosen); },
+									 .asker = asker});
+			return;
+		}
 		std::vector<Xml::Prompts::Choice> choices = name == "rule.value"	 ? ruleValues()
 													: name == "rule.test" ? ruleTests()
 													: name == "rule.to"	 ? ruleComparisons(m_rule.value)
@@ -673,6 +732,19 @@ namespace UI
 								 .chosen = current,
 								 .onChoose = [this, name](const std::string& chosen) { setRulePart(name, chosen); },
 								 .asker = asker});
+	}
+
+	void CustomisePresenter::showRuleAt(size_t index)
+	{
+		const Xml::LayoutItem* item = editor().selectedItem();
+		if (item == nullptr)
+		{
+			return;
+		}
+		m_ruleIndex = std::min(index, item->rules.size());
+		m_rule = m_ruleIndex < item->rules.size() ? item->rules[m_ruleIndex] : newRule();
+		m_ruleProblem.set("");
+		showRule();
 	}
 
 	void CustomisePresenter::closeRule()

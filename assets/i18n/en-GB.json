@@ -858,6 +858,8 @@
       "rule_to": "Compared with",
       "rule_then": "Then",
       "rule_remove": "Remove rule",
+      "rule_add": "Add rule",
+      "rule_number": "Rule {:d}",
       "rule_choose": "Choose",
       "rule_problem": "That path or value can't be used",
       "page_missing": "Page missing",

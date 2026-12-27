@@ -12,7 +12,7 @@ Before either, try the plugin build on a screen. Both steps add to what has not 
 
 ### What the user gets
 
-In *Customise*, a selected widget's **Settings** dialog has a **Rule** button, rather than a toolbar button, so that the toolbar, already ten buttons wide, does not grow. A rule reads "when *value* *is / is not / is above / is below* *something*, *hide the widget / mark it as a warning / mark it as an error*". The first version allows one rule per widget. A rule can't hide a locked widget, so the E-stop and Settings stay on screen.
+In *Customise*, a selected widget's **Settings** dialog has a **Rule** button, rather than a toolbar button, so that the toolbar, already ten buttons wide, does not grow. A rule reads "when *value* *is / is not / is above / is below* *something*, *hide the widget / mark it as a warning / mark it as an error*". A widget has up to four rules: it hides if any that hides applies, and an error frame wins over a warning. A rule can't hide a locked widget, so the E-stop and Settings stay on screen.
 
 ### Format
 
@@ -104,4 +104,4 @@ Whether creating and deleting a page can be undone with *Undo* and *Cancel*, lik
 
 ## Left out
 
-Several rules on one widget, rules combined with "and", groups and tabs of widgets, overlapping or shaped widgets, and importing `.dwclayout.json` files.
+Rules combined with "and", groups and tabs of widgets, overlapping or shaped widgets, and importing `.dwclayout.json` files.

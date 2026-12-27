@@ -857,6 +857,8 @@
       "rule_to": "Vergeleken met",
       "rule_then": "Dan",
       "rule_remove": "Regel verwijderen",
+      "rule_add": "Regel toevoegen",
+      "rule_number": "Regel {:d}",
       "rule_choose": "Kiezen",
       "rule_problem": "Dat pad of die waarde kan niet worden gebruikt",
       "page_missing": "Pagina ontbreekt",

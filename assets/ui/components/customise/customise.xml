@@ -159,6 +159,11 @@
 					<bind_flag_if_eq subject="presenter.has_rule" flag="hidden" ref_value="0"/>
 					<action trigger="clicked" name="presenter.customise.remove_rule"/>
 				</ds_button>
+				<ds_button name="add_rule" translation_tag="tr.customise.rule_add">
+					<style name="dialog_button"/>
+					<bind_flag_if_eq subject="presenter.can_add_rule" flag="hidden" ref_value="0"/>
+					<action trigger="clicked" name="presenter.customise.add_rule"/>
+				</ds_button>
 				<ds_button name="done" translation_tag="tr.customise.done">
 					<style name="dialog_button"/>
 					<style name="action_btn"/>

@@ -353,14 +353,33 @@ namespace UI::Xml
 		return item != nullptr && !item->locked;
 	}
 
-	bool LayoutEditor::setRule(const std::optional<WidgetRule>& rule)
+	bool LayoutEditor::setRule(const std::optional<WidgetRule>& rule, size_t index)
 	{
 		if (!canRule() || (rule && !rule->problem().empty()))
 		{
 			return false;
 		}
 		LayoutItem* item = m_drafts.at(m_selection.slot).find(m_selection.item);
-		const std::vector<WidgetRule> rules = rule ? std::vector{*rule} : std::vector<WidgetRule>{};
+		std::vector<WidgetRule> rules = item->rules;
+		if (index > rules.size() || (rule && index >= MAX_RULES))
+		{
+			return false;
+		}
+		if (!rule)
+		{
+			if (index < rules.size())
+			{
+				rules.erase(rules.begin() + static_cast<std::ptrdiff_t>(index));
+			}
+		}
+		else if (index == rules.size())
+		{
+			rules.push_back(*rule);
+		}
+		else
+		{
+			rules[index] = *rule;
+		}
 		if (item->rules == rules)
 		{
 			return true;

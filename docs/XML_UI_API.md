@@ -968,7 +968,8 @@ Used by `customise`.
 | `presenter.settings_open` | int | 1 while the selected widget's settings are open |
 | `presenter.rule` | list | The parts of the selected widget's rule, as rows of settings |
 | `presenter.rule_open` | int | 1 while the selected widget's rule is open |
-| `presenter.has_rule` | int | 1 if the selected widget has a rule, else 0 |
+| `presenter.has_rule` | int | 1 if the rule shown is one the widget has, else 0 |
+| `presenter.can_add_rule` | int | 1 if the widget can have another rule, else 0 |
 | `presenter.rule_problem` | text | Why the rule can't be used yet, translated; empty if it can |
 | `presenter.can_save` | int | 1 if layouts can be saved (not in safe mode), else 0 |
 | `presenter.save_open` | int | 1 while asking for a name to save the layouts as |
@@ -1048,6 +1049,7 @@ Each row of `presenter.pages`:
 | Action | Description |
 | --- | --- |
 | `presenter.customise.add` | Add the widget of the widget pool's row where it was asked for, and close the pool |
+| `presenter.customise.add_rule` | Start another rule for the selected widget |
 | `presenter.customise.ask_delete` | Ask whether to delete the saved layout of the row |
 | `presenter.customise.cancel` | Stop customising and throw the changes away |
 | `presenter.customise.configure` | Show the selected widget's settings |
@@ -1063,7 +1065,7 @@ Each row of `presenter.pages`:
 | `presenter.customise.page_ok` | Add the page, or rename it, with the name and icon chosen |
 | `presenter.customise.pages` | List the pages, to go to one, or to add, rename or delete one |
 | `presenter.customise.remove` | Remove the selected widget |
-| `presenter.customise.remove_rule` | Take the selected widget's rule away, and close it |
+| `presenter.customise.remove_rule` | Take away the rule shown, and close the dialog if it was the last |
 | `presenter.customise.rename_page` | Ask for the new name and icon of the page on screen |
 | `presenter.customise.reset` | Put the selected widget's slot (else the dashboard) back as it was before any customising |
 | `presenter.customise.rule` | Show the selected widget's rule, in place of its settings |

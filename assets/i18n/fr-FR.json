@@ -857,6 +857,8 @@
       "rule_to": "Comparé à",
       "rule_then": "Alors",
       "rule_remove": "Supprimer la règle",
+      "rule_add": "Ajouter une règle",
+      "rule_number": "Règle {:d}",
       "rule_choose": "Choisir",
       "rule_problem": "Ce chemin ou cette valeur est inutilisable",
       "page_missing": "Page absente",

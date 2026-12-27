@@ -119,6 +119,9 @@ namespace UI
 		/** Fill the rule dialog with the rule being made */
 		void showRule();
 
+		/** Show the widget's rule `index`, or start a new one if it has that many */
+		void showRuleAt(size_t index);
+
 		/** Change part `name` of the rule being made, e.g. "rule.test", and give it to the widget once it can be used */
 		void setRulePart(const std::string& name, const std::string& value);
 
@@ -176,6 +179,8 @@ namespace UI
 		Xml::List<SettingRow> m_settings;				 // The selected widget's settings
 		Xml::IntSubject m_settingsOpen;					 // 1 while its settings are open
 		Xml::WidgetRule m_rule;							 // The rule being made
+		size_t m_ruleIndex = 0;							 // Which of the widget's rules it is
+		Xml::IntSubject m_canAddRule;					 // 1 if the widget can have another
 		std::optional<size_t> m_ruleWant;				 // What OM::Tree::want() gave while the rule dialog is open
 		Xml::List<SettingRow> m_ruleRows;				 // The parts of the rule
 		Xml::IntSubject m_ruleOpen;						 // 1 while the rule dialog is open
