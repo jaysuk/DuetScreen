@@ -922,3 +922,61 @@ TEST_F(TestLayoutEditor, APortraitScreenEditsThePortraitLayouts)
 	Layouts::setOrientation(Orientation::Landscape);
 	EXPECT_EQ(*Layouts::saved("dashboard"), landscape);
 }
+
+TEST_F(TestLayouts, RulesAreReadAndWritten)
+{
+	std::string error;
+	const auto layout = Layout::fromJson(json(R"({"format": 1, "slot": "dashboard", "kind": "free", "width": 1000,
+		"height": 600, "items": [{"id": "fan", "widget": "fan", "x": 0, "y": 0, "w": 200, "h": 100,
+		"rules": [{"value": "state.status", "test": "ne", "to": "processing", "then": "hide"},
+				  {"value": "fans[0].actualValue", "test": "gt", "to": 0.5, "then": "warning"}]}]})"),
+										 error);
+	ASSERT_TRUE(layout.has_value()) << error;
+	ASSERT_EQ(layout->items[0].rules.size(), 2u);
+	EXPECT_EQ(layout->items[0].rules[1].to, "0.5");
+	const auto again = Layout::fromJson(layout->toJson(), error);
+	ASSERT_TRUE(again.has_value()) << error;
+	EXPECT_EQ(*again, *layout);
+}
+
+TEST_F(TestLayouts, ARuleHoldsByItsTest)
+{
+	using UI::Xml::WidgetRule;
+	const WidgetRule eq{.value = "state.status", .test = "eq", .to = "idle", .then = "hide"};
+	EXPECT_TRUE(eq.holds("idle"));
+	EXPECT_FALSE(eq.holds("busy"));
+	const WidgetRule ne{.value = "state.status", .test = "ne", .to = "idle", .then = "hide"};
+	EXPECT_TRUE(ne.holds("busy"));
+	EXPECT_FALSE(ne.holds("")); // Nothing to test: not connected
+	const WidgetRule gt{.value = "heat.heaters[1].current", .test = "gt", .to = "50", .then = "hide"};
+	EXPECT_TRUE(gt.holds("50.5"));
+	EXPECT_FALSE(gt.holds("49.9"));
+	EXPECT_FALSE(gt.holds("hot"));
+	const WidgetRule lt{.value = "fans[0].actualValue", .test = "lt", .to = "0.5", .then = "hide"};
+	EXPECT_TRUE(lt.holds("0.25"));
+	EXPECT_FALSE(lt.holds("0.5"));
+	const WidgetRule same{.value = "state.gpOut[0].pwm", .test = "eq", .to = "1", .then = "hide"};
+	EXPECT_TRUE(same.holds("1.0"));
+}
+
+TEST_F(TestLayouts, RepairRemovesRulesThatCantBeUsed)
+{
+	Layout layout = dashboard({{.id = "fan", .widget = "fan", .x = 0, .y = 0, .w = 200, .h = 100}});
+	layout.items[0].rules = {{.value = "", .test = "eq", .to = "1", .then = "hide"},
+							 {.value = "state.status", .test = "like", .to = "1", .then = "hide"},
+							 {.value = "state.status", .test = "gt", .to = "idle", .then = "hide"},
+							 {.value = "state.status", .test = "eq", .to = "idle", .then = "explode"},
+							 {.value = "state.status", .test = "eq", .to = "idle", .then = "error"}};
+	EXPECT_EQ(Layouts::repair(layout).size(), 4u);
+	ASSERT_EQ(layout.items[0].rules.size(), 1u);
+	EXPECT_EQ(layout.items[0].rules[0].then, "error");
+}
+
+TEST_F(TestLayouts, ALockedWidgetCantHaveRules)
+{
+	Layout locks = dashboard({{.id = "fan", .widget = "fan", .x = 0, .y = 0, .w = 200, .h = 100, .locked = true}});
+	Layout layout = locks;
+	layout.items[0].rules = {{.value = "state.status", .test = "eq", .to = "idle", .then = "hide"}};
+	EXPECT_EQ(Layouts::repair(layout, &locks).size(), 1u);
+	EXPECT_TRUE(layout.items[0].rules.empty());
+}

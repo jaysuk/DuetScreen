@@ -59,6 +59,30 @@ namespace UI::Xml
 		Portrait   // Taller than it is wide: rotated by 90° or 270°
 	};
 
+	/**
+	 * When to hide a placed widget, or make it stand out, by a value of the object model. Kept as the file writes it:
+	 * problem() says what is wrong with one.
+	 */
+	struct WidgetRule
+	{
+		std::string value{}; // An object model path, e.g. "state.status"
+		std::string test{};	 // "eq", "ne", "gt" or "lt"
+		std::string to{};	 // What the value is compared with
+		std::string then{};	 // "hide", "warning" or "error"
+
+		/** What is wrong with the rule, or empty if it can be used */
+		std::string problem() const;
+
+		/**
+		 * Whether the rule applies while the value is `current`: never while it is empty (not connected, no such
+		 * item). "gt" and "lt" compare numbers, "eq" and "ne" numbers when both are and text otherwise.
+		 */
+		bool holds(std::string_view current) const;
+
+		/** Equal if every member is */
+		bool operator==(const WidgetRule&) const = default;
+	};
+
 	/** One widget placed in a layout */
 	struct LayoutItem
 	{
@@ -70,6 +94,7 @@ namespace UI::Xml
 		int32_t h = 1;							   // Free: height, pixels
 		nlohmann::json settings = nlohmann::json::object(); // Setting values by name, including unknown ones, kept
 		bool locked = false;					   // Can't be removed or reconfigured
+		std::vector<WidgetRule> rules{};		   // When to hide it or make it stand out; none for a locked one
 
 		/** Its rectangle in a free layout */
 		Rect rect() const { return {.x = x, .y = y, .w = w, .h = h}; }

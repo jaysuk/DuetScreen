@@ -3,8 +3,10 @@
  */
 
 #include "Layout.h"
+#include "ObjectModel/Tree/Path.h"
 #include "UI/Xml/Runtime/JsonFields.h"
 #include <algorithm>
+#include <charconv>
 #include <fmt/format.h>
 #include <set>
 
@@ -47,12 +49,74 @@ namespace UI::Xml
 			return true;
 		}
 
+		/** `text` as a number, if the whole of it is one */
+		std::optional<double> numberOf(std::string_view text)
+		{
+			double number = 0;
+			const char* end = text.data() + text.size();
+			const auto [ptr, error] = std::from_chars(text.data(), end, number);
+			return error == std::errc() && ptr == end ? std::optional(number) : std::nullopt;
+		}
+
+		/** A rule's member as text: a number or true/false may be written as itself */
+		std::string ruleText(const nlohmann::json& rule, const char* key)
+		{
+			const auto member = rule.find(key);
+			if (member == rule.end())
+			{
+				return "";
+			}
+			if (member->is_string())
+			{
+				return member->get<std::string>();
+			}
+			return member->is_number() || member->is_boolean() ? member->dump() : "";
+		}
+
 		/** `value` limited to [low, high]; `high` wins if they cross */
 		int32_t limit(int32_t value, int32_t low, int32_t high)
 		{
 			return std::min(std::max(value, low), high);
 		}
 	} // namespace
+
+	std::string WidgetRule::problem() const
+	{
+		const auto path = OM::Path::parse(value);
+		if (!path || path->size() == 0)
+		{
+			return fmt::format("\"{:s}\" isn't an object model value", value);
+		}
+		if (test != "eq" && test != "ne" && test != "gt" && test != "lt")
+		{
+			return fmt::format("\"{:s}\" isn't a test: eq, ne, gt or lt", test);
+		}
+		if ((test == "gt" || test == "lt") && !numberOf(to))
+		{
+			return fmt::format("\"{:s}\" needs a number to compare with", test);
+		}
+		if (then != "hide" && then != "warning" && then != "error")
+		{
+			return fmt::format("\"{:s}\" isn't an effect: hide, warning or error", then);
+		}
+		return "";
+	}
+
+	bool WidgetRule::holds(std::string_view current) const
+	{
+		if (current.empty())
+		{
+			return false;
+		}
+		const auto left = numberOf(current);
+		const auto right = numberOf(to);
+		if (test == "gt" || test == "lt")
+		{
+			return left && right && (test == "gt" ? *left > *right : *left < *right);
+		}
+		const bool equal = left && right ? *left == *right : current == to;
+		return test == "eq" ? equal : !equal;
+	}
 
 	void LayoutItem::setRect(const Rect& rect)
 	{
@@ -207,6 +271,20 @@ namespace UI::Xml
 			{
 				item.settings = *settings;
 			}
+			const auto rules = entry.find("rules");
+			if (rules != entry.end() && rules->is_array())
+			{
+				for (const auto& rule : *rules)
+				{
+					if (rule.is_object())
+					{
+						item.rules.push_back({.value = ruleText(rule, "value"),
+											  .test = ruleText(rule, "test"),
+											  .to = ruleText(rule, "to"),
+											  .then = ruleText(rule, "then")});
+					}
+				}
+			}
 			layout.items.push_back(std::move(item));
 		}
 		return layout;
@@ -244,6 +322,16 @@ namespace UI::Xml
 			if (!item.settings.empty())
 			{
 				entry["settings"] = item.settings;
+			}
+			if (!item.rules.empty())
+			{
+				nlohmann::json rules = nlohmann::json::array();
+				for (const auto& rule : item.rules)
+				{
+					rules.push_back(
+						{{"value", rule.value}, {"test", rule.test}, {"to", rule.to}, {"then", rule.then}});
+				}
+				entry["rules"] = std::move(rules);
 			}
 			if (item.locked)
 			{
@@ -418,6 +506,25 @@ namespace UI::Xml
 				restoreLocks(layout, *locks, changes);
 			}
 			fixIds(layout, changes);
+			for (auto& item : layout.items)
+			{
+				// A locked widget can't be hidden, e.g. the E-stop
+				if (item.locked && !item.rules.empty())
+				{
+					changes.push_back(fmt::format("\"{:s}\" is locked, so it can't have rules", item.id));
+					item.rules.clear();
+				}
+				std::erase_if(item.rules,
+							  [&](const WidgetRule& rule)
+							  {
+								  const std::string problem = rule.problem();
+								  if (!problem.empty())
+								  {
+									  changes.push_back(fmt::format("\"{:s}\": a rule is removed: {:s}", item.id, problem));
+								  }
+								  return !problem.empty();
+							  });
+			}
 
 			std::erase_if(layout.items,
 						  [&](LayoutItem& item)
