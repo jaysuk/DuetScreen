@@ -171,10 +171,13 @@ A **plugin** is a bundle in its own folder, `/boot/ui-plugins/<id>/` on the scre
 
 - its `id` is its folder's name, made of lower-case letters, digits and `-`;
 - each component, widget, theme and icon set is named `<id>` or starts with `<id>_`, and none is already in use;
-- it has no layouts, and no file pattern leaves its folder;
-- no XML or widget file names an `actions.system` action. This looks at the files as written: it doesn't catch a name a view puts together from parts while it runs.
+- each layout is a page (see [Layout files](#layout-files)) whose slot is `<id>` or starts with `<id>_`, and locks nothing;
+- no file pattern leaves its folder;
+- no XML, widget or layout file names an `actions.system` action. This looks at the files as written: it doesn't catch a name a view puts together from parts while it runs.
 
 A plugin can still send any G-code, so trust it as you would a macro from the same author.
+
+A plugin's page is opened by a sidebar **Page button** the user adds and points at it, or by any button of the plugin's with `actions.navigation.open` and the page's slot. The user can change it and *Reset* it. Turning the plugin off or removing it takes the page away; the user's changes stay on the card, for when it is back.
 
 To install one from a USB drive, pack its folder's contents, `manifest.json` at the top, as `<id>-<version>.dsplugin` (a `.tar.gz`, at most 16 MiB and 500 files, no links), tap it under **Files → USB drive** and choose **Install plugin**. The manifest can give `name`, `version`, `author` and `description` for the dialog to show. It is unpacked aside and renamed into place, so a failed or interrupted install leaves the version there before.
 

@@ -1,6 +1,6 @@
 # User pages and widget rules (plan)
 
-A plan for steps 6 and 7 of [the plugin plan](PLUGIN_PLAN.md): pages the user makes, and widgets that hide or stand out according to the printer's state. They are what a screen version of [Flexible Layouts](https://github.com/jaysuk/Flexible-Layouts) needs from DuetScreen itself. Step 7 is built, on `feat/widget-rules`, and has not run on a screen; step 6 is not built. Both change the XML UI's public files, so they need the maintainer's agreement before going upstream.
+A plan for steps 6 and 7 of [the plugin plan](PLUGIN_PLAN.md): pages the user makes, and widgets that hide or stand out according to the printer's state. They are what a screen version of [Flexible Layouts](https://github.com/jaysuk/Flexible-Layouts) needs from DuetScreen itself. Both are built (step 7 on `feat/widget-rules`, step 6 on `feat/user-pages`) and neither has run on a screen. Both change the XML UI's public files, so they need the maintainer's agreement before going upstream.
 
 ## Order
 
@@ -85,7 +85,7 @@ The sidebar already holds five buttons and the E-stop in 600 pixels, and its but
 
 ### Pages from a plugin
 
-A plugin may then have layouts, but only page layouts whose `slot` is its `id` or starts with `<id>_`, using built-in widgets and its own. The user can change one and reset it, and removing the plugin removes it. This replaces the "`pages` list in the manifest" in the proposal.
+A plugin may then have layouts, but only page layouts whose `slot` is its `id` or starts with `<id>_`, with no locked widgets and no system actions. A widget that isn't installed shows as missing. The user can change one and reset it, and removing the plugin removes it: the user's changes are kept on the card, unread, until it is installed again. This replaces the "`pages` list in the manifest" in the proposal.
 
 ### Commits
 

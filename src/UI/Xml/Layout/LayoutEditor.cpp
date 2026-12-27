@@ -401,7 +401,7 @@ namespace UI::Xml
 		for (Layout layout : layouts)
 		{
 			const Layout* current = draft(layout.slot);
-			if (current == nullptr && layout.page && Layouts::defaultFor(layout.slot) == nullptr && room > 0)
+			if (current == nullptr && layout.page && layout.slot.starts_with(Layouts::USER_PAGE_PREFIX) && room > 0)
 			{
 				room--;
 				layout.orientation = Orientation::Landscape;
@@ -545,7 +545,7 @@ namespace UI::Xml
 		std::string slot;
 		for (int n = 1; slot.empty() || m_drafts.contains(slot) || Layouts::find(slot) != nullptr; n++)
 		{
-			slot = fmt::format("user_{:d}", n);
+			slot = fmt::format("{:s}{:d}", Layouts::USER_PAGE_PREFIX, n);
 		}
 		record();
 		// The dashboard's size: a page is edited and shown like it

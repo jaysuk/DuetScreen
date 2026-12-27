@@ -11,6 +11,7 @@
 #include <fcntl.h>
 #include <fstream>
 #include <map>
+#include <set>
 #include <sstream>
 #include <unistd.h>
 
@@ -242,8 +243,22 @@ namespace UI::Xml::Layouts
 		using Key = std::pair<std::string, Orientation>;
 		std::map<Key, const LayoutFile*> defaults;
 		std::map<Key, const LayoutFile*> local;
+		std::set<std::string_view> brought; // Slots a bundle other than the local one has a layout for
 		for (const auto& file : files)
 		{
+			if (!file.local)
+			{
+				brought.insert(file.layout.slot);
+			}
+		}
+		for (const auto& file : files)
+		{
+			// The user's changes to a plugin's page wait, unread, while the plugin is off or removed
+			if (file.local && file.layout.page && !file.layout.slot.starts_with(USER_PAGE_PREFIX) &&
+				!brought.contains(file.layout.slot))
+			{
+				continue;
+			}
 			SlotLayouts& slot = s_slots[file.layout.slot];
 			if (!slot.locks)
 			{

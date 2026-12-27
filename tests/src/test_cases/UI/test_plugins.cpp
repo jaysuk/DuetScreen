@@ -5,6 +5,7 @@
  * built-in bundle and before the user's, and one that breaks a rule isn't loaded at all.
  */
 
+#include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Styles/Theme.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "test_utils/UiTestSuite.h"
@@ -20,6 +21,15 @@ namespace
 {
 	constexpr std::string_view CARD = R"(<component><view extends="lv_obj"/></component>)";
 } // namespace
+
+/** A page layout file for `slot`, holding `item` if given */
+std::string pageFile(std::string_view slot, std::string_view item = "")
+{
+	return fmt::format(
+		R"({{"format": 1, "slot": "{:s}", "kind": "free", "width": 920, "height": 561, "page": {{"title": "Demo"}}, "items": [{:s}]}})",
+		slot,
+		item);
+}
 
 class TestPlugins : public UiTestSuite
 {
@@ -172,13 +182,54 @@ TEST_F(TestPlugins, SystemActionsInAWidgetFileAreRefused)
 	expectRefused("actions.system");
 }
 
-TEST_F(TestPlugins, LayoutsAreRefused)
+TEST_F(TestPlugins, APluginAddsAPage)
 {
 	manifest("demo", R"("layouts": ["layouts/*.json"])");
-	write(plugin("layouts/dashboard.json"), R"({"format": 1, "slot": "dashboard", "kind": "free", "items": []})");
+	write(plugin("layouts/main.json"), pageFile("demo_main"));
 	restart();
 
-	expectRefused("can't bring layouts");
+	EXPECT_TRUE(UI::Xml::getIssues().empty());
+	EXPECT_EQ(UI::Xml::Layouts::pages(), (std::vector<std::string>{"demo_main"}));
+}
+
+TEST_F(TestPlugins, LayoutsThatArentThePluginsOwnPagesAreRefused)
+{
+	const std::vector<std::pair<std::string, std::string_view>> cases{
+		{R"({"format": 1, "slot": "dashboard", "kind": "free", "width": 9, "height": 9, "items": []})", "isn't a page"},
+		{pageFile("other_main"), "must be named"},
+		{pageFile("demo", R"({"id": "a", "widget": "fan", "locked": true})"), "locks a widget"},
+		{pageFile("demo", R"({"id": "a", "widget": "x", "settings": {"do": "actions.system.reboot"}})"),
+		 "actions.system"},
+	};
+	for (const auto& [layout, problem] : cases)
+	{
+		manifest("demo", R"("layouts": ["layouts/*.json"])");
+		write(plugin("layouts/main.json"), layout);
+		restart();
+
+		expectRefused(problem);
+		EXPECT_TRUE(UI::Xml::Layouts::pages().empty()) << problem;
+	}
+}
+
+TEST_F(TestPlugins, AChangedPluginPageGoesAndComesBackWithThePlugin)
+{
+	manifest("demo", R"("layouts": ["layouts/*.json"])");
+	write(plugin("layouts/main.json"), pageFile("demo_main"));
+	restart();
+	UI::Xml::Layout mine = *UI::Xml::Layouts::find("demo_main");
+	mine.page->title = "Mine";
+	std::string error;
+	ASSERT_TRUE(UI::Xml::Layouts::save(mine, error)) << error;
+
+	fs::rename(m_dir / "plugins" / "demo", m_dir / "away");
+	restart();
+	EXPECT_TRUE(UI::Xml::Layouts::pages().empty());
+
+	fs::rename(m_dir / "away", m_dir / "plugins" / "demo");
+	restart();
+	ASSERT_NE(UI::Xml::Layouts::find("demo_main"), nullptr);
+	EXPECT_EQ(UI::Xml::Layouts::find("demo_main")->page->title, "Mine");
 }
 
 TEST_F(TestPlugins, IconsBelongInASetOfThePluginsOwn)

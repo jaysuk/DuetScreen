@@ -51,6 +51,9 @@ namespace UI::Xml
 		/** The local bundle's directory name, in the user bundle folder */
 		inline constexpr std::string_view LOCAL_BUNDLE = "local";
 
+		/** What the slot of a page the user adds starts with; a plugin's page slots start with its id */
+		inline constexpr std::string_view USER_PAGE_PREFIX = "user_";
+
 		/**
 		 * Use the layout files read from the bundles, in load order (the built-in bundle's first). Each is repaired
 		 * (see repair()), and what was changed is added to `issues`. Call after WidgetCatalogue::set(). Listeners

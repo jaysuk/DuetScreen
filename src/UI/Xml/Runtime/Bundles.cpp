@@ -459,14 +459,51 @@ namespace UI::Xml::Bundles
 				}
 			}
 
+			/**
+			 * Why the layout in `file` may not be one of plugin `id`'s, whose layouts are pages of its own; empty if it
+			 * may
+			 */
+			std::string pageProblem(const std::string& id, const std::filesystem::path& file)
+			{
+				std::string error;
+				const std::optional<Layout> layout = readLayout(file, error);
+				const std::string name = file.filename().string();
+				if (!layout)
+				{
+					return fmt::format("{:s}: {:s}", name, error);
+				}
+				if (!layout->page)
+				{
+					return fmt::format("{:s} isn't a page: a plugin's layouts must be", name);
+				}
+				if (std::string problem = nameProblem(id, layout->slot); !problem.empty())
+				{
+					return problem;
+				}
+				if (layout->slot.starts_with(Layouts::USER_PAGE_PREFIX) ||
+					std::any_of(m_result.layouts.begin(),
+								m_result.layouts.end(),
+								[&](const LayoutFile& other) { return other.layout.slot == layout->slot; }))
+				{
+					return fmt::format("'{:s}' is already in use", layout->slot);
+				}
+				if (std::any_of(layout->items.begin(),
+								layout->items.end(),
+								[](const LayoutItem& item) { return item.locked; }))
+				{
+					return fmt::format("{:s} locks a widget, which a plugin may not", name);
+				}
+				if (layout->toJson().dump().find(SYSTEM_ACTIONS) != std::string::npos)
+				{
+					return fmt::format("{:s} uses {:s}, which a plugin may not", name, SYSTEM_ACTIONS);
+				}
+				return {};
+			}
+
 			/** Why the plugin in `dir` may not be loaded; empty if it may. See loadAll(). */
 			std::string pluginProblem(const std::filesystem::path& dir, const Manifest& manifest)
 			{
 				const auto& [id, themes, components, widgets, layouts, fonts, icons] = manifest;
-				if (!layouts.empty())
-				{
-					return "a plugin can't bring layouts";
-				}
 				if (!isPluginId(id))
 				{
 					return fmt::format("plugin id '{:s}' must be lower-case letters, digits and '-'", id);
@@ -475,7 +512,7 @@ namespace UI::Xml::Bundles
 				{
 					return fmt::format("plugin '{:s}' must be in a folder of that name", id);
 				}
-				for (const auto* patterns : {&themes, &components, &widgets, &icons})
+				for (const auto* patterns : {&themes, &components, &widgets, &layouts, &icons})
 				{
 					for (const auto& pattern : *patterns)
 					{
@@ -487,6 +524,16 @@ namespace UI::Xml::Bundles
 					}
 				}
 
+				for (const auto& pattern : layouts)
+				{
+					for (const auto& file : expand(dir, pattern))
+					{
+						if (std::string problem = pageProblem(id, file); !problem.empty())
+						{
+							return problem;
+						}
+					}
+				}
 				for (const auto& pattern : components)
 				{
 					for (const auto& file : expand(dir, pattern))
