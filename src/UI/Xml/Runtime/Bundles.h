@@ -115,6 +115,9 @@ namespace UI::Xml
 		/** Whether a bundle whose "ui_api" is `api` can be loaded by this firmware */
 		bool isSupportedApi(const std::string& api);
 
+		/** Whether `api` is a later minor version than this firmware provides, so may use what it lacks */
+		bool isNewerApi(const std::string& api);
+
 		/**
 		 * Why the plugin unpacked at `dir` would be refused, given what `loaded` holds; empty if it wouldn't. What came
 		 * from the user bundles, or from the version of this plugin installed, doesn't count as in use.

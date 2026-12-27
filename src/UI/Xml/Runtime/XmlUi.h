@@ -28,9 +28,12 @@ namespace UI::Xml
 {
 	class XmlView;
 
-	/** The UI API version this firmware provides. Bump the major version when a name is removed or changes meaning. */
+	/**
+	 * The UI API version this firmware provides. Bump the major version when a name is removed or changes meaning, and the
+	 * minor one when names or file formats are added: a plugin needing a newer minor version isn't installed.
+	 */
 	inline constexpr int UI_API_VERSION_MAJOR = 1;
-	inline constexpr int UI_API_VERSION_MINOR = 0;
+	inline constexpr int UI_API_VERSION_MINOR = 1;
 
 	/** The built-in bundle (assets/ui/), and user bundles in /boot/ui/ on the screen or var/ui/ in the simulator */
 	Paths defaultPaths();

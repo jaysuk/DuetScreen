@@ -165,7 +165,7 @@ Layouts the user saved under a name are kept in `/boot/ui/saved/` (not a bundle:
 
 Everything the user customises is a file in `/boot/ui/`, never in the screen's settings, so copying that folder copies (or backs up) the whole of it.
 
-If a user component is malformed, names an unknown presenter, or comes from a bundle with a different `ui_api` major version, it isn't loaded and the built-in one stays. The problem is logged and shown as a warning message, with the file name and, for XML errors, the line number.
+If a user component is malformed, names an unknown presenter, or comes from a bundle with a different `ui_api` major version, it isn't loaded and the built-in one stays. The minor version goes up when names or file formats are added (1.1 added pages and rules), and a plugin that needs a later one than the firmware has isn't installed. The problem is logged and shown as a warning message, with the file name and, for XML errors, the line number.
 
 A **plugin** is a bundle in its own folder, `/boot/ui-plugins/<id>/` on the screen (`var/ui-plugins/` in the simulator). Plugins load after the built-in bundle and before the user bundles, in name order, and safe mode leaves them out. A plugin may only add to the UI, so it is refused whole, with a warning, unless:
 

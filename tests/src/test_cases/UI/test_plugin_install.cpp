@@ -200,3 +200,18 @@ TEST_F(TestPluginInstall, PluginsAreListedTurnedOffAndRemoved)
 	EXPECT_TRUE(PluginPackage::list(plugins()).empty());
 	EXPECT_TRUE(fs::exists(m_dir));
 }
+
+TEST_F(TestPluginInstall, APluginNeedingANewerUiApiIsRefused)
+{
+	start();
+	Files files = demo();
+	for (auto& [name, text] : files)
+	{
+		if (const size_t at = text.find(R"("ui_api": "1.0")"); at != std::string::npos)
+		{
+			text.replace(at, 15, R"("ui_api": "1.99")");
+		}
+	}
+	EXPECT_NE(install(files).find("UI API 1.99"), std::string::npos);
+	EXPECT_EQ(installedVersion(), "");
+}

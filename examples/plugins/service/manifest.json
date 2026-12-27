@@ -4,7 +4,7 @@
   "version": "1.0",
   "author": "DuetScreen example",
   "description": "A page of maintenance buttons, with the macros they run and the console.",
-  "ui_api": "1.0",
+  "ui_api": "1.1",
   "layouts": [
     "layouts/*.json"
   ],

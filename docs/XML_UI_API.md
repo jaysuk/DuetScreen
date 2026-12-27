@@ -2,7 +2,7 @@
 
 <!-- Generated from the code by tests/src/test_cases/UI/test_xml_ui_api.cpp. Don't edit it: change the code, run the tests (which rewrite this file when it is out of date) and commit the result. -->
 
-Every name the firmware provides to XML, for UI API version 1.0. How to write XML with them is in [XML_UI.md](XML_UI.md).
+Every name the firmware provides to XML, for UI API version 1.1. How to write XML with them is in [XML_UI.md](XML_UI.md).
 
 Every name starts with where it comes from, so a reader knows where to look ([Names.h](../src/UI/Xml/Binding/Names.h)), and is only looked for there:
 

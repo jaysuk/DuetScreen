@@ -76,7 +76,7 @@ namespace UI::Xml::PluginPackage
 				return std::nullopt;
 			}
 			const std::string api = textField(manifest, "ui_api");
-			if (!Bundles::isSupportedApi(api))
+			if (!Bundles::isSupportedApi(api) || Bundles::isNewerApi(api))
 			{
 				error = fmt::format("it needs UI API {:s}, which this firmware doesn't provide", api.empty() ? "?" : api);
 				return std::nullopt;

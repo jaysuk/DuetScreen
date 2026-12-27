@@ -792,6 +792,14 @@ namespace UI::Xml::Bundles
 		return major == UI_API_VERSION_MAJOR;
 	}
 
+	bool isNewerApi(const std::string& api)
+	{
+		int major = -1;
+		int minor = 0;
+		std::sscanf(api.c_str(), "%d.%d", &major, &minor);
+		return major == UI_API_VERSION_MAJOR && minor > UI_API_VERSION_MINOR;
+	}
+
 	std::string checkPlugin(const std::filesystem::path& dir, const Result& loaded, const Paths& paths)
 	{
 		return Loader().check(dir, loaded, paths);

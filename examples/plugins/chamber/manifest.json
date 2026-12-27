@@ -4,7 +4,7 @@
   "version": "1.0",
   "author": "DuetScreen example",
   "description": "A page for the chamber: its temperature, the graph, a fan and preheat buttons.",
-  "ui_api": "1.0",
+  "ui_api": "1.1",
   "layouts": [
     "layouts/*.json"
   ],
