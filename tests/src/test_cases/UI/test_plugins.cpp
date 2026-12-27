@@ -6,6 +6,7 @@
  */
 
 #include "UI/Xml/Layout/LayoutStore.h"
+#include "UI/Xml/Layout/PageButtons.h"
 #include "UI/Styles/Theme.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "test_utils/UiTestSuite.h"
@@ -259,4 +260,22 @@ TEST_F(TestPlugins, AFilePatternMayNotLeaveThePlugin)
 	restart();
 
 	expectRefused("outside the plugin");
+}
+
+TEST_F(TestPlugins, ANewPluginsPageGetsASidebarButtonWhichGoesWithIt)
+{
+	using namespace UI::Xml;
+	manifest("demo", R"("layouts": ["layouts/*.json"])");
+	write(plugin("layouts/main.json"), pageFile("demo_main"));
+	restart();
+	const auto hasButton = [] { return PageButtons::has(*Layouts::find("sidebar"), "demo_main"); };
+	EXPECT_FALSE(hasButton());
+
+	loadInstalledPlugin("demo", false); // An update
+	EXPECT_FALSE(hasButton());
+	loadInstalledPlugin("demo", true);
+	EXPECT_TRUE(hasButton());
+
+	PageButtons::removeForPlugin("demo");
+	EXPECT_FALSE(hasButton());
 }

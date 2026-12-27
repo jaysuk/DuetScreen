@@ -9,6 +9,6 @@ Each folder is one plugin. Pack one with `scripts/pack_plugin.py examples/plugin
 | `service` | A page of buttons that run the plugin's macros, hidden while printing, with the console |
 | `monitor` | A page to watch a print, with a rule that marks the speed when it is above 100% |
 
-A page plugin adds its page but no sidebar button, which is the user's to add: *Settings > Customise*, tap a sidebar button, **Add**, **Page button**, then its **Settings** to choose the page. Each also has a dashboard widget, **Open <page>**, that does the same.
+Installing a page plugin adds its page and a sidebar button for it, while the sidebar has fewer than three page buttons. To add one later: *Settings > Customise*, tap a sidebar button, **Add**, **Page button**, then its **Settings** to choose the page. Each plugin also has a dashboard widget, **Open <page>**.
 
 The macros move the printer and heat it. Read them before installing, and change them to suit the machine.

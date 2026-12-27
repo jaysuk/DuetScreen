@@ -7,6 +7,7 @@
 #include "Debug.h"
 #include "PluginMacros.h"
 #include "UI/Core/Model.h"
+#include "UI/Xml/Layout/PageButtons.h"
 #include "UI/Xml/Runtime/PluginPackage.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "i18n/i18n.h"
@@ -115,7 +116,11 @@ namespace UI::Xml
 
 	void PluginsSource::remove(const std::string& id)
 	{
-		if (!PluginPackage::remove(pluginsFolder(), id))
+		if (PluginPackage::remove(pluginsFolder(), id))
+		{
+			PageButtons::removeForPlugin(id);
+		}
+		else
 		{
 			LOG_WARN("Couldn't remove plugin {:s}", id);
 		}

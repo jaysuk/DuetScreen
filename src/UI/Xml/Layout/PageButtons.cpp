@@ -63,7 +63,9 @@ namespace UI::Xml::PageButtons
 
 	bool belongsTo(std::string_view slot, std::string_view id)
 	{
-		return slot == id || (slot.starts_with(id) && slot.substr(id.size()).starts_with('_'));
+		// A user's page is nobody else's, even a plugin called "user"
+		return !slot.starts_with(Layouts::USER_PAGE_PREFIX) &&
+			   (slot == id || (slot.starts_with(id) && slot.substr(id.size()).starts_with('_')));
 	}
 
 	void addForPlugin(std::string_view id)
@@ -97,9 +99,10 @@ namespace UI::Xml::PageButtons
 		}
 		Layout sidebar = *saved;
 		bool changed = false;
-		for (const auto& slot : Layouts::pages())
+		// By what the buttons name, not the pages loaded: a plugin that is off has none
+		for (const auto& item : saved->items)
 		{
-			if (belongsTo(slot, id))
+			if (const std::string slot = pageOf(item); !slot.empty() && belongsTo(slot, id))
 			{
 				changed |= remove(sidebar, slot);
 			}

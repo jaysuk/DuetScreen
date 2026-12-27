@@ -529,8 +529,11 @@ namespace UI::Xml
 		ZoneScoped;
 		UI_LOCK();
 		m_installingPlugin = false;
+		bool fresh = false;
 		if (staged)
 		{
+			std::error_code ec;
+			fresh = !std::filesystem::exists(pluginsFolder() / staged->filename(), ec);
 			error = commitPlugin(*staged);
 		}
 		if (error.empty())
@@ -542,7 +545,15 @@ namespace UI::Xml
 				plugins->copyMacros(id);
 			}
 			// Building the UI again takes down the widgets, so not from inside one of their events
-			lv_async_call([](void*) { reload(); }, nullptr);
+			auto* installed = new std::pair<std::string, bool>(id, fresh);
+			lv_async_call(
+				[](void* data)
+				{
+					const std::unique_ptr<std::pair<std::string, bool>> plugin(
+						static_cast<std::pair<std::string, bool>*>(data));
+					loadInstalledPlugin(plugin->first, plugin->second);
+				},
+				installed);
 		}
 		else
 		{

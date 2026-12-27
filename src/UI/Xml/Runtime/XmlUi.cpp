@@ -26,6 +26,7 @@
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/LayoutLibrary.h"
 #include "UI/Xml/Layout/LayoutStore.h"
+#include "UI/Xml/Layout/PageButtons.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Theme/ThemeStyles.h"
 #include "UI/Xml/View/Actions.h"
@@ -280,6 +281,17 @@ namespace UI::Xml
 	const std::filesystem::path& pluginsFolder()
 	{
 		return s_paths.plugins;
+	}
+
+	void loadInstalledPlugin(const std::string& id, bool fresh)
+	{
+		UI_LOCK();
+		reload();
+		// Only then: an update leaves the buttons as the user has them
+		if (fresh)
+		{
+			PageButtons::addForPlugin(id);
+		}
 	}
 
 	std::string commitPlugin(const std::filesystem::path& staged)
