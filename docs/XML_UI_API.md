@@ -525,6 +525,7 @@ Each row of `source.plugins.list`:
 | `row.title` | text | Its name and version, e.g. "Sliders 1.0" |
 | `row.detail` | text | Its author, or why it didn't load |
 | `row.enabled` | int | 1 if it is turned on, else 0 |
+| `row.macros` | int | How many macros it has (actions.plugins.copy_macros) |
 
 ### response
 
@@ -890,7 +891,8 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.navigation.home` | Close every screen and show the home screens | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
 | `actions.navigation.open` | Open the screen registered as `arg`, e.g. `arg="control"`; `arg="files/jobs"` opens it on its tab called `jobs`. Offered to users for their widgets' action settings, as `tr.actions.navigation_open`. | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
 | `actions.navigation.open_page` | Open the page called `arg` in the <ds_pages> around the widget, e.g. `arg="colours"` | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
-| `actions.plugins.remove` | Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI again | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
+| `actions.plugins.copy_macros` | Write the macros of the plugin whose id is `arg` to the printer, and say how it went | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
+| `actions.plugins.remove` | Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI again; if it has macros, ask whether to delete those from the printer too | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.plugins.toggle` | Turn the plugin whose id is `arg` on or off, and build the UI again | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.selector.decrement` | Step the selector named by `arg` (its id, e.g. `jog.distance`) down | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.selector.edit` | Ask for a value for the selector named by `arg` (its id) with a number pad | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |

@@ -102,6 +102,7 @@ namespace UI::Xml::PluginPackage
 		size_t files = 0;
 		std::set<std::string> names;
 		std::optional<std::string> manifest;
+		std::vector<std::string> macros;
 		const bool whole = TarArchive::read(
 			path,
 			[&](const TarArchive::Entry& entry)
@@ -125,6 +126,10 @@ namespace UI::Xml::PluginPackage
 				{
 					return TarArchive::Take::Stop;
 				}
+				if (isFile(entry) && entry.name.starts_with("macros/"))
+				{
+					macros.push_back(entry.name.substr(7));
+				}
 				return isFile(entry) && entry.name == "manifest.json" ? TarArchive::Take::Read : TarArchive::Take::Skip;
 			},
 			[&manifest](const TarArchive::Entry&, std::string&& data) { manifest = std::move(data); });
@@ -142,7 +147,12 @@ namespace UI::Xml::PluginPackage
 			error = "it has no manifest.json";
 			return std::nullopt;
 		}
-		return readInfo(*manifest, error);
+		std::optional<Info> info = readInfo(*manifest, error);
+		if (info)
+		{
+			info->macros = std::move(macros);
+		}
+		return info;
 	}
 
 	std::string installedVersion(const fs::path& plugins, const std::string& id)

@@ -25,6 +25,7 @@ namespace UI::Xml
 		StringSubject<96> title;	///< `title`
 		StringSubject<256> detail; ///< `detail`
 		IntSubject enabled;			///< `enabled`
+		IntSubject macros;			///< `macros`
 	};
 
 	class PluginsSource : public DataSource
@@ -47,6 +48,9 @@ namespace UI::Xml
 
 		/** Delete plugin `id` and build the UI again */
 		void remove(const std::string& id);
+
+		/** Write the macros of plugin `id` to the printer, saying how it went */
+		void copyMacros(const std::string& id);
 
 	  private:
 		IntSubject m_count;		///< `count`

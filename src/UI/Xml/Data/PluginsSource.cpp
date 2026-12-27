@@ -3,7 +3,10 @@
  */
 
 #include "PluginsSource.h"
+#include "Comm/Responses.h"
 #include "Debug.h"
+#include "PluginMacros.h"
+#include "UI/Core/Model.h"
 #include "UI/Xml/Runtime/PluginPackage.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "i18n/i18n.h"
@@ -17,6 +20,12 @@ namespace UI::Xml
 		void reloadLater()
 		{
 			lv_async_call([](void*) { reload(); }, nullptr);
+		}
+
+		/** Tell the user `text`; from any thread */
+		void tell(ResponseType type, std::string text)
+		{
+			Model::get().post<EventType::Response>(type, std::move(text));
 		}
 
 		/** Why plugin `id` didn't load, or empty */
@@ -40,6 +49,7 @@ namespace UI::Xml
 		f.field("title", title, "Its name and version, e.g. \"Sliders 1.0\"");
 		f.field("detail", detail, "Its author, or why it didn't load");
 		f.field("enabled", enabled, "1 if it is turned on, else 0");
+		f.field("macros", macros, "How many macros it has (actions.plugins.copy_macros)");
 	}
 
 	PluginsSource::PluginsSource()
@@ -68,6 +78,7 @@ namespace UI::Xml
 						const std::string problem = disabled ? std::string() : loadProblem(info.id);
 						row.detail.set(problem.empty() ? info.author : std::string(_("plugins.not_loaded", problem)));
 						row.enabled.set(disabled ? 0 : 1);
+						row.macros.set(static_cast<int32_t>(PluginMacros::of(info.id).size()));
 					});
 	}
 
@@ -86,6 +97,20 @@ namespace UI::Xml
 			reloadLater();
 		}
 		update();
+	}
+
+	void PluginsSource::copyMacros(const std::string& id)
+	{
+		PluginMacros::copy(id,
+						   [id](const std::string& error)
+						   {
+							   if (error.empty())
+							   {
+								   tell(ResponseType::SUCCESS, std::string(_("plugins.macros_copied", id)));
+								   return;
+							   }
+							   tell(ResponseType::WARNING, std::string(_("plugins.macros_failed", id, error)));
+						   });
 	}
 
 	void PluginsSource::remove(const std::string& id)

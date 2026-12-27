@@ -126,6 +126,12 @@
       "remove": "Remover",
       "remove_title": "Remover plugin",
       "remove_text": "Remover o plugin {:s} do ecrã?",
+      "copy_macros": "Copiar macros",
+      "keep": "Manter",
+      "remove_macros": "Eliminar também da impressora as macros de {:s}?",
+      "macros_copied": "As macros de {:s} estão na impressora",
+      "macros_failed": "As macros de {:s} não foram copiadas: {:s}",
+      "not_idle": "A impressora não está inativa",
       "not_loaded": "Não carregado: {:s}"
     },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
@@ -139,6 +145,7 @@
       "plugin_checking": "A verificar o plugin…",
       "plugin_warning": "Um plugin pode enviar G-code: instale apenas os que são de confiança.",
       "plugin_replaces": "Substitui a versão instalada {:s}.",
+      "plugin_macros": "Copia macros para a impressora: {:s}",
       "plugin_installing": "A instalar o plugin…",
       "plugin_installed": "O plugin está instalado.",
       "plugin_refused": "Não é possível instalar o plugin: {:s}",

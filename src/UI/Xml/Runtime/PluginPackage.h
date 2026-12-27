@@ -31,6 +31,7 @@ namespace UI::Xml::PluginPackage
 		std::string version;
 		std::string author;
 		std::string description;
+		std::vector<std::string> macros; ///< Files it copies to the printer; only inspect() fills this in
 	};
 
 	/** A file in a plugin's folder that turns it off */

@@ -35,6 +35,8 @@
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Runtime/Services.h"
 #include "UI/Xml/Data/DataSources.h"
+#include "Comm/Connection.h"
+#include "UI/Xml/Data/PluginMacros.h"
 #include "UI/Xml/Data/PluginsSource.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/Actions.h"
@@ -1614,6 +1616,37 @@ TEST_F(TestHomeViewWithSimulator, BedMeshProbedIsShown)
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(page, "detail")), "heightmap.csv");
 	EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(lv_obj_find_by_name(page, "points"), "value")), "121");
 	EXPECT_EQUAL_SCREENSHOT("home_view/simulator/heightmap.png")
+}
+
+TEST_F(TestHomeViewWithSimulator, APluginsMacrosAreCopiedToThePrinter)
+{
+	const std::filesystem::path plugin = UI::Xml::pluginsFolder() / "demo";
+	std::filesystem::create_directories(plugin / "macros");
+	std::ofstream(plugin / "manifest.json") << R"({"id": "demo", "ui_api": "1.0"})";
+	std::ofstream(plugin / "macros" / "Park.g") << "G28\n";
+	ASSERT_EQ(UI::Xml::PluginMacros::of("demo"), std::vector<std::string>{"Park.g"});
+
+	std::optional<std::string> result;
+	UI::Xml::PluginMacros::copy("demo", [&result](std::string error) { result = std::move(error); });
+	ASSERT_TRUE(waitFor(
+		[&result]
+		{
+			pollSimulator();
+			return result.has_value();
+		}));
+	EXPECT_EQ(*result, "");
+
+	std::optional<std::string> written;
+	Comm::Connection::get().readFile("0:/macros/demo/Park.g",
+									 [&written](std::expected<std::string, Comm::ReplyError> text)
+									 { written = text.value_or("not there"); });
+	ASSERT_TRUE(waitFor(
+		[&written]
+		{
+			pollSimulator();
+			return written.has_value();
+		}));
+	EXPECT_EQ(*written, "G28\n");
 }
 
 TEST_F(TestHomeViewWithSimulator, AFileOnAUsbDriveIsUploadedWithItsProgressShown)

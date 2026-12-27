@@ -127,6 +127,12 @@
       "remove": "Remove",
       "remove_title": "Remove plugin",
       "remove_text": "Remove the plugin {:s} from the screen?",
+      "copy_macros": "Copy macros",
+      "keep": "Keep",
+      "remove_macros": "Also delete the macros of {:s} from the printer?",
+      "macros_copied": "The macros of {:s} are on the printer",
+      "macros_failed": "The macros of {:s} weren't copied: {:s}",
+      "not_idle": "The printer isn't idle",
       "not_loaded": "Not loaded: {:s}"
     },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
@@ -140,6 +146,7 @@
       "plugin_checking": "Checking the plugin…",
       "plugin_warning": "A plugin can send G-code: install only ones you trust.",
       "plugin_replaces": "Replaces version {:s}, which is installed.",
+      "plugin_macros": "Copies macros to the printer: {:s}",
       "plugin_installing": "Installing the plugin…",
       "plugin_installed": "The plugin is installed.",
       "plugin_refused": "The plugin can't be installed: {:s}",

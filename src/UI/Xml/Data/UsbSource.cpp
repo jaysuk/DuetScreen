@@ -3,6 +3,10 @@
  */
 
 #include "UsbSource.h"
+#include <fmt/ranges.h>
+#include "UI/Xml/Data/DataSources.h"
+#include "UI/Xml/Data/PluginMacros.h"
+#include "UI/Xml/Data/PluginsSource.h"
 #include "UI/Xml/Runtime/PluginPackage.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "Comm/Connection.h"
@@ -475,6 +479,10 @@ namespace UI::Xml
 				{
 					text += "\n" + info->description;
 				}
+				if (!info->macros.empty())
+				{
+					text += "\n" + std::string(_("usb.plugin_macros", fmt::format("{}", fmt::join(info->macros, ", "))));
+				}
 				const std::string installed = PluginPackage::installedVersion(pluginsFolder(), info->id);
 				if (!installed.empty())
 				{
@@ -527,6 +535,12 @@ namespace UI::Xml
 		}
 		if (error.empty())
 		{
+			// Its macros go to the printer now if they can; if not, Settings > System > Plugins copies them later
+			const std::string id = staged->filename().string();
+			if (auto* plugins = DataSources::find<PluginsSource>(); plugins != nullptr && !PluginMacros::of(id).empty())
+			{
+				plugins->copyMacros(id);
+			}
 			// Building the UI again takes down the widgets, so not from inside one of their events
 			lv_async_call([](void*) { reload(); }, nullptr);
 		}

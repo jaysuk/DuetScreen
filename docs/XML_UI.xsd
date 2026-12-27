@@ -194,6 +194,7 @@
 			<xs:enumeration value="row.last"/>
 			<xs:enumeration value="row.layers"/>
 			<xs:enumeration value="row.letter"/>
+			<xs:enumeration value="row.macros"/>
 			<xs:enumeration value="row.max"/>
 			<xs:enumeration value="row.min"/>
 			<xs:enumeration value="row.name"/>
@@ -626,6 +627,7 @@
 			<xs:enumeration value="actions.navigation.home"/>
 			<xs:enumeration value="actions.navigation.open"/>
 			<xs:enumeration value="actions.navigation.open_page"/>
+			<xs:enumeration value="actions.plugins.copy_macros"/>
 			<xs:enumeration value="actions.plugins.remove"/>
 			<xs:enumeration value="actions.plugins.toggle"/>
 			<xs:enumeration value="actions.selector.decrement"/>
@@ -2336,10 +2338,16 @@
 			<xs:enumeration value="tr.object_cancel.resume_named"/>
 			<xs:enumeration value="tr.object_cancel.title"/>
 			<xs:enumeration value="tr.object_cancel.to_print"/>
+			<xs:enumeration value="tr.plugins.copy_macros"/>
 			<xs:enumeration value="tr.plugins.installed"/>
+			<xs:enumeration value="tr.plugins.keep"/>
+			<xs:enumeration value="tr.plugins.macros_copied"/>
+			<xs:enumeration value="tr.plugins.macros_failed"/>
 			<xs:enumeration value="tr.plugins.manage"/>
+			<xs:enumeration value="tr.plugins.not_idle"/>
 			<xs:enumeration value="tr.plugins.not_loaded"/>
 			<xs:enumeration value="tr.plugins.remove"/>
+			<xs:enumeration value="tr.plugins.remove_macros"/>
 			<xs:enumeration value="tr.plugins.remove_text"/>
 			<xs:enumeration value="tr.plugins.remove_title"/>
 			<xs:enumeration value="tr.plugins.title"/>
@@ -2771,6 +2779,7 @@
 			<xs:enumeration value="tr.usb.plugin_checking"/>
 			<xs:enumeration value="tr.usb.plugin_installed"/>
 			<xs:enumeration value="tr.usb.plugin_installing"/>
+			<xs:enumeration value="tr.usb.plugin_macros"/>
 			<xs:enumeration value="tr.usb.plugin_refused"/>
 			<xs:enumeration value="tr.usb.plugin_replaces"/>
 			<xs:enumeration value="tr.usb.plugin_warning"/>

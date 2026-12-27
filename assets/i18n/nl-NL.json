@@ -126,6 +126,12 @@
       "remove": "Verwijderen",
       "remove_title": "Plugin verwijderen",
       "remove_text": "De plugin {:s} van het scherm verwijderen?",
+      "copy_macros": "Macro's kopiëren",
+      "keep": "Behouden",
+      "remove_macros": "Ook de macro's van {:s} van de printer verwijderen?",
+      "macros_copied": "De macro's van {:s} staan op de printer",
+      "macros_failed": "De macro's van {:s} zijn niet gekopieerd: {:s}",
+      "not_idle": "De printer is niet inactief",
       "not_loaded": "Niet geladen: {:s}"
     },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
@@ -139,6 +145,7 @@
       "plugin_checking": "Plugin controleren…",
       "plugin_warning": "Een plugin kan G-code versturen: installeer alleen plugins die u vertrouwt.",
       "plugin_replaces": "Vervangt de geïnstalleerde versie {:s}.",
+      "plugin_macros": "Kopieert macro's naar de printer: {:s}",
       "plugin_installing": "Plugin installeren…",
       "plugin_installed": "De plugin is geïnstalleerd.",
       "plugin_refused": "De plugin kan niet worden geïnstalleerd: {:s}",
