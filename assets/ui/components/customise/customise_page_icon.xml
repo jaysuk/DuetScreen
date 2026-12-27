@@ -1,0 +1,16 @@
+<!--
+  A choice of icon for a page's button, checked while it is the one chosen.
+
+  Props:    icon, the image's file
+  Fields:   presenter.page_icon (src/UI/Presenters/Customise/CustomisePresenter.h)
+-->
+<component>
+	<api>
+		<prop name="icon" type="string" default="files.png"/>
+	</api>
+
+	<view extends="ds_button" icon="$icon" width="80" height="72">
+		<bind_state_if_eq subject="presenter.page_icon" state="checked" ref_value="$icon"/>
+		<action trigger="clicked" name="presenter.customise.page_icon" arg="$icon"/>
+	</view>
+</component>

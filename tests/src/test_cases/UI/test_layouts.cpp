@@ -1079,3 +1079,58 @@ TEST_F(TestLayouts, APageTakesTheDashboardsWidgets)
 	ASSERT_EQ(page.items.size(), 1u);
 	EXPECT_EQ(page.items[0].id, "fan");
 }
+
+TEST_F(TestLayoutEditor, APageIsAddedWithItsButtonAndUndone)
+{
+	const auto slot = editor().addPage("Chamber", "fan.png");
+	ASSERT_EQ(slot, "user_1");
+	EXPECT_EQ(editor().pages(), (std::vector<std::string>{"user_1"}));
+	EXPECT_EQ(Layouts::find("user_1")->width, 1000);
+	ASSERT_EQ(Layouts::find("sidebar")->items.size(), 3u);
+	EXPECT_EQ(Layouts::find("sidebar")->items[1].settings["page"], "user_1"); // Before the locked ones
+
+	EXPECT_TRUE(editor().renamePage("user_1", "Warm", "fan.png"));
+	EXPECT_EQ(Layouts::find("user_1")->page->title, "Warm");
+	editor().undo();
+	EXPECT_EQ(Layouts::find("user_1")->page->title, "Chamber");
+	editor().undo();
+	EXPECT_EQ(Layouts::find("user_1"), nullptr);
+	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 2u);
+}
+
+TEST_F(TestLayoutEditor, NoMorePagesThanTheSidebarHasRoomFor)
+{
+	for (int i = 0; i < 3; i++)
+	{
+		EXPECT_TRUE(editor().addPage("Page", "").has_value());
+	}
+	EXPECT_FALSE(editor().canAddPage());
+	EXPECT_FALSE(editor().addPage("Page", "").has_value());
+	EXPECT_FALSE(editor().removePage("dashboard"));
+}
+
+TEST_F(TestLayoutEditor, ADeletedPageIsOnlyGoneWhenTheEditIsKept)
+{
+	std::string error;
+	ASSERT_TRUE(editor().addPage("Chamber", "").has_value());
+	ASSERT_TRUE(editor().done(error)) << error;
+	const fs::path file = m_dir / "layouts" / "user_1.json";
+	ASSERT_TRUE(fs::exists(file));
+
+	editor().begin();
+	ASSERT_TRUE(editor().removePage("user_1"));
+	EXPECT_EQ(Layouts::find("user_1"), nullptr);
+	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 2u);
+	editor().cancel();
+	EXPECT_NE(Layouts::find("user_1"), nullptr);
+	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 3u);
+
+	editor().begin();
+	ASSERT_TRUE(editor().removePage("user_1"));
+	editor().undo();
+	EXPECT_NE(Layouts::find("user_1"), nullptr);
+	ASSERT_TRUE(editor().removePage("user_1"));
+	ASSERT_TRUE(editor().done(error)) << error;
+	EXPECT_EQ(Layouts::find("user_1"), nullptr);
+	EXPECT_FALSE(fs::exists(file));
+}

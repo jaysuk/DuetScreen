@@ -203,6 +203,13 @@ namespace UI
 		f.field("icon", icon, "Its icon, e.g. \"fan.png\"; empty for none");
 	}
 
+	void PageChoiceRow::fields(Xml::FieldVisitor& f)
+	{
+		f.field("slot", slot, "The page's slot; \"dashboard\" for the home screen");
+		f.field("title", title, "Its name");
+		f.field("shown", shown, "1 if it is the one on screen, else 0");
+	}
+
 	void SavedRow::fields(Xml::FieldVisitor& f)
 	{
 		f.field("name", name, "The saved layout's name");
@@ -335,6 +342,40 @@ namespace UI
 												  .asker = args.target});
 				   }
 			   });
+		action("customise.pages",
+			   "List the pages, to go to one, or to add, rename or delete one",
+			   [this](const Xml::ActionArgs&) { showPages(); });
+		action("customise.go_page",
+			   "Go to the page of the row, to customise it",
+			   [this](const Xml::ActionArgs& args)
+			   {
+				   if (const auto* row = args.row<PageChoiceRow>())
+				   {
+					   goToPage(std::string(row->slot.get()));
+				   }
+			   });
+		action("customise.new_page",
+			   "Ask for a new page's name and icon",
+			   [this](const Xml::ActionArgs&) { editPage({}); });
+		action("customise.rename_page",
+			   "Ask for the new name and icon of the page on screen",
+			   [this](const Xml::ActionArgs&) { editPage(editor().targetSlot()); });
+		action("customise.delete_page",
+			   "Ask whether to delete the page on screen",
+			   [this](const Xml::ActionArgs& args) { askDeletePage(editor().targetSlot(), args.target); });
+		action("customise.page_name",
+			   "The page's name being typed changed (the text area's text)",
+			   [this](const Xml::ActionArgs& args)
+			   {
+				   m_pageName.set(args.text());
+				   m_pageProblem.set("");
+			   });
+		action("customise.page_icon",
+			   "Choose the page's icon: the image file in `arg`",
+			   [this](const Xml::ActionArgs& args) { m_pageIcon.set(args.arg); });
+		action("customise.page_ok",
+			   "Add the page, or rename it, with the name and icon chosen",
+			   [this](const Xml::ActionArgs&) { finishPage(); });
 		action("customise.remove",
 			   "Remove the selected widget",
 			   [](const Xml::ActionArgs&) { editor().removeSelected(); });
@@ -380,6 +421,15 @@ namespace UI
 		f.field("load_open", m_loadOpen, "1 while the saved layouts are listed");
 		f.list("saved", m_saved, "The saved layouts, by name");
 		f.field("has_saved", m_hasSaved, "1 if there are any saved layouts, else 0");
+		f.list("pages", m_pages, "The pages, the dashboard first");
+		f.field("pages_open", m_pagesOpen, "1 while the pages are listed");
+		f.field("on_own_page", m_onOwnPage, "1 if a page of the user's own is on screen, else 0");
+		f.field("can_add_page", m_canAddPage, "1 if there is room for another page, else 0");
+		f.field("page_edit_open", m_pageEditOpen, "1 while asking for a page's name and icon");
+		f.field("page_edit_title", m_pageEditTitle, "The title of that dialog, translated");
+		f.field("page_name", m_pageName, "The page's name typed so far");
+		f.field("page_icon", m_pageIcon, "The image file chosen for the page");
+		f.field("page_problem", m_pageProblem, "Why the page can't be made, translated; empty if it can");
 	}
 
 	void CustomisePresenter::onEditorChanged()
@@ -649,9 +699,95 @@ namespace UI
 	{
 		m_saveOpen.set(0);
 		m_loadOpen.set(0);
+		m_pagesOpen.set(0);
+		m_pageEditOpen.set(0);
 		m_catalogueOpen.set(0);
 		m_settingsOpen.set(0);
 		closeRule();
+	}
+
+	void CustomisePresenter::showPages()
+	{
+		std::vector<std::string> slots{"dashboard"};
+		const std::vector<std::string> pages = editor().pages();
+		slots.insert(slots.end(), pages.begin(), pages.end());
+		const std::string current = editor().targetSlot();
+		m_pages.sync(slots.size(),
+					 [this, &slots, &current](PageChoiceRow& row, size_t index)
+					 {
+						 const Xml::Layout* layout = editor().draft(slots[index]);
+						 row.slot.set(slots[index]);
+						 row.title.set(layout && layout->page ? layout->page->title
+															  : std::string(_("side_bar.home")));
+						 row.shown.set(slots[index] == current ? 1 : 0);
+					 });
+		m_onOwnPage.set(editor().isUserPage(current) ? 1 : 0);
+		m_canAddPage.set(editor().canAddPage() ? 1 : 0);
+		m_pagesOpen.set(1);
+	}
+
+	void CustomisePresenter::goToPage(const std::string& slot)
+	{
+		m_pagesOpen.set(0);
+		editor().clearSelection();
+		if (slot == "dashboard")
+		{
+			home();
+		}
+		else
+		{
+			openScreen(slot);
+		}
+	}
+
+	void CustomisePresenter::editPage(const std::string& slot)
+	{
+		const Xml::Layout* layout = slot.empty() ? nullptr : editor().draft(slot);
+		m_editedPage = slot;
+		m_pageName.set(layout && layout->page ? layout->page->title : std::string());
+		m_pageIcon.set(layout && layout->page ? layout->page->icon : std::string("files.png"));
+		m_pageProblem.set("");
+		m_pageEditTitle.set(std::string(slot.empty() ? _("customise.page_new") : _("customise.page_rename")));
+		m_pagesOpen.set(0);
+		m_pageEditOpen.set(1);
+	}
+
+	void CustomisePresenter::finishPage()
+	{
+		const std::string name(m_pageName.get());
+		if (name.find_first_not_of(' ') == std::string::npos)
+		{
+			m_pageProblem.set(std::string(_("customise.page_no_name")));
+			return;
+		}
+		const std::string icon(m_pageIcon.get());
+		m_pageEditOpen.set(0);
+		if (!m_editedPage.empty())
+		{
+			editor().renamePage(m_editedPage, name, icon);
+		}
+		else if (const auto slot = editor().addPage(name, icon))
+		{
+			goToPage(*slot);
+		}
+	}
+
+	void CustomisePresenter::askDeletePage(const std::string& slot, lv_obj_t* asker)
+	{
+		const Xml::Layout* layout = editor().draft(slot);
+		if (layout == nullptr || !layout->page)
+		{
+			return;
+		}
+		Xml::Prompts::askQuestion({.title = _("customise.page_delete_title"),
+								   .text = _("customise.page_delete_text", layout->page->title),
+								   .onYes =
+									   [this, slot]
+								   {
+									   m_pagesOpen.set(0);
+									   editor().removePage(slot);
+								   },
+								   .asker = asker});
 	}
 
 	void CustomisePresenter::askSaveName()

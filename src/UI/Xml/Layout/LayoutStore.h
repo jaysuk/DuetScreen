@@ -84,6 +84,9 @@ namespace UI::Xml
 		/** Every slot with a layout, in name order */
 		std::vector<std::string> slots();
 
+		/** Show nothing in `slot` until preview() or revert(), e.g. a page deleted by an edit not yet kept */
+		void hide(std::string_view slot);
+
 		/** The slots whose layout is a page, in name order */
 		std::vector<std::string> pages();
 

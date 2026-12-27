@@ -1,0 +1,15 @@
+<!--
+  One page in the list of pages: a button that goes to it, checked for the page on screen.
+
+  Fields:   a page row: row.slot, row.title, row.shown (src/UI/Presenters/Customise/CustomisePresenter.h)
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="content" scrollable="false">
+		<style name="pad_zero"/>
+		<ds_button name="page" width="100%" bind_text="row.title">
+			<style name="dialog_button"/>
+			<bind_state_if_eq subject="row.shown" state="checked" ref_value="1"/>
+			<action trigger="clicked" name="presenter.customise.go_page"/>
+		</ds_button>
+	</view>
+</component>

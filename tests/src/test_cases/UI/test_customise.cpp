@@ -1102,3 +1102,59 @@ TEST_F(TestCustomiseHome, APageButtonFollowsItsPage)
 	ASSERT_TRUE(UI::Xml::Layouts::removePage("user_1", error)) << error;
 	EXPECT_NE(labelWithText(button, "Page missing"), nullptr);
 }
+
+TEST_F(TestCustomiseHome, APageIsMadeRenamedAndDeletedByTouch)
+{
+	UI::Xml::Actions::dispatch(m_home->getRootPtr(), "actions.customise.start", "");
+	UI::Xml::LayoutEditor& editor = UI::Xml::LayoutEditor::get();
+	ASSERT_TRUE(editor.isEditing());
+	update();
+	const auto press = [](const char* name)
+	{
+		lv_obj_t* button = TestDialogs::find(name);
+		ASSERT_NE(button, nullptr) << name;
+		tap(middleOf(button));
+		update();
+	};
+
+	tapToolbar("pages");
+	update();
+	press("new_page");
+	ASSERT_NE(TestDialogs::shownNamed("page_edit_dialog"), nullptr);
+	press("ok"); // No name yet
+	ASSERT_NE(TestDialogs::shownNamed("page_edit_dialog"), nullptr);
+	lv_obj_t* name = TestDialogs::find("name");
+	lv_textarea_set_text(name, "Chamber");
+	lv_obj_send_event(name, LV_EVENT_VALUE_CHANGED, nullptr);
+	EXPECT_EQUAL_SCREENSHOT("customise/new_page.png")
+	press("ok");
+	EXPECT_EQ(UI::getCurrentScreenName(), "user_1");
+	ASSERT_NE(UI::Xml::Layouts::find("user_1"), nullptr);
+	EXPECT_EQUAL_SCREENSHOT("customise/page.png")
+
+	tapToolbar("pages");
+	update();
+	EXPECT_EQUAL_SCREENSHOT("customise/pages.png")
+	press("rename_page");
+	name = TestDialogs::find("name");
+	lv_textarea_set_text(name, "Warm");
+	lv_obj_send_event(name, LV_EVENT_VALUE_CHANGED, nullptr);
+	press("ok");
+	EXPECT_EQ(UI::Xml::Layouts::find("user_1")->page->title, "Warm");
+
+	tapToolbar("pages");
+	update();
+	press("delete_page");
+	ASSERT_NE(TestDialogs::shown(), nullptr);
+	TestDialogs::tap("yes");
+	update();
+	EXPECT_EQ(UI::Xml::Layouts::find("user_1"), nullptr);
+	EXPECT_EQ(UI::getCurrentScreenName(), "");
+
+	tapToolbar("undo");
+	update();
+	EXPECT_NE(UI::Xml::Layouts::find("user_1"), nullptr);
+	tapToolbar("cancel");
+	update();
+	EXPECT_EQ(UI::findView("user_1"), nullptr);
+}

@@ -76,6 +76,18 @@ namespace UI
 		Xml::StringSubject<40> name; // Its name
 	};
 
+	/** A page in the list of pages */
+	class PageChoiceRow : public Xml::Row
+	{
+	  public:
+		/** Declare the row's fields */
+		void fields(Xml::FieldVisitor& f) override;
+
+		Xml::StringSubject<64> slot;  // The page's slot; "dashboard" for the home screen
+		Xml::StringSubject<96> title; // Its name
+		Xml::IntSubject shown;		  // 1 if it is the one on screen
+	};
+
 	class CustomisePresenter : public Xml::XmlPresenter, public Xml::EditorListener
 	{
 	  public:
@@ -125,6 +137,21 @@ namespace UI
 		/** Close every dialog */
 		void closeDialogs();
 
+		/** List the pages, to go to one, or add, rename or delete one */
+		void showPages();
+
+		/** Go to the page in `slot`, so that it is the one being customised */
+		void goToPage(const std::string& slot);
+
+		/** Ask for a page's name and icon: a new page's, or `slot`'s new ones */
+		void editPage(const std::string& slot);
+
+		/** Add the page, or change it, with the name and icon chosen; or say why not */
+		void finishPage();
+
+		/** Ask whether to delete the page in `slot`, on a question that goes with `asker` */
+		void askDeletePage(const std::string& slot, lv_obj_t* asker);
+
 		/** Ask for a name, and save every slot's layout as it is now under it */
 		void askSaveName();
 
@@ -161,5 +188,15 @@ namespace UI
 		Xml::IntSubject m_loadOpen;						 // 1 while the saved layouts are listed
 		Xml::List<SavedRow> m_saved;					 // The saved layouts, by name
 		Xml::IntSubject m_hasSaved;						 // 1 if there are any
+		Xml::List<PageChoiceRow> m_pages;				 // The pages, the dashboard first
+		Xml::IntSubject m_pagesOpen;					 // 1 while the pages are listed
+		Xml::IntSubject m_onOwnPage;					 // 1 if a page of the user's own is on screen
+		Xml::IntSubject m_canAddPage;					 // 1 if there is room for another
+		Xml::IntSubject m_pageEditOpen;					 // 1 while asking for a page's name and icon
+		Xml::StringSubject<32> m_pageEditTitle;			 // That dialog's title
+		Xml::StringSubject<40> m_pageName;				 // The name typed so far
+		Xml::StringSubject<32> m_pageIcon;				 // The icon chosen
+		Xml::StringSubject<96> m_pageProblem;			 // Why the page can't be made; empty if it can
+		std::string m_editedPage;						 // The page being renamed; empty for a new one
 	};
 } // namespace UI

@@ -3,6 +3,7 @@
  */
 
 #include "LayoutEditor.h"
+#include "UI/Core/Navigation.h"
 #include "LayoutStore.h"
 #include "WidgetCatalogue.h"
 #include <algorithm>
@@ -39,7 +40,8 @@ namespace UI::Xml
 			return;
 		}
 		m_editing = false;
-		for (const auto& [slot, draft] : m_drafts)
+		// Every slot: a page the edit deleted has no draft
+		for (const auto& slot : Layouts::slots())
 		{
 			Layouts::revert(slot);
 		}
@@ -69,6 +71,16 @@ namespace UI::Xml
 			}
 			std::string problem;
 			if (!Layouts::save(draft, problem) && saved)
+			{
+				error = problem;
+				saved = false;
+			}
+		}
+		for (const auto& slot : Layouts::slots())
+		{
+			const Layout* kept = Layouts::saved(slot);
+			std::string problem;
+			if (!m_drafts.contains(slot) && kept != nullptr && kept->page && !Layouts::removePage(slot, problem) && saved)
 			{
 				error = problem;
 				saved = false;
@@ -140,6 +152,13 @@ namespace UI::Xml
 		if (!m_selection.slot.empty())
 		{
 			return m_selection.slot;
+		}
+		// Else the page on screen; the home screen is the dashboard
+		const std::string_view screen = getCurrentScreenName();
+		const auto shown = m_drafts.find(screen.empty() ? std::string_view("dashboard") : screen);
+		if (shown != m_drafts.end() && shown->second.kind == LayoutKind::Free)
+		{
+			return shown->first;
 		}
 		for (const auto& [slot, layout] : m_drafts)
 		{
@@ -443,9 +462,18 @@ namespace UI::Xml
 		Drafts before = std::move(m_undo.back());
 		m_undo.pop_back();
 		std::swap(before, m_drafts);
-		if (selectedItem() == nullptr && !m_selection.item.empty())
+		if ((selectedItem() == nullptr && !m_selection.item.empty()) ||
+			(!m_selection.slot.empty() && !m_drafts.contains(m_selection.slot)))
 		{
 			m_selection = {};
+		}
+		// A page the undone change added goes again
+		for (const auto& [slot, old] : before)
+		{
+			if (!m_drafts.contains(slot))
+			{
+				Layouts::hide(slot);
+			}
 		}
 		for (const auto& [slot, draft] : m_drafts)
 		{
@@ -456,6 +484,120 @@ namespace UI::Xml
 			}
 		}
 		notify();
+	}
+
+	namespace
+	{
+		constexpr std::string_view SIDEBAR = "sidebar";
+		constexpr std::string_view DASHBOARD = "dashboard";
+		constexpr std::string_view PAGE_BUTTON = "page_button";
+	} // namespace
+
+	std::vector<std::string> LayoutEditor::pages() const
+	{
+		std::vector<std::string> names;
+		for (const auto& [slot, layout] : m_drafts)
+		{
+			if (layout.page)
+			{
+				names.push_back(slot);
+			}
+		}
+		return names;
+	}
+
+	bool LayoutEditor::isUserPage(std::string_view slot) const
+	{
+		const Layout* layout = draft(slot);
+		return layout != nullptr && layout->page && Layouts::defaultFor(slot) == nullptr;
+	}
+
+	bool LayoutEditor::canAddPage() const
+	{
+		const std::vector<std::string> names = pages();
+		const auto own = std::count_if(
+			names.begin(), names.end(), [this](const std::string& slot) { return isUserPage(slot); });
+		return m_editing && m_drafts.contains(DASHBOARD) && static_cast<size_t>(own) < MAX_USER_PAGES;
+	}
+
+	std::optional<std::string> LayoutEditor::addPage(const std::string& title, const std::string& icon)
+	{
+		if (!canAddPage() || title.empty())
+		{
+			return std::nullopt;
+		}
+		std::string slot;
+		for (int n = 1; slot.empty() || m_drafts.contains(slot) || Layouts::find(slot) != nullptr; n++)
+		{
+			slot = fmt::format("user_{:d}", n);
+		}
+		record();
+		// The dashboard's size: a page is edited and shown like it
+		const Layout& dashboard = m_drafts.find(DASHBOARD)->second;
+		m_drafts.emplace(slot,
+						 Layout{.slot = slot,
+								.width = dashboard.width,
+								.height = dashboard.height,
+								.page = LayoutPage{.title = title, .icon = icon}});
+		Layouts::preview(m_drafts.at(slot));
+
+		if (const auto it = m_drafts.find(SIDEBAR); it != m_drafts.end())
+		{
+			Layout& sidebar = it->second;
+			LayoutItem button{.id = sidebar.newId(PAGE_BUTTON), .widget = std::string(PAGE_BUTTON)};
+			button.settings["page"] = slot;
+			// Before the buttons that are always there
+			const auto at = std::find_if(
+				sidebar.items.begin(), sidebar.items.end(), [](const LayoutItem& item) { return item.locked; });
+			sidebar.items.insert(at, std::move(button));
+			changed(it->first);
+		}
+		else
+		{
+			notify();
+		}
+		return slot;
+	}
+
+	bool LayoutEditor::renamePage(const std::string& slot, const std::string& title, const std::string& icon)
+	{
+		const LayoutPage page{.title = title, .icon = icon};
+		if (!isUserPage(slot) || title.empty() || *m_drafts.at(slot).page == page)
+		{
+			return false;
+		}
+		record();
+		m_drafts.at(slot).page = page;
+		changed(slot);
+		return true;
+	}
+
+	bool LayoutEditor::removePage(const std::string& slot)
+	{
+		if (!isUserPage(slot))
+		{
+			return false;
+		}
+		record();
+		m_drafts.erase(slot);
+		if (m_selection.slot == slot || m_selection.slot == SIDEBAR)
+		{
+			m_selection = {};
+		}
+		if (const auto it = m_drafts.find(SIDEBAR); it != m_drafts.end())
+		{
+			std::erase_if(it->second.items,
+						  [&slot](const LayoutItem& item)
+						  {
+							  // "user_1" is the button's default page
+							  return item.widget == PAGE_BUTTON &&
+									 item.settings.value("page", std::string("user_1")) == slot;
+						  });
+			changed(it->first);
+		}
+		Layouts::hide(slot);
+		notify();
+		return true;
 	}
 
 	void LayoutEditor::addListener(EditorListener* listener)

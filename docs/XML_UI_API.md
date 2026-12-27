@@ -977,6 +977,15 @@ Used by `customise`.
 | `presenter.load_open` | int | 1 while the saved layouts are listed |
 | `presenter.saved` | list | The saved layouts, by name |
 | `presenter.has_saved` | int | 1 if there are any saved layouts, else 0 |
+| `presenter.pages` | list | The pages, the dashboard first |
+| `presenter.pages_open` | int | 1 while the pages are listed |
+| `presenter.on_own_page` | int | 1 if a page of the user's own is on screen, else 0 |
+| `presenter.can_add_page` | int | 1 if there is room for another page, else 0 |
+| `presenter.page_edit_open` | int | 1 while asking for a page's name and icon |
+| `presenter.page_edit_title` | text | The title of that dialog, translated |
+| `presenter.page_name` | text | The page's name typed so far |
+| `presenter.page_icon` | text | The image file chosen for the page |
+| `presenter.page_problem` | text | Why the page can't be made, translated; empty if it can |
 
 Each row of `presenter.catalogue`:
 
@@ -1027,18 +1036,35 @@ Each row of `presenter.saved`:
 | `row.index` | int | Position in the list, from 0 |
 | `row.name` | text | The saved layout's name |
 
+Each row of `presenter.pages`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.slot` | text | The page's slot; "dashboard" for the home screen |
+| `row.title` | text | Its name |
+| `row.shown` | int | 1 if it is the one on screen, else 0 |
+
 | Action | Description |
 | --- | --- |
 | `presenter.customise.add` | Add the widget of the widget pool's row where it was asked for, and close the pool |
 | `presenter.customise.ask_delete` | Ask whether to delete the saved layout of the row |
 | `presenter.customise.cancel` | Stop customising and throw the changes away |
 | `presenter.customise.configure` | Show the selected widget's settings |
+| `presenter.customise.delete_page` | Ask whether to delete the page on screen |
 | `presenter.customise.done` | Stop customising and keep the changes |
 | `presenter.customise.edit_setting` | Change the setting of the row: on a number pad or a choice of its values, the settings' next step |
+| `presenter.customise.go_page` | Go to the page of the row, to customise it |
 | `presenter.customise.load` | List the saved layouts, to load one |
 | `presenter.customise.load_saved` | Show the saved layout of the row, as one change, and close the list |
+| `presenter.customise.new_page` | Ask for a new page's name and icon |
+| `presenter.customise.page_icon` | Choose the page's icon: the image file in `arg` |
+| `presenter.customise.page_name` | The page's name being typed changed (the text area's text) |
+| `presenter.customise.page_ok` | Add the page, or rename it, with the name and icon chosen |
+| `presenter.customise.pages` | List the pages, to go to one, or to add, rename or delete one |
 | `presenter.customise.remove` | Remove the selected widget |
 | `presenter.customise.remove_rule` | Take the selected widget's rule away, and close it |
+| `presenter.customise.rename_page` | Ask for the new name and icon of the page on screen |
 | `presenter.customise.reset` | Put the selected widget's slot (else the dashboard) back as it was before any customising |
 | `presenter.customise.rule` | Show the selected widget's rule, in place of its settings |
 | `presenter.customise.save` | Ask for a name, to save every slot's layout as it is now under it |
@@ -3445,6 +3471,8 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `customise_guide` |  |  |  | [customise_guide.xml](../assets/ui/components/customise/customise_guide.xml) |
 | `customise_item` |  | `key` | `customise_free_item` | [customise_item.xml](../assets/ui/components/customise/customise_item.xml) |
 | [`customise_missing`](#customise_missing) |  | `widget` |  | [customise_missing.xml](../assets/ui/components/customise/customise_missing.xml) |
+| `customise_page` |  |  | `customise` | [customise_page.xml](../assets/ui/components/customise/customise_page.xml) |
+| `customise_page_icon` |  | `icon` | `customise` | [customise_page_icon.xml](../assets/ui/components/customise/customise_page_icon.xml) |
 | [`customise_place`](#customise_place) |  |  |  | [customise_place.xml](../assets/ui/components/customise/customise_place.xml) |
 | [`customise_rule_mark`](#customise_rule_mark) |  |  |  | [customise_rule_mark.xml](../assets/ui/components/customise/customise_rule_mark.xml) |
 | `customise_saved_layout` |  |  | `customise` | [customise_saved_layout.xml](../assets/ui/components/customise/customise_saved_layout.xml) |

@@ -341,6 +341,17 @@ namespace UI::Xml::Layouts
 		return names;
 	}
 
+	void hide(std::string_view name)
+	{
+		Variant* variant = current(name);
+		if (variant == nullptr || !variant->shown)
+		{
+			return;
+		}
+		variant->shown.reset();
+		notify(name);
+	}
+
 	std::vector<std::string> pages()
 	{
 		std::vector<std::string> names;
@@ -359,7 +370,8 @@ namespace UI::Xml::Layouts
 	{
 		error.clear();
 		const auto it = s_slots.find(name);
-		const Layout* layout = find(name);
+		// Saved, not shown: an edit that deletes it shows nothing there
+		const Layout* layout = saved(name);
 		if (it == s_slots.end() || layout == nullptr || !layout->page)
 		{
 			error = fmt::format("there is no page \"{:s}\"", name);

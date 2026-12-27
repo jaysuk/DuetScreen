@@ -139,6 +139,30 @@ namespace UI::Xml
 		/** Turn snapping of dragged widgets in free `slot` on or off. @return whether it is a free layout */
 		bool setSnap(const std::string& slot, bool snap);
 
+		/** The most pages the user can add: the sidebar has no room for more buttons */
+		static constexpr size_t MAX_USER_PAGES = 3;
+
+		/** The pages there are as edited, in slot order */
+		std::vector<std::string> pages() const;
+
+		/** Whether `slot` is a page the user can rename and delete: one of their own, not a bundle's */
+		bool isUserPage(std::string_view slot) const;
+
+		/** Whether another page can be added */
+		bool canAddPage() const;
+
+		/**
+		 * Add an empty page, with its button on the sidebar
+		 * @return its slot, or nullopt if not editing, `title` is empty or there are MAX_USER_PAGES already
+		 */
+		std::optional<std::string> addPage(const std::string& title, const std::string& icon);
+
+		/** Change a user page's title and icon. @return false if nothing changed */
+		bool renamePage(const std::string& slot, const std::string& title, const std::string& icon);
+
+		/** Delete a user page, with its sidebar buttons. @return false if `slot` isn't a user page */
+		bool removePage(const std::string& slot);
+
 		/**
 		 * Show `layouts` (e.g. a saved layout) in their slots, as one change. A layout for a slot that isn't being
 		 * edited, or of another kind than its slot's, is left out; slots it has no layout for are kept as they are.

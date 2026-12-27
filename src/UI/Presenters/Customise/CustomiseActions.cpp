@@ -6,6 +6,7 @@
 #include "CustomisePresenter.h"
 #include "UI/Core/Navigation.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
+#include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/View/Actions.h"
 
 namespace UI::CustomiseActions
@@ -17,7 +18,12 @@ namespace UI::CustomiseActions
 								"added and removed, and their settings changed",
 								[](const Xml::ActionArgs&)
 								{
-									home();
+									// A page of the user's is customised where it is; anything else from the home screen
+									const Xml::Layout* layout = Xml::Layouts::find(getCurrentScreenName());
+									if (layout == nullptr || !layout->page)
+									{
+										home();
+									}
 									Xml::LayoutEditor::get().begin();
 								});
 		Xml::Actions::addGlobal("customise.open_catalogue",

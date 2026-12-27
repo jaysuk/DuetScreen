@@ -47,7 +47,7 @@
 				<style name="row"/>
 				<bind_style_if name="column" cond="size.portrait"/>
 				<!-- Out of the way while any of its dialogs is open -->
-				<bind_flag_if cond="presenter.catalogue_open eq 1 or presenter.settings_open eq 1 or presenter.save_open eq 1 or presenter.load_open eq 1 or presenter.rule_open eq 1"
+				<bind_flag_if cond="presenter.catalogue_open eq 1 or presenter.settings_open eq 1 or presenter.save_open eq 1 or presenter.load_open eq 1 or presenter.rule_open eq 1 or presenter.pages_open eq 1 or presenter.page_edit_open eq 1"
 							  flag="hidden"/>
 				<!-- The grip: dragging it moves the bar -->
 				<ds_move_handle name="grip" width="content" height="content" style_pad_all="0">
@@ -94,6 +94,9 @@
 						<style name="own_width"/>
 						<bind_style_if name="column" cond="size.portrait"/>
 						<bind_style_if name="widest" cond="size.portrait ne fit.wrapped"/>
+						<customise_button name="pages" translation_tag="tr.customise.pages" icon="files.png">
+							<action trigger="clicked" name="presenter.customise.pages"/>
+						</customise_button>
 						<customise_button name="reset" translation_tag="tr.customise.reset" icon="reset.png">
 							<action trigger="clicked" name="presenter.customise.reset"/>
 						</customise_button>
@@ -160,6 +163,69 @@
 					<style name="dialog_button"/>
 					<style name="action_btn"/>
 					<action trigger="clicked" name="actions.dialog.close"/>
+				</ds_button>
+			</ds_dialog_footer>
+		</ds_dialog>
+
+		<!-- The pages: tap one to go to it, as the sidebar's buttons select themselves while customising -->
+		<ds_dialog name="pages_dialog" bind_open="presenter.pages_open" title_tag="tr.customise.pages"
+				   flex_flow="column">
+			<ds_list name="list" list="presenter.pages" item="customise_page" width="100%" height="content"
+					 flex_flow="column"/>
+			<ds_dialog_footer name="footer">
+				<ds_button name="delete_page" translation_tag="tr.customise.delete">
+					<style name="dialog_button"/>
+					<bind_flag_if_eq subject="presenter.on_own_page" flag="hidden" ref_value="0"/>
+					<action trigger="clicked" name="presenter.customise.delete_page"/>
+				</ds_button>
+				<ds_button name="rename_page" translation_tag="tr.customise.page_rename">
+					<style name="dialog_button"/>
+					<bind_flag_if_eq subject="presenter.on_own_page" flag="hidden" ref_value="0"/>
+					<action trigger="clicked" name="presenter.customise.rename_page"/>
+				</ds_button>
+				<ds_button name="new_page" translation_tag="tr.customise.page_new">
+					<style name="dialog_button"/>
+					<style name="action_btn"/>
+					<bind_state_if_eq subject="presenter.can_add_page" state="disabled" ref_value="0"/>
+					<action trigger="clicked" name="presenter.customise.new_page"/>
+				</ds_button>
+			</ds_dialog_footer>
+		</ds_dialog>
+
+		<!-- A new page's name and icon, or a page's new ones -->
+		<ds_dialog name="page_edit_dialog" bind_open="presenter.page_edit_open" bind_title="presenter.page_edit_title"
+				   flex_flow="column">
+			<ds_textarea name="name" bind_text="presenter.page_name" one_line="true" width="100%" max_length="16"
+						 placeholder_tag="tr.customise.page_name_hint">
+				<action trigger="value_changed" name="presenter.customise.page_name"/>
+				<action trigger="ready" name="presenter.customise.page_ok"/>
+			</ds_textarea>
+			<lv_obj name="icons" width="100%" height="content" scrollable="false" flex_flow="row_wrap">
+				<style name="pad_zero"/>
+				<customise_page_icon icon="files.png"/>
+				<customise_page_icon icon="temperature.png"/>
+				<customise_page_icon icon="fan.png"/>
+				<customise_page_icon icon="extrude.png"/>
+				<customise_page_icon icon="move.png"/>
+				<customise_page_icon icon="graph.png"/>
+				<customise_page_icon icon="tools.png"/>
+				<customise_page_icon icon="macros.png"/>
+				<customise_page_icon icon="bed.png"/>
+				<customise_page_icon icon="job.png"/>
+			</lv_obj>
+			<lv_label name="problem" bind_text="presenter.page_problem" width="100%" long_mode="wrap">
+				<style name="text_warning"/>
+				<bind_flag_if_eq subject="presenter.page_problem" flag="hidden" ref_value=""/>
+			</lv_label>
+			<ds_dialog_footer name="footer">
+				<ds_button name="cancel" translation_tag="tr.common.cancel">
+					<style name="dialog_button"/>
+					<action trigger="clicked" name="actions.dialog.close"/>
+				</ds_button>
+				<ds_button name="ok" translation_tag="tr.customise.done">
+					<style name="dialog_button"/>
+					<style name="action_btn"/>
+					<action trigger="clicked" name="presenter.customise.page_ok"/>
 				</ds_button>
 			</ds_dialog_footer>
 		</ds_dialog>

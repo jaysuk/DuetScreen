@@ -531,6 +531,8 @@ The custom gauges are a face, or `gauge_list`, with every prop a setting: the us
 
 A widget's settings also have a **Rule** button (a widget with no settings has only that), which hides or marks it by the printer's state (see [Layout files](#layout-files)). The dialog offers the values the printer reports, or takes an object model path.
 
+**Pages** lists the dashboard and the added pages, to go to one while customising (a tap on a sidebar button selects the button). It also adds a page, with a name and an icon, and its sidebar button, and renames or deletes the page on screen. There is room for three of the user's own. *Cancel* and *Undo* cover all of it.
+
 The toolbar can also save every slot's layout under a name, typed when saving (letters, digits, spaces, `-` and `_`), and load one of them again, or delete it. A saved layout is one file, `/boot/ui/saved/<name>.json`, holding each slot's layout. Loading it is one change, which can be undone, and is kept only when customising ends with *Done*.
 
 How it is built:
