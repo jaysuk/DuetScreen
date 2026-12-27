@@ -1016,3 +1016,53 @@ TEST_F(TestCustomiseHome, LayoutsAreSavedUnderANameLoadedAndDeleted)
 	EXPECT_FALSE(fs::exists(m_userDir / "saved" / "No graph.json"));
 	EXPECT_TRUE(shownOnScreen(lv_obj_find_by_name(loadDialog, "none")));
 }
+
+namespace
+{
+	/** Save an empty page called "Chamber" in slot "user_1" */
+	void savePage()
+	{
+		std::string error;
+		ASSERT_TRUE(UI::Xml::Layouts::save(
+			{.slot = "user_1", .width = 920, .height = 561, .page = {{.title = "Chamber"}}}, error))
+			<< error;
+	}
+} // namespace
+
+TEST_F(TestCustomiseHome, APageIsAScreenNamedAfterItsSlot)
+{
+	EXPECT_EQ(UI::findView("user_1"), nullptr);
+	savePage();
+	ASSERT_NE(UI::findView("user_1"), nullptr);
+	EXPECT_TRUE(UI::findView("user_1")->hasFlag(LV_OBJ_FLAG_HIDDEN));
+
+	ASSERT_TRUE(UI::openScreen("user_1"));
+	update();
+	EXPECT_EQ(UI::getCurrentScreenName(), "user_1");
+	EXPECT_NE(UI::Xml::DsLayout::find("user_1"), nullptr);
+	UI::home();
+	EXPECT_EQ(UI::getCurrentScreenName(), "");
+}
+
+TEST_F(TestCustomiseHome, TheOpenPageSurvivesAReload)
+{
+	savePage();
+	ASSERT_TRUE(UI::openScreen("user_1"));
+	UI::Xml::reload();
+	update();
+	ASSERT_NE(UI::findView("user_1"), nullptr);
+	EXPECT_EQ(UI::getCurrentScreenName(), "user_1");
+}
+
+TEST_F(TestCustomiseHome, DeletingTheOpenPageGoesHome)
+{
+	savePage();
+	ASSERT_TRUE(UI::openScreen("user_1"));
+	update();
+	std::string error;
+	ASSERT_TRUE(UI::Xml::Layouts::removePage("user_1", error)) << error;
+	update();
+	EXPECT_EQ(UI::findView("user_1"), nullptr);
+	EXPECT_EQ(UI::getCurrentScreenName(), "");
+	EXPECT_FALSE(UI::findView("dashboard")->hasFlag(LV_OBJ_FLAG_HIDDEN));
+}

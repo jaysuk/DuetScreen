@@ -2285,6 +2285,16 @@ Also takes every `lv_obj` attribute.
 
 ![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_toggle.png)
 
+### ds_user_pages
+
+The user's own pages: for each layout with a `page` object (see docs/XML_UI.md, Layout files), a view in this element's parent, registered with navigation under the layout's slot. Written once, beside the pages of the home screen.
+
+Also takes every `lv_obj` attribute.
+
+```xml
+<ds_user_pages/>
+```
+
 ### ds_view
 
 A view inside a screen, e.g. a page of the home screen, registered with navigation as its `name` (default: its `view`) so it can be opened with `actions.navigation.open`. A view starts hidden, like any screen that isn't open. Every lv_obj attribute works except `hidden`, which navigation owns.
@@ -3554,6 +3564,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `tools_tool_heater` |  | `compact` | `tools_tool` | [tools_tool_heater.xml](../assets/ui/components/control/tools/tools_tool_heater.xml) |
 | `transfer_progress` |  |  | `usb_dialog` | [transfer_progress.xml](../assets/ui/components/common/transfer_progress.xml) |
 | `usb_dialog` |  |  | `home` | [usb_dialog.xml](../assets/ui/components/modals/usb_dialog.xml) |
+| `user_page` |  | `slot` |  | [user_page.xml](../assets/ui/components/user_page/user_page.xml) |
 | `value_button` |  | `title_tag`, `value`, `value_style` | `dashboard_job_status`, `heater_row`, `settings_simulator_axis`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_sensor`, `settings_simulator_spindle` | [value_button.xml](../assets/ui/components/common/value_button.xml) |
 | `value_selector` |  | `selector`, `title`, `value`, `choices`, `hide_title` | `temperature_extrusion`, `value_selector_dialog` | [value_selector.xml](../assets/ui/components/common/value_selector.xml) |
 | `value_selector_choice` |  | `format` | `value_selector_presets` | [value_selector_choice.xml](../assets/ui/components/common/value_selector_choice.xml) |

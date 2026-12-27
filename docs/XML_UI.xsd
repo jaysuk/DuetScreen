@@ -1061,6 +1061,7 @@
 			<xs:enumeration value="tools_tool_heater"/>
 			<xs:enumeration value="transfer_progress"/>
 			<xs:enumeration value="usb_dialog"/>
+			<xs:enumeration value="user_page"/>
 			<xs:enumeration value="value_button"/>
 			<xs:enumeration value="value_selector"/>
 			<xs:enumeration value="value_selector_choice"/>
@@ -1261,6 +1262,7 @@
 			<xs:enumeration value="tools_tool_heater"/>
 			<xs:enumeration value="transfer_progress"/>
 			<xs:enumeration value="usb_dialog"/>
+			<xs:enumeration value="user_page"/>
 			<xs:enumeration value="value_button"/>
 			<xs:enumeration value="value_selector"/>
 			<xs:enumeration value="value_selector_choice"/>
@@ -1354,6 +1356,7 @@
 			<xs:enumeration value="ds_textarea"/>
 			<xs:enumeration value="ds_thumbnail"/>
 			<xs:enumeration value="ds_toggle"/>
+			<xs:enumeration value="ds_user_pages"/>
 			<xs:enumeration value="ds_view"/>
 			<xs:enumeration value="fact_row"/>
 			<xs:enumeration value="factors"/>
@@ -1523,6 +1526,7 @@
 			<xs:enumeration value="tools_tool_heater"/>
 			<xs:enumeration value="transfer_progress"/>
 			<xs:enumeration value="usb_dialog"/>
+			<xs:enumeration value="user_page"/>
 			<xs:enumeration value="value_button"/>
 			<xs:enumeration value="value_selector"/>
 			<xs:enumeration value="value_selector_choice"/>
@@ -7096,6 +7100,11 @@
 			<xs:annotation><xs:documentation>Prop `compact` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
+	<xs:attributeGroup name="user_page.attributes">
+		<xs:attribute name="slot" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `slot` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
 	<xs:attributeGroup name="value_button.attributes">
 		<xs:attribute name="title_tag" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `title_tag` (string)</xs:documentation></xs:annotation>
@@ -8606,6 +8615,14 @@
 	</xs:element>
 	<xs:element name="ds_toggle">
 		<xs:annotation><xs:documentation>An on/off setting, drawn as a switch. Raises `value_changed` when it is changed; the action's value is 1 when turned on and 0 when off. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ds_user_pages">
+		<xs:annotation><xs:documentation>The user's own pages: for each layout with a `page` object (see docs/XML_UI.md, Layout files), a view in this element's parent, registered with navigation under the layout's slot. Written once, beside the pages of the home screen. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
@@ -20473,6 +20490,15 @@
 		<xs:annotation><xs:documentation>Component from assets/ui/components/modals/usb_dialog.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="user_page">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/user_page/user_page.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="user_page.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

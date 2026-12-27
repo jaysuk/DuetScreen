@@ -55,6 +55,8 @@
 			<ds_view name="control" view="control"/>
 			<ds_view name="files" view="files"/>
 			<ds_view name="settings" view="settings"/>
+			<!-- The pages the user made, which join these -->
+			<ds_user_pages/>
 		</ds_view>
 
 		<!-- After the main window, so a dragged E-stop passes over it. Its size is its content's across the sidebar
