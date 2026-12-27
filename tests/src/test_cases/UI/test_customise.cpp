@@ -331,6 +331,29 @@ TEST_F(TestCustomise, RulesArentAppliedWhileCustomising)
 	EXPECT_TRUE(lv_obj_has_flag(box(), LV_OBJ_FLAG_HIDDEN));
 }
 
+TEST_F(TestCustomise, TheEditorGivesTheSelectedWidgetARule)
+{
+	auto& editor = UI::Xml::LayoutEditor::get();
+	const UI::Xml::WidgetRule rule{.value = "state.status", .test = "eq", .to = "busy", .then = "hide"};
+	editor.begin();
+	EXPECT_FALSE(editor.setRule(rule)) << "nothing is selected";
+	editor.select("test", "a");
+	EXPECT_FALSE(editor.setRule(UI::Xml::WidgetRule{.value = "state.status", .test = "like", .to = "", .then = "hide"}));
+	ASSERT_TRUE(editor.setRule(rule));
+	EXPECT_EQ(editor.selectedItem()->rules, std::vector{rule});
+	editor.undo();
+	EXPECT_TRUE(editor.draft("test")->find("a")->rules.empty());
+	editor.select("test", "a");
+	ASSERT_TRUE(editor.setRule(rule));
+	ASSERT_TRUE(editor.setRule(std::nullopt));
+	EXPECT_TRUE(editor.selectedItem()->rules.empty());
+	ASSERT_TRUE(editor.setRule(rule));
+	std::string error;
+	ASSERT_TRUE(editor.done(error)) << error;
+	EXPECT_EQ(Layouts::find("test")->find("a")->rules, std::vector{rule});
+	editor.cancel();
+}
+
 class TestCustomiseHome : public UiTestSuite
 {
   protected:

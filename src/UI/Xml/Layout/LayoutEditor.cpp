@@ -321,6 +321,30 @@ namespace UI::Xml
 		return true;
 	}
 
+	bool LayoutEditor::canRule() const
+	{
+		const LayoutItem* item = selectedItem();
+		return item != nullptr && !item->locked;
+	}
+
+	bool LayoutEditor::setRule(const std::optional<WidgetRule>& rule)
+	{
+		if (!canRule() || (rule && !rule->problem().empty()))
+		{
+			return false;
+		}
+		LayoutItem* item = m_drafts.at(m_selection.slot).find(m_selection.item);
+		const std::vector<WidgetRule> rules = rule ? std::vector{*rule} : std::vector<WidgetRule>{};
+		if (item->rules == rules)
+		{
+			return true;
+		}
+		record();
+		item->rules = rules;
+		changed(m_selection.slot);
+		return true;
+	}
+
 	bool LayoutEditor::setSnap(const std::string& slot, bool snap)
 	{
 		Layout* layout = editable(slot);

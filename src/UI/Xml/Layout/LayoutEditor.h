@@ -127,6 +127,15 @@ namespace UI::Xml
 		/** Set the selected item's setting `name` to `value`. @return whether it is a value of that setting */
 		bool setSetting(const std::string& name, const nlohmann::json& value);
 
+		/** Whether the selected item can have a rule: it isn't locked */
+		bool canRule() const;
+
+		/**
+		 * Give the selected item `rule` in place of its rules, or none. @return whether it can have that: it isn't
+		 * locked, and the rule can be used (see WidgetRule::problem())
+		 */
+		bool setRule(const std::optional<WidgetRule>& rule);
+
 		/** Turn snapping of dragged widgets in free `slot` on or off. @return whether it is a free layout */
 		bool setSnap(const std::string& slot, bool snap);
 
