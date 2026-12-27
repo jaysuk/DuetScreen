@@ -1,0 +1,16 @@
+<!--
+  A button that runs the plugin's macro.
+
+  Props:    label  the text on it
+-->
+<component>
+	<api>
+		<prop name="label" type="string" default="Say hello"/>
+	</api>
+	<view extends="lv_obj" width="100%" height="100%" scrollable="false">
+		<style name="pad_zero"/>
+		<ds_button name="button" text="$label" width="100%" height="100%">
+			<action trigger="clicked" name="actions.gcode.send" arg="M98 P&quot;0:/macros/hello/hello.g&quot;"/>
+		</ds_button>
+	</view>
+</component>

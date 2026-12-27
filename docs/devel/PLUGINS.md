@@ -1,6 +1,6 @@
 # Plugins (proposal)
 
-Status: a proposal for discussion. Only the plugin folder and installing from USB are built, and the extension points it adds need the maintainer's agreement first.
+Status: the XML plugins described here are built, with pages and widget rules; scripting is not. The extension points still need the maintainer's agreement before they go upstream. To write a plugin, see [Writing a plugin](../PLUGIN_GUIDE.md).
 
 ## Aim
 

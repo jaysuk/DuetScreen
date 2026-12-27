@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "slot": "hello",
+  "kind": "free",
+  "width": 920,
+  "height": 561,
+  "page": {"title": "Hello", "icon": "send.png"},
+  "items": [
+    {"id": "button", "widget": "hello_card", "x": 0, "y": 0, "w": 225, "h": 90},
+    {"id": "log", "widget": "console_log", "x": 0, "y": 100, "w": 920, "h": 461}
+  ]
+}

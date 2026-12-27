@@ -1,0 +1,12 @@
+{
+  "component": "hello_card",
+  "title": "Hello button",
+  "description": "Runs the Hello macro",
+  "category": "Hello",
+  "icon": "send.png",
+  "slots": ["dashboard", "hello"],
+  "size": {"default": [180, 89], "min": [88, 89]},
+  "settings": [
+    {"name": "label", "kind": "text", "title": "Label", "default": "Say hello", "max_length": 24}
+  ]
+}

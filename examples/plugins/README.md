@@ -4,6 +4,7 @@ Each folder is one plugin. Pack one with `scripts/pack_plugin.py examples/plugin
 
 | Plugin | What it shows |
 | --- | --- |
+| `hello` | The smallest one, built step by step in [Writing a plugin](../../docs/PLUGIN_GUIDE.md) |
 | `starter` | Widgets of its own (slider, switch, status light, button grid), a theme and a macro |
 | `chamber` | A page made of built-in widgets, with a rule that hides the preheat button while printing |
 | `service` | A page of buttons that run the plugin's macros, hidden while printing, with the console |
