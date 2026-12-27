@@ -5,6 +5,8 @@
 #include "DsUserPages.h"
 
 #include "Debug.h"
+#include "UI/Widgets/Buttons/Button.h"
+#include "i18n/i18n.h"
 #include "UI/Core/Navigation.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
@@ -113,6 +115,84 @@ namespace UI::Xml::DsUserPages
 			std::map<std::string, lv_obj_t*, std::less<>> m_views; // Each page's view's root, by slot
 		};
 
+		/** Gives a button the title and icon of the page in a slot, following both */
+		class PageTitle : public LayoutListener
+		{
+		  public:
+			PageTitle(std::string slot, Button& button) : m_slot(std::move(slot)), m_button(button)
+			{
+				show();
+				Layouts::addListener(this);
+			}
+
+			~PageTitle() override { Layouts::removeListener(this); }
+
+			PageTitle(const PageTitle&) = delete;
+			PageTitle& operator=(const PageTitle&) = delete;
+
+			void onLayoutChanged(std::string_view slot) override
+			{
+				if (slot == m_slot)
+				{
+					show();
+				}
+			}
+
+		  private:
+			/** Show the page's title and icon, or that there is no such page */
+			void show()
+			{
+				const Layout* layout = Layouts::find(m_slot);
+				if (layout == nullptr || !layout->page)
+				{
+					m_button.setText(_("customise.page_missing"));
+					return;
+				}
+				m_button.setText(layout->page->title);
+				if (!layout->page->icon.empty())
+				{
+					m_button.setIcon(layout->page->icon);
+				}
+			}
+
+			std::string m_slot;
+			Button& m_button; // Its sibling: the two are deleted together
+		};
+
+		/** The <ds_page_title>'s object is being deleted */
+		void titleDeletedCb(lv_event_t* e)
+		{
+			delete static_cast<PageTitle*>(lv_event_get_user_data(e));
+		}
+
+		/** An object of no size that owns something, beside what it serves */
+		lv_obj_t* makeAnchor(lv_obj_t* parent)
+		{
+			lv_obj_t* anchor = lv_obj_create(parent);
+			lv_obj_remove_style_all(anchor);
+			lv_obj_set_size(anchor, 0, 0);
+			lv_obj_add_flag(anchor, LV_OBJ_FLAG_HIDDEN);
+			return anchor;
+		}
+
+		/** Create <ds_page_title>: its attributes name the page and the sibling button */
+		void* createTitle(lv_xml_parser_state_t* state, const char** attrs)
+		{
+			lv_obj_t* parent = WidgetSupport::parentOf(state);
+			const char* page = lv_xml_get_value_of(attrs, "page");
+			const char* name = lv_xml_get_value_of(attrs, "button");
+			lv_obj_t* sibling = name ? lv_obj_get_child_by_name(parent, name) : nullptr;
+			auto* button = sibling ? dynamic_cast<Button*>(LvObj::fromPtr(sibling)) : nullptr;
+			lv_obj_t* anchor = makeAnchor(parent);
+			if (page == nullptr || button == nullptr)
+			{
+				LOG_WARN("<ds_page_title> needs a page= and the name of a button before it");
+				return anchor;
+			}
+			lv_obj_add_event_cb(anchor, titleDeletedCb, LV_EVENT_DELETE, new PageTitle(page, *button));
+			return anchor;
+		}
+
 		/** The element's own object is being deleted: stop keeping the pages */
 		void deletedCb(lv_event_t* e)
 		{
@@ -123,10 +203,7 @@ namespace UI::Xml::DsUserPages
 		void* create(lv_xml_parser_state_t* state, const char**)
 		{
 			lv_obj_t* parent = WidgetSupport::parentOf(state);
-			lv_obj_t* anchor = lv_obj_create(parent);
-			lv_obj_remove_style_all(anchor);
-			lv_obj_set_size(anchor, 0, 0);
-			lv_obj_add_flag(anchor, LV_OBJ_FLAG_HIDDEN);
+			lv_obj_t* anchor = makeAnchor(parent);
 			lv_obj_add_event_cb(anchor, deletedCb, LV_EVENT_DELETE, new Pages(parent));
 			return anchor;
 		}
@@ -149,6 +226,15 @@ namespace UI::Xml::DsUserPages
 			 .example = R"(<ds_user_pages/>)",
 			 .attributes = {}},
 			create,
+			apply);
+		Widgets::add(
+			{.name = "ds_page_title",
+			 .extends = "lv_obj",
+			 .description = "Gives a button the title and icon of one of the pages a layout describes, and follows them. "
+							"Shows nothing of its own.",
+			 .example = R"(<ds_page_title page="user_1" button="button"/>)",
+			 .attributes = {{"page", "The page's slot"}, {"button", "The name of a <ds_button> before it"}}},
+			createTitle,
 			apply);
 	}
 } // namespace UI::Xml::DsUserPages

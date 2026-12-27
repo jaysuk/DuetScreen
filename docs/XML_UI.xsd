@@ -218,6 +218,7 @@
 			<xs:enumeration value="row.shown"/>
 			<xs:enumeration value="row.signal"/>
 			<xs:enumeration value="row.signal_icon"/>
+			<xs:enumeration value="row.slot"/>
 			<xs:enumeration value="row.spindle"/>
 			<xs:enumeration value="row.ssid"/>
 			<xs:enumeration value="row.state"/>
@@ -384,6 +385,8 @@
 			<xs:enumeration value="source.move.speed_text"/>
 			<xs:enumeration value="source.move.speed_top"/>
 			<xs:enumeration value="source.navigation.screen"/>
+			<xs:enumeration value="source.pages.count"/>
+			<xs:enumeration value="source.pages.list"/>
 			<xs:enumeration value="source.plugins.count"/>
 			<xs:enumeration value="source.plugins.list"/>
 			<xs:enumeration value="source.response.count"/>
@@ -561,6 +564,7 @@
 			<xs:enumeration value="source.files.recent"/>
 			<xs:enumeration value="source.jog.distance.choices"/>
 			<xs:enumeration value="source.jog.feedrate.choices"/>
+			<xs:enumeration value="source.pages.list"/>
 			<xs:enumeration value="source.plugins.list"/>
 			<xs:enumeration value="source.simulator.axes"/>
 			<xs:enumeration value="source.simulator.extruders"/>
@@ -1030,6 +1034,7 @@
 			<xs:enumeration value="sidebar_button"/>
 			<xs:enumeration value="sidebar_estop"/>
 			<xs:enumeration value="sidebar_page_button"/>
+			<xs:enumeration value="sidebar_user_page_button"/>
 			<xs:enumeration value="status_bar"/>
 			<xs:enumeration value="status_bar_button"/>
 			<xs:enumeration value="status_bar_factor_button"/>
@@ -1231,6 +1236,7 @@
 			<xs:enumeration value="sidebar_button"/>
 			<xs:enumeration value="sidebar_estop"/>
 			<xs:enumeration value="sidebar_page_button"/>
+			<xs:enumeration value="sidebar_user_page_button"/>
 			<xs:enumeration value="status_bar"/>
 			<xs:enumeration value="status_bar_button"/>
 			<xs:enumeration value="status_bar_factor_button"/>
@@ -1342,6 +1348,7 @@
 			<xs:enumeration value="ds_layout"/>
 			<xs:enumeration value="ds_list"/>
 			<xs:enumeration value="ds_move_handle"/>
+			<xs:enumeration value="ds_page_title"/>
 			<xs:enumeration value="ds_pages"/>
 			<xs:enumeration value="ds_pages-page"/>
 			<xs:enumeration value="ds_password_toggle"/>
@@ -1495,6 +1502,7 @@
 			<xs:enumeration value="sidebar_button"/>
 			<xs:enumeration value="sidebar_estop"/>
 			<xs:enumeration value="sidebar_page_button"/>
+			<xs:enumeration value="sidebar_user_page_button"/>
 			<xs:enumeration value="status_bar"/>
 			<xs:enumeration value="status_bar_button"/>
 			<xs:enumeration value="status_bar_factor_button"/>
@@ -1866,6 +1874,7 @@
 			<xs:enumeration value="tr.customise.none_saved"/>
 			<xs:enumeration value="tr.customise.not_loaded"/>
 			<xs:enumeration value="tr.customise.not_saved"/>
+			<xs:enumeration value="tr.customise.page_missing"/>
 			<xs:enumeration value="tr.customise.remove"/>
 			<xs:enumeration value="tr.customise.reset"/>
 			<xs:enumeration value="tr.customise.rule"/>
@@ -2941,6 +2950,8 @@
 			<xs:enumeration value="tr.widget.move_desc"/>
 			<xs:enumeration value="tr.widget.no_tool"/>
 			<xs:enumeration value="tr.widget.object_cancel_desc"/>
+			<xs:enumeration value="tr.widget.page_button"/>
+			<xs:enumeration value="tr.widget.page_button_desc"/>
 			<xs:enumeration value="tr.widget.page_console_desc"/>
 			<xs:enumeration value="tr.widget.page_control_desc"/>
 			<xs:enumeration value="tr.widget.page_files_desc"/>
@@ -2974,6 +2985,7 @@
 			<xs:enumeration value="tr.widget.setting_look"/>
 			<xs:enumeration value="tr.widget.setting_max"/>
 			<xs:enumeration value="tr.widget.setting_min"/>
+			<xs:enumeration value="tr.widget.setting_page"/>
 			<xs:enumeration value="tr.widget.setting_sensor"/>
 			<xs:enumeration value="tr.widget.setting_size"/>
 			<xs:enumeration value="tr.widget.setting_tap"/>
@@ -4107,6 +4119,14 @@
 		</xs:attribute>
 		<xs:attribute name="bind_value" type="subject">
 			<xs:annotation><xs:documentation>With `key`, instead of `value`: follow a subject for the value shown rows have, e.g. `bind_value=&quot;om.state.currentTool&quot;` with `key=&quot;row.index&quot;` shows the tool in use. An empty `value` leaves it to `bind_value`, so a component can take either from a prop.</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="ds_page_title.attributes">
+		<xs:attribute name="page" type="xs:string">
+			<xs:annotation><xs:documentation>The page's slot</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="button" type="xs:string">
+			<xs:annotation><xs:documentation>The name of a &lt;ds_button&gt; before it</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_pages.attributes">
@@ -6590,6 +6610,11 @@
 			<xs:annotation><xs:documentation>Prop `badge` (string)</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
+	<xs:attributeGroup name="sidebar_user_page_button.attributes">
+		<xs:attribute name="page" type="xs:string">
+			<xs:annotation><xs:documentation>Prop `page` (string)</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
 	<xs:attributeGroup name="status_bar_button.attributes">
 		<xs:attribute name="label" type="xs:string">
 			<xs:annotation><xs:documentation>Prop `label` (string)</xs:documentation></xs:annotation>
@@ -8472,6 +8497,15 @@
 		<xs:annotation><xs:documentation>A grip that moves the widget it is in around that widget's parent when dragged, e.g. a floating toolbar's. The first drag takes the widget out of its parent's layout; it is kept inside its parent, also when either changes size later. What the grip looks like is the XML inside it. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ds_page_title">
+		<xs:annotation><xs:documentation>Gives a button the title and icon of one of the pages a layout describes, and follows them. Shows nothing of its own. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="ds_page_title.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
@@ -19164,6 +19198,15 @@
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="sidebar_page_button.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="sidebar_user_page_button">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/sidebar/sidebar_user_page_button.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="sidebar_user_page_button.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

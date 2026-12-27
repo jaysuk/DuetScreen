@@ -237,7 +237,7 @@ namespace UI::Xml
 		const std::string slot = targetSlot();
 		Layout* layout = editable(slot);
 		const WidgetDef* widget = WidgetCatalogue::find(widgetId);
-		if (layout == nullptr || widget == nullptr || !widget->fits(slot))
+		if (layout == nullptr || widget == nullptr || !widget->fits(*layout))
 		{
 			return std::nullopt;
 		}

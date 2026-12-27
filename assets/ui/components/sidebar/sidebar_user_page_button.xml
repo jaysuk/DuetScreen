@@ -1,0 +1,22 @@
+<!--
+  A sidebar button that opens one of the pages the user or a plugin added, checked while that page is open.
+  <ds_page_title> gives it the page's title and icon, and follows them as they change. See sidebar_page_button.xml for
+  the buttons of the built-in pages, and for why the button is in a container.
+-->
+<component>
+	<api>
+		<prop name="page" type="string" default=""/>
+	</api>
+
+	<view extends="lv_obj" width="100%" style_min_width="content" flex_grow="1" scrollable="false"
+		  overflow_visible="true" ext_draw_size="400">
+		<style name="pad_zero"/>
+		<ds_button name="button" icon="files.png" width="100%" height="100%" style_min_width="content"
+				   long_mode="clip">
+			<style name="sidebar_btn"/>
+			<bind_state_if_eq subject="source.navigation.screen" state="checked" ref_value="$page"/>
+			<action trigger="clicked" name="actions.navigation.open" arg="$page"/>
+		</ds_button>
+		<ds_page_title page="$page" button="button"/>
+	</view>
+</component>

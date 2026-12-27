@@ -407,11 +407,11 @@ namespace UI
 			return;
 		}
 		// The widgets that fit, by category, each in name order
-		const std::string slot = editor().targetSlot();
+		const Xml::Layout* target = editor().draft(editor().targetSlot());
 		std::map<std::string, std::vector<const Xml::WidgetDef*>> byCategory;
 		for (const auto& [id, widget] : Xml::WidgetCatalogue::all())
 		{
-			if (widget.fits(slot))
+			if (target != nullptr && widget.fits(*target))
 			{
 				byCategory[shown(widget.categoryTag, widget.category.empty() ? "?" : widget.category)].push_back(
 					&widget);

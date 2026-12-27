@@ -146,8 +146,8 @@ TEST_F(TestLayouts, WidgetFileGivesTheWidgetAndItsSettings)
 
 	EXPECT_EQ(def.component, "widget_fan");
 	EXPECT_EQ(def.titleTag, "widget.fan.title");
-	EXPECT_TRUE(def.fits("sidebar"));
-	EXPECT_FALSE(def.fits("status_bar"));
+	EXPECT_TRUE(def.fits({.slot = "sidebar"}));
+	EXPECT_FALSE(def.fits({.slot = "status_bar"}));
 	EXPECT_EQ(def.defaultSize, (Size{300, 200}));
 	EXPECT_EQ(def.minSize, (Size{200, 100}));
 	EXPECT_EQ(def.maxSize, (Size{500, 300}));
@@ -1066,4 +1066,16 @@ TEST_F(TestLayoutEditor, ResettingTheUsersOwnPageEmptiesIt)
 	EXPECT_TRUE(Layouts::find("user_1")->items.empty());
 	editor().undo();
 	EXPECT_EQ(Layouts::find("user_1")->items.size(), 1u);
+}
+
+TEST_F(TestLayouts, APageTakesTheDashboardsWidgets)
+{
+	Layout page{.slot = "user_1",
+				.width = 920,
+				.height = 561,
+				.items = {{.id = "fan", .widget = "fan", .w = 200, .h = 100}, {.id = "b", .widget = "button", .x = 300}},
+				.page = {{.title = "Chamber"}}};
+	Layouts::repair(page);
+	ASSERT_EQ(page.items.size(), 1u);
+	EXPECT_EQ(page.items[0].id, "fan");
 }

@@ -443,7 +443,7 @@ namespace UI::Xml::Api
 				if (std::any_of(reference.layouts.begin(),
 								reference.layouts.end(),
 								[&](const Layout& layout)
-								{ return layout.kind == LayoutKind::Free && widget.fits(layout.slot); }))
+								{ return layout.kind == LayoutKind::Free && widget.fits(layout); }))
 				{
 					const bool unbounded = widget.maxSize == UNBOUNDED;
 					fmt::format_to(

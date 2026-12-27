@@ -41,6 +41,8 @@
 
 namespace UI::Xml
 {
+	struct Layout;
+
 	/** How a setting's value is chosen on the screen */
 	enum class SettingKind
 	{
@@ -129,8 +131,11 @@ namespace UI::Xml
 		/** The setting called `name`, or nullptr */
 		const SettingDef* setting(std::string_view name) const;
 
-		/** Whether the widget can be placed in `slot` */
-		bool fits(std::string_view slot) const;
+		/**
+		 * Whether it can be placed in `layout`: its slot is one of the widget's, or it is a page and the widget fits
+		 * the dashboard, which pages are like
+		 */
+		bool fits(const Layout& layout) const;
 
 		/** The component's props for these setting values: `props`, then each setting's value or its default */
 		std::map<std::string, std::string> propsFor(const nlohmann::json& settings) const;

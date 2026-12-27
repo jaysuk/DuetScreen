@@ -1066,3 +1066,39 @@ TEST_F(TestCustomiseHome, DeletingTheOpenPageGoesHome)
 	EXPECT_EQ(UI::getCurrentScreenName(), "");
 	EXPECT_FALSE(UI::findView("dashboard")->hasFlag(LV_OBJ_FLAG_HIDDEN));
 }
+
+TEST_F(TestCustomiseHome, AWidgetCanBePlacedOnAPage)
+{
+	savePage();
+	UI::Xml::LayoutEditor& editor = UI::Xml::LayoutEditor::get();
+	editor.begin();
+	editor.select("user_1", "");
+	ASSERT_TRUE(editor.add("temperature_graph").has_value());
+	std::string error;
+	ASSERT_TRUE(editor.done(error)) << error;
+	ASSERT_EQ(UI::Xml::Layouts::find("user_1")->items.size(), 1u);
+}
+
+TEST_F(TestCustomiseHome, APageButtonFollowsItsPage)
+{
+	savePage();
+	UI::Xml::Layout sidebar = *UI::Xml::Layouts::find("sidebar");
+	sidebar.items.push_back({.id = "mine", .widget = "page_button"});
+	std::string error;
+	ASSERT_TRUE(UI::Xml::Layouts::save(sidebar, error)) << error;
+	update();
+	lv_obj_t* button = placed("sidebar", "mine");
+	ASSERT_NE(button, nullptr);
+	EXPECT_NE(labelWithText(button, "Chamber"), nullptr);
+
+	tap(middleOf(button));
+	EXPECT_EQ(UI::getCurrentScreenName(), "user_1");
+
+	UI::Xml::Layout renamed = *UI::Xml::Layouts::find("user_1");
+	renamed.page->title = "Warm";
+	ASSERT_TRUE(UI::Xml::Layouts::save(renamed, error)) << error;
+	EXPECT_NE(labelWithText(button, "Warm"), nullptr);
+
+	ASSERT_TRUE(UI::Xml::Layouts::removePage("user_1", error)) << error;
+	EXPECT_NE(labelWithText(button, "Page missing"), nullptr);
+}

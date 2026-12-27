@@ -7,6 +7,7 @@
 #include "UI/Xml/Binding/Globals.h"
 #include "UI/Xml/Binding/List.h"
 #include "UI/Xml/Binding/Names.h"
+#include "UI/Xml/Layout/Layout.h"
 #include "UI/Xml/Runtime/JsonFields.h"
 #include "UI/Xml/Runtime/Translations.h"
 #include "UI/Xml/View/Actions.h"
@@ -407,9 +408,11 @@ namespace UI::Xml
 		return it == settings.end() ? nullptr : &*it;
 	}
 
-	bool WidgetDef::fits(std::string_view slot) const
+	bool WidgetDef::fits(const Layout& layout) const
 	{
-		return std::find(slots.begin(), slots.end(), slot) != slots.end();
+		const auto listed = [this](std::string_view slot)
+		{ return std::find(slots.begin(), slots.end(), slot) != slots.end(); };
+		return listed(layout.slot) || (layout.page && listed("dashboard"));
 	}
 
 	std::map<std::string, std::string> WidgetDef::propsFor(const nlohmann::json& values) const

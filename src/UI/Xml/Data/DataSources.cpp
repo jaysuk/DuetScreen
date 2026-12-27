@@ -18,6 +18,7 @@
 #include "MoveSource.h"
 #include "NavigationSource.h"
 #include "ObjectModelSource.h"
+#include "PagesSource.h"
 #include "PluginsSource.h"
 #include "ResponseSource.h"
 #include "ScreenSource.h"
@@ -112,6 +113,7 @@ namespace UI::Xml::DataSources
 			std::make_shared<MachineSource>(),	   std::make_shared<MoveSource>(),
 			std::make_shared<NavigationSource>(),  std::make_shared<ObjectModelSource>(),
 			std::make_shared<PluginsSource>(),
+			std::make_shared<PagesSource>(),
 			std::make_shared<ResponseSource>(),	   std::make_shared<ScreenSource>(),
 			std::make_shared<SettingsSource>(),	   std::make_shared<SimulatorSource>(),
 			std::make_shared<SpindleSource>(),	   std::make_shared<SystemSource>(),

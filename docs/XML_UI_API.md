@@ -527,6 +527,23 @@ Each row of `source.plugins.list`:
 | `row.enabled` | int | 1 if it is turned on, else 0 |
 | `row.macros` | int | How many macros it has (actions.plugins.copy_macros) |
 
+### pages
+
+From [PagesSource.cpp](../src/UI/Xml/Data/PagesSource.cpp).
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `source.pages.count` | int | How many pages there are besides the built-in ones |
+| `source.pages.list` | list | The pages the user or a plugin added, in slot order |
+
+Each row of `source.pages.list`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.slot` | text | The page's slot, which is also the name it is opened by |
+| `row.title` | text | Its title |
+
 ### response
 
 From [ResponseSource.cpp](../src/UI/Xml/Data/ResponseSource.cpp).
@@ -1970,6 +1987,21 @@ Also takes every `lv_obj` attribute.
 
 ![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_move_handle.png)
 
+### ds_page_title
+
+Gives a button the title and icon of one of the pages a layout describes, and follows them. Shows nothing of its own.
+
+Also takes every `lv_obj` attribute.
+
+```xml
+<ds_page_title page="user_1" button="button"/>
+```
+
+| Attribute | Description |
+| --- | --- |
+| `page` | The page's slot |
+| `button` | The name of a <ds_button> before it |
+
 ### ds_pages
 
 Pages that share one place, the first shown to start with. Each is a `<ds_pages-page>` inside it. `actions.navigation.open_page` from inside the stack slides the page it names in, under a header with the page's title and a button back to the page it came from; that button, or the back key while the stack is on screen, slides back.
@@ -2991,6 +3023,18 @@ At its smallest, 458×278 px:
 
 ![object_cancel at its smallest](../tests/ref_imgs/xml_ui_api/widgets/object_cancel_smallest.png)
 
+#### page_button
+
+**Page button**: Opens a page you added
+
+In Navigation; placed in `sidebar`; component `sidebar_user_page_button` ([page_button.json](../assets/ui/widgets/navigation/page_button.json)).
+
+![page_button](../tests/ref_imgs/xml_ui_api/widgets/page_button.png)
+
+| Setting | Shown as | Takes | Default |
+| --- | --- | --- | --- |
+| `page` | Page | a row of `source.pages.list`, by its `slot`, shown by its `title` | `user_1` |
+
 #### page_console
 
 **Console**: Opens the console; shows a dot when the printer replies, until you open it
@@ -3533,6 +3577,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `sidebar_button` |  | `label`, `icon`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `sidebar_button`, `sidebar_gcode` | [sidebar_button.xml](../assets/ui/components/sidebar/sidebar_button.xml) |
 | `sidebar_estop` |  |  | `estop` | [sidebar_estop.xml](../assets/ui/components/sidebar/sidebar_estop.xml) |
 | `sidebar_page_button` |  | `page`, `action`, `label_tag`, `icon`, `badge` | `page_console`, `page_control`, `page_files`, `page_home`, `page_settings` | [sidebar_page_button.xml](../assets/ui/components/sidebar/sidebar_page_button.xml) |
+| `sidebar_user_page_button` |  | `page` | `page_button` | [sidebar_user_page_button.xml](../assets/ui/components/sidebar/sidebar_user_page_button.xml) |
 | [`status_bar`](#home) |  |  | `home` | [status_bar.xml](../assets/ui/components/status_bar/status_bar.xml) |
 | `status_bar_button` |  | `label`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `status_button`, `status_gcode` | [status_bar_button.xml](../assets/ui/components/status_bar/status_bar_button.xml) |
 | `status_bar_factor_button` |  | `value`, `action` | `status_extrusion`, `status_speed` | [status_bar_factor_button.xml](../assets/ui/components/status_bar/status_bar_factor_button.xml) |

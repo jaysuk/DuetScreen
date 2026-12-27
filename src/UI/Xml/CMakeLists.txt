@@ -39,6 +39,7 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/MoveSource.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/NavigationSource.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/ObjectModelSource.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/Data/PagesSource.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/PluginsSource.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/PluginMacros.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Data/PrinterModel.cpp

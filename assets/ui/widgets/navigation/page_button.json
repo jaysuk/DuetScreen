@@ -1,0 +1,21 @@
+{
+  "component": "sidebar_user_page_button",
+  "title_tag": "tr.widget.page_button",
+  "description_tag": "tr.widget.page_button_desc",
+  "category_tag": "tr.widget.category_navigation",
+  "icon": "files.png",
+  "slots": [
+    "sidebar"
+  ],
+  "settings": [
+    {
+      "name": "page",
+      "kind": "row",
+      "list": "source.pages.list",
+      "key": "row.slot",
+      "label": "row.title",
+      "default": "user_1",
+      "title_tag": "tr.widget.setting_page"
+    }
+  ]
+}

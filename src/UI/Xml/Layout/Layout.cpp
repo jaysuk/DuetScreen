@@ -575,7 +575,7 @@ namespace UI::Xml
 									  fmt::format("\"{:s}\": widget \"{:s}\" isn't installed", item.id, item.widget));
 								  return false;
 							  }
-							  if (!widget->fits(layout.slot))
+							  if (!widget->fits(layout))
 							  {
 								  changes.push_back(fmt::format(
 									  "\"{:s}\": widget \"{:s}\" can't be placed in \"{:s}\"; it is removed",
