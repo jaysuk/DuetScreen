@@ -1164,3 +1164,11 @@ TEST_F(TestLayoutEditor, TheSidebarTakesNoMoreThanThreePageButtons)
 	EXPECT_TRUE(editor().addPage("Chamber", "").has_value());
 	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 5u);
 }
+
+TEST_F(TestLayoutEditor, LoadingAnOlderLayoutKeepsNewerPagesButtons)
+{
+	const std::vector<Layout> older = editor().drafts();
+	ASSERT_TRUE(editor().addPage("Chamber", "").has_value());
+	editor().apply(older);
+	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 3u);
+}

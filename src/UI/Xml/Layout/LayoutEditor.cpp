@@ -401,6 +401,10 @@ namespace UI::Xml
 		for (Layout layout : layouts)
 		{
 			const Layout* current = draft(layout.slot);
+			if (current != nullptr && layout.slot == PageButtons::SIDEBAR)
+			{
+				keepButtonsOfNewerPages(layout, *current, layouts);
+			}
 			if (current == nullptr && layout.page && layout.slot.starts_with(Layouts::USER_PAGE_PREFIX) && room > 0)
 			{
 				room--;
@@ -442,6 +446,21 @@ namespace UI::Xml
 	{
 		const Layout* sidebar = draft(PageButtons::SIDEBAR);
 		return sidebar != nullptr && PageButtons::count(*sidebar) < PageButtons::MAX;
+	}
+
+	void LayoutEditor::keepButtonsOfNewerPages(Layout& loaded,
+											   const Layout& current,
+											   const std::vector<Layout>& layouts) const
+	{
+		for (const auto& slot : pages())
+		{
+			const bool saved = std::any_of(
+				layouts.begin(), layouts.end(), [&slot](const Layout& layout) { return layout.slot == slot; });
+			if (!saved && PageButtons::has(current, slot))
+			{
+				PageButtons::add(loaded, slot);
+			}
+		}
 	}
 
 	std::vector<Layout> LayoutEditor::drafts() const

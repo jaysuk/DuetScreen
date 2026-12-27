@@ -194,6 +194,12 @@ namespace UI::Xml
 		void removeListener(EditorListener* listener);
 
 	  private:
+		/**
+		 * Give `loaded`, a saved sidebar about to replace `current`, the buttons of the pages added since it was saved
+		 * @param layouts Everything saved with it: a page among them had the buttons the sidebar gives it
+		 */
+		void keepButtonsOfNewerPages(Layout& loaded, const Layout& current, const std::vector<Layout>& layouts) const;
+
 		using Drafts = std::map<std::string, Layout, std::less<>>; // Each slot's draft, by slot
 
 		/** The draft of `slot` to change, or nullptr */
