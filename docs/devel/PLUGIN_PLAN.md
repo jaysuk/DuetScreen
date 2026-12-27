@@ -1,6 +1,6 @@
 # Plugin implementation plan
 
-How to build what [the plugin proposal](PLUGINS.md) describes, informed by [the Lua experiment](LUA_SPIKE.md). Built so far: steps 1 to 5 (the plugin folder, installing from USB, the Settings page, macros, and a packing script with an example widget pack), on a branch each, from `feat/plugin-folder` to `feat/plugin-starter`. None of it has run on a real screen.
+How to build what [the plugin proposal](PLUGINS.md) describes, informed by [the Lua experiment](LUA_SPIKE.md). Built so far: steps 1 to 5 (the plugin folder, installing from USB, the Settings page, macros, and a packing script with an example widget pack), on a branch each, from `feat/plugin-folder` to `feat/plugin-starter`, then step 7 on `feat/widget-rules` and step 6 on `feat/user-pages`. None of it has run on a real screen.
 
 ## What is assumed
 
