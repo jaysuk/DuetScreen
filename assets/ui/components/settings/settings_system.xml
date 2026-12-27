@@ -24,15 +24,6 @@
 			</settings_value>
 		</ds_setting_group>
 
-		<ds_setting_group name="plugins" title_tag="tr.plugins.title">
-			<bind_flag_if_eq subject="source.plugins.count" flag="hidden" ref_value="0"/>
-			<ds_setting name="manage" title_tag="tr.plugins.manage">
-				<chevron_button name="open">
-					<action trigger="clicked" name="actions.navigation.open_page" arg="plugins"/>
-				</chevron_button>
-			</ds_setting>
-		</ds_setting_group>
-
 		<ds_setting_group name="update_backup" title_tag="tr.settings.groups.update_backup">
 			<settings_button name="upgrade" title_tag="tr.settings.upgrade_from_github"
 							 hint_tag="tr.settings.hints.upgrade" label_tag="tr.settings.update"

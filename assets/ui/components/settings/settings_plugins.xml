@@ -1,6 +1,6 @@
 <!--
-  The plugins installed (settings_plugin.xml), a page within Settings > System. Plugins are installed from a USB drive
-  in the file browser.
+  Settings > Plugins: the plugin files on the USB drives, to install (settings_plugin_file.xml), and the plugins
+  installed (settings_plugin.xml).
 
   Data:     source.plugins.* (src/UI/Xml/Data/PluginsSource.h)
 -->
@@ -8,6 +8,25 @@
 	<view extends="lv_obj" width="100%" height="100%" flex_flow="column">
 		<style name="card"/>
 		<style name="setting_page"/>
+
+		<ds_setting_group name="install" title_tag="tr.plugins.from_usb">
+			<lv_label name="no_drive" translation_tag="tr.plugins.no_drive" width="100%">
+				<style name="text_muted"/>
+				<bind_flag_if_not_eq subject="source.plugins.drives" flag="hidden" ref_value="0"/>
+			</lv_label>
+			<!-- With a drive in but no plugin on it -->
+			<lv_obj name="no_files_box" width="100%" height="content" scrollable="false">
+				<style name="pad_zero"/>
+				<bind_flag_if_eq subject="source.plugins.drives" flag="hidden" ref_value="0"/>
+				<lv_label name="no_files" translation_tag="tr.plugins.no_files" width="100%">
+					<style name="text_muted"/>
+					<bind_flag_if_not_eq subject="source.plugins.found_count" flag="hidden" ref_value="0"/>
+				</lv_label>
+			</lv_obj>
+			<ds_list name="found" list="source.plugins.found" item="settings_plugin_file">
+				<style name="setting_list"/>
+			</ds_list>
+		</ds_setting_group>
 
 		<ds_setting_group name="installed" title_tag="tr.plugins.installed">
 			<ds_list name="list" list="source.plugins.list" item="settings_plugin">

@@ -1,7 +1,7 @@
 /*
  * PluginsSource.h
  *
- * The plugins installed, for Settings > System > Plugins. The names it publishes are declared in fields(), and listed
+ * The plugins installed, for Settings > Plugins. The names it publishes are declared in fields(), and listed
  * in the UI API reference (docs/XML_UI_API.md).
  */
 
@@ -28,6 +28,18 @@ namespace UI::Xml
 		IntSubject macros;			///< `macros`
 	};
 
+	/** A row of the plugins found on USB drives */
+	class PluginFileRow : public Row
+	{
+	  public:
+		/** Declare the row's fields */
+		void fields(FieldVisitor& f) override;
+
+		StringSubject<256> path;   ///< `path`
+		StringSubject<96> title;   ///< `title`
+		StringSubject<256> detail; ///< `detail`
+	};
+
 	class PluginsSource : public DataSource
 	{
 	  public:
@@ -52,7 +64,17 @@ namespace UI::Xml
 		/** Write the macros of plugin `id` to the printer, saying how it went */
 		void copyMacros(const std::string& id);
 
+	  protected:
+		/** Follow the USB drives coming and going */
+		void onInit() override;
+
 	  private:
+		/** List the plugins on the USB drives */
+		void findOnDrives();
+
+		IntSubject m_drives;					///< `drives`
+		IntSubject m_foundCount;				///< `found_count`
+		List<PluginFileRow> m_found;			///< `found`
 		IntSubject m_count;		///< `count`
 		List<PluginRow> m_list; ///< `list`
 	};

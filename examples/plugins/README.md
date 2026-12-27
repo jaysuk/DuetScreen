@@ -1,6 +1,6 @@
 # Example plugins
 
-Each folder is one plugin. Pack one with `scripts/pack_plugin.py examples/plugins/<name>`, copy the `.dsplugin` file to a USB drive, and install it on the screen from **Files > USB drive**.
+Each folder is one plugin. Pack one with `scripts/pack_plugin.py examples/plugins/<name>`, copy the `.dsplugin` file to a USB drive, and install it on the screen from **Settings > Plugins**.
 
 | Plugin | What it shows |
 | --- | --- |

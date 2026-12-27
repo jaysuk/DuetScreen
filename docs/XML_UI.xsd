@@ -216,6 +216,7 @@
 			<xs:enumeration value="row.on"/>
 			<xs:enumeration value="row.output"/>
 			<xs:enumeration value="row.passed"/>
+			<xs:enumeration value="row.path"/>
 			<xs:enumeration value="row.picture"/>
 			<xs:enumeration value="row.position"/>
 			<xs:enumeration value="row.presets"/>
@@ -398,6 +399,9 @@
 			<xs:enumeration value="source.pages.count"/>
 			<xs:enumeration value="source.pages.list"/>
 			<xs:enumeration value="source.plugins.count"/>
+			<xs:enumeration value="source.plugins.drives"/>
+			<xs:enumeration value="source.plugins.found"/>
+			<xs:enumeration value="source.plugins.found_count"/>
 			<xs:enumeration value="source.plugins.list"/>
 			<xs:enumeration value="source.response.count"/>
 			<xs:enumeration value="source.screen.portrait"/>
@@ -525,6 +529,7 @@
 			<xs:enumeration value="source.usb.install_text"/>
 			<xs:enumeration value="source.usb.installing"/>
 			<xs:enumeration value="source.usb.plugin"/>
+			<xs:enumeration value="source.usb.plugin_dialog"/>
 			<xs:enumeration value="source.usb.plugin_text"/>
 			<xs:enumeration value="source.usb.update"/>
 			<xs:enumeration value="source.usb.update_text"/>
@@ -576,6 +581,7 @@
 			<xs:enumeration value="source.jog.distance.choices"/>
 			<xs:enumeration value="source.jog.feedrate.choices"/>
 			<xs:enumeration value="source.pages.list"/>
+			<xs:enumeration value="source.plugins.found"/>
 			<xs:enumeration value="source.plugins.list"/>
 			<xs:enumeration value="source.simulator.axes"/>
 			<xs:enumeration value="source.simulator.extruders"/>
@@ -648,6 +654,7 @@
 			<xs:enumeration value="actions.navigation.open"/>
 			<xs:enumeration value="actions.navigation.open_page"/>
 			<xs:enumeration value="actions.plugins.copy_macros"/>
+			<xs:enumeration value="actions.plugins.install"/>
 			<xs:enumeration value="actions.plugins.remove"/>
 			<xs:enumeration value="actions.plugins.toggle"/>
 			<xs:enumeration value="actions.selector.decrement"/>
@@ -1034,6 +1041,7 @@
 			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_plugin"/>
+			<xs:enumeration value="settings_plugin_file"/>
 			<xs:enumeration value="settings_plugins"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -1238,6 +1246,7 @@
 			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_plugin"/>
+			<xs:enumeration value="settings_plugin_file"/>
 			<xs:enumeration value="settings_plugins"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -1506,6 +1515,7 @@
 			<xs:enumeration value="settings_jog_direction"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_plugin"/>
+			<xs:enumeration value="settings_plugin_file"/>
 			<xs:enumeration value="settings_plugins"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -2430,15 +2440,22 @@
 			<xs:enumeration value="tr.object_cancel.title"/>
 			<xs:enumeration value="tr.object_cancel.to_print"/>
 			<xs:enumeration value="tr.plugins.copy_macros"/>
+			<xs:enumeration value="tr.plugins.delete"/>
+			<xs:enumeration value="tr.plugins.delete_files"/>
+			<xs:enumeration value="tr.plugins.files_unreachable"/>
+			<xs:enumeration value="tr.plugins.from_usb"/>
+			<xs:enumeration value="tr.plugins.install"/>
 			<xs:enumeration value="tr.plugins.installed"/>
 			<xs:enumeration value="tr.plugins.keep"/>
 			<xs:enumeration value="tr.plugins.macros_copied"/>
 			<xs:enumeration value="tr.plugins.macros_failed"/>
-			<xs:enumeration value="tr.plugins.manage"/>
+			<xs:enumeration value="tr.plugins.more_files"/>
+			<xs:enumeration value="tr.plugins.no_drive"/>
+			<xs:enumeration value="tr.plugins.no_files"/>
 			<xs:enumeration value="tr.plugins.not_idle"/>
 			<xs:enumeration value="tr.plugins.not_loaded"/>
 			<xs:enumeration value="tr.plugins.remove"/>
-			<xs:enumeration value="tr.plugins.remove_macros"/>
+			<xs:enumeration value="tr.plugins.remove_keep"/>
 			<xs:enumeration value="tr.plugins.remove_text"/>
 			<xs:enumeration value="tr.plugins.remove_title"/>
 			<xs:enumeration value="tr.plugins.title"/>
@@ -2868,6 +2885,7 @@
 			<xs:enumeration value="tr.usb.not_idle"/>
 			<xs:enumeration value="tr.usb.not_update"/>
 			<xs:enumeration value="tr.usb.plugin_checking"/>
+			<xs:enumeration value="tr.usb.plugin_in_settings"/>
 			<xs:enumeration value="tr.usb.plugin_installed"/>
 			<xs:enumeration value="tr.usb.plugin_installing"/>
 			<xs:enumeration value="tr.usb.plugin_macros"/>
@@ -19083,6 +19101,15 @@
 	</xs:element>
 	<xs:element name="settings_plugin">
 		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_plugin.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="ds_setting.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="settings_plugin_file">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_plugin_file.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="ds_setting.attributes"/>

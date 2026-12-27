@@ -96,7 +96,10 @@ namespace UI::Xml
 		/** Install the dialog's file, an update, holding the screen until it restarts */
 		void install();
 
-		/** Install the dialog's file, a plugin, and build the UI again with it */
+		/** Ask about installing the plugin in `path`, a *.dsplugin on a USB drive: opens the plugin dialog */
+		void askPlugin(const std::string& path);
+
+		/** Install the plugin dialog's plugin, and build the UI again with it */
 		void installPlugin();
 
 	  protected:
@@ -165,6 +168,7 @@ namespace UI::Xml
 		IntSubject m_installing;		   // `installing`
 		StringSubject<256> m_installText;  // `install_text`
 		IntSubject m_installFailed;		   // `install_failed`
+		IntSubject m_pluginDialog;		   ///< `plugin_dialog`
 		IntSubject m_plugin;			   ///< `plugin`: a FilesSource::Control
 		StringSubject<512> m_pluginText;   ///< `plugin_text`
 	};

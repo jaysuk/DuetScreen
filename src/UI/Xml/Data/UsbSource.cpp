@@ -120,11 +120,14 @@ namespace UI::Xml
 				"1 while an update is installed: a dialog holds the screen until it restarts, or says why it couldn't");
 		f.field("install_text", m_installText, "What installing the update is doing, or why it couldn't");
 		f.field("install_failed", m_installFailed, "1 if the update couldn't be installed, else 0");
+		f.field("plugin_dialog", m_pluginDialog, "1 while the dialog about installing a plugin is open, else 0");
 		f.field("plugin",
 				m_plugin,
-				"Installing it as a plugin (actions.usb.install_plugin): 0 hidden (not a *.dsplugin), 1 disabled (being "
+				"Installing it (actions.usb.install_plugin): 0 nothing to install, 1 disabled (being "
 				"checked or installed, done, or refused: see `plugin_text`), 2 usable");
-		f.field("plugin_text", m_pluginText, "What the plugin is, or how installing it went");
+		f.field("plugin_text",
+				m_pluginText,
+				"What the plugin is, or how installing it went; in the file dialog, where a plugin is installed from");
 	}
 
 	void UsbSource::onInit()
@@ -218,9 +221,24 @@ namespace UI::Xml
 			show(m_update, FilesSource::Control::Hidden);
 			m_updateText.set("");
 		}
-		checkPlugin();
+		const bool plugin = PluginPackage::looksLikePlugin(m_path);
+		m_pluginInstallable = false;
+		show(m_plugin, FilesSource::Control::Hidden);
+		m_pluginText.set(plugin ? std::string(_("usb.plugin_in_settings")) : std::string());
+		m_pluginDialog.set(0);
 		showAllowed();
 		m_dialog.set("file");
+	}
+
+	void UsbSource::askPlugin(const std::string& path)
+	{
+		ZoneScoped;
+		m_path = path;
+		++m_generation;
+		m_dialog.set("");
+		m_dialogTitle.set(std::filesystem::path(path).filename().string());
+		checkPlugin();
+		m_pluginDialog.set(1);
 	}
 
 	void UsbSource::updateChecked(uint64_t generation, const UpgradeHelper::UpdateCheck& check)
@@ -439,12 +457,6 @@ namespace UI::Xml
 	void UsbSource::checkPlugin()
 	{
 		m_pluginInstallable = false;
-		if (!PluginPackage::looksLikePlugin(m_path))
-		{
-			show(m_plugin, FilesSource::Control::Hidden);
-			m_pluginText.set("");
-			return;
-		}
 		show(m_plugin, FilesSource::Control::Disabled);
 		m_pluginText.set(_("usb.plugin_checking"));
 		std::weak_ptr<DataSource> self = weak_from_this();
@@ -499,7 +511,7 @@ namespace UI::Xml
 	void UsbSource::installPlugin()
 	{
 		ZoneScoped;
-		if (m_dialog.get() != "file" || !m_pluginInstallable || m_installingPlugin)
+		if (m_pluginDialog.get() == 0 || !m_pluginInstallable || m_installingPlugin)
 		{
 			return;
 		}
@@ -535,7 +547,7 @@ namespace UI::Xml
 		}
 		if (error.empty())
 		{
-			// Its macros go to the printer now if they can; if not, Settings > System > Plugins copies them later
+			// Its macros go to the printer now if they can; if not, Settings > Plugins copies them later
 			const std::string id = staged->filename().string();
 			if (auto* plugins = DataSources::find<PluginsSource>(); plugins != nullptr && !PluginMacros::of(id).empty())
 			{
@@ -569,6 +581,10 @@ namespace UI::Xml
 		const auto drives = USB::UsbMonitor::getInstance().getMountedDrives();
 		const bool fileThere =
 			std::ranges::any_of(drives, [this](const std::string& d) { return m_path.starts_with(d + "/"); });
+		if (!fileThere && !m_installingPlugin)
+		{
+			m_pluginDialog.set(0);
+		}
 		if (m_dialog.get() == "file" && !fileThere)
 		{
 			m_dialog.set("");

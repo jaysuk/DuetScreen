@@ -1,7 +1,7 @@
 /*
  * PluginsActions.h
  *
- * What Settings > System > Plugins does.
+ * What Settings > Plugins does.
  */
 
 #pragma once

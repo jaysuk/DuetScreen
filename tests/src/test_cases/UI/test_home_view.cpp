@@ -229,7 +229,7 @@ class TestHomeView : public UiTestSuite
 		picture("console");
 
 		const std::array settingsCategories = {
-			"general", "display", "notifications", "connection", "system", "developer"};
+			"general", "display", "notifications", "connection", "system", "plugins", "developer"};
 		UI::openScreen(std::string_view("settings"), true);
 		for (size_t category = 0; category < settingsCategories.size(); category++)
 		{
@@ -474,7 +474,8 @@ class TestHomeView : public UiTestSuite
 	static constexpr size_t SETTINGS_NOTIFICATIONS = 2;
 	static constexpr size_t SETTINGS_CONNECTION = 3;
 	static constexpr size_t SETTINGS_SYSTEM = 4;
-	static constexpr size_t SETTINGS_DEVELOPER = 5;
+	static constexpr size_t SETTINGS_PLUGINS = 5;
+	static constexpr size_t SETTINGS_DEVELOPER = 6;
 
 	/** The Settings page's categories (SETTINGS_*), as settings.xml builds them */
 	static UI::TabView& settingsPage()
@@ -1368,29 +1369,44 @@ TEST_F(TestHomeView, APluginOnAUsbDriveIsCheckedAndInstalled)
 				   R"({"id": "demo", "name": "Demo", "version": "1.0", "ui_api": "1.0", "components": ["*.xml"]})"},
 				  {"demo_card.xml", R"(<component><view extends="lv_obj"/></component>)"}});
 	writeArchive(drive / "broken.dsplugin", {{"holiday.jpg", "jpeg"}});
+	// The file browser only says where it is installed from
 	lv_obj_t* browser = openUsbBrowser();
-
-	lv_obj_send_event(fileItem(browser, "broken.dsplugin"), LV_EVENT_CLICKED, nullptr);
+	lv_obj_send_event(fileItem(browser, "demo.dsplugin"), LV_EVENT_CLICKED, nullptr);
 	ASSERT_NE(openUsbDialog(), nullptr);
+	EXPECT_EQ(TestDialogs::text("plugin_note"), _("usb.plugin_in_settings"));
+	TestDialogs::tap("cancel");
+
+	// Settings > Plugins lists what is on the drive
+	auto* source = UI::Xml::DataSources::find<UI::Xml::PluginsSource>();
+	ASSERT_NE(source, nullptr);
+	source->update();
+	UI::openScreen(std::string_view("settings"), false);
+	settingsPage().setActiveTab(SETTINGS_PLUGINS);
+	runTimers();
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.plugins.install", (drive / "broken.dsplugin").string());
+	runTimers();
+	ASSERT_NE(TestDialogs::shownNamed("plugin_dialog"), nullptr);
 	ASSERT_TRUE(waitFor([] { return TestDialogs::text("plugin_text") != _("usb.plugin_checking"); }));
 	EXPECT_NE(TestDialogs::text("plugin_text").find("manifest"), std::string::npos);
 	EXPECT_TRUE(lv_obj_has_state(TestDialogs::find("install_plugin"), LV_STATE_DISABLED));
-	TestDialogs::tap("cancel");
+	TestDialogs::tap("close");
 
-	lv_obj_send_event(fileItem(browser, "demo.dsplugin"), LV_EVENT_CLICKED, nullptr);
-	ASSERT_NE(openUsbDialog(), nullptr);
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.plugins.install", (drive / "demo.dsplugin").string());
+	runTimers();
+	ASSERT_NE(TestDialogs::shownNamed("plugin_dialog"), nullptr);
 	ASSERT_TRUE(waitFor([] { return !lv_obj_has_state(TestDialogs::find("install_plugin"), LV_STATE_DISABLED); }));
 	EXPECT_NE(TestDialogs::text("plugin_text").find("Demo 1.0"), std::string::npos);
-	EXPECT_TRUE(lv_obj_has_flag(TestDialogs::find("install"), LV_OBJ_FLAG_HIDDEN)) << "it is no screen update";
+	EXPECT_EQUAL_SCREENSHOT("home_view/plugin_install.png")
 
 	TestDialogs::tap("install_plugin");
 	EXPECT_TRUE(waitFor([] { return UI::Xml::findComponent("demo_card") != nullptr; }))
 		<< "installed, and the UI built again with it";
 	EXPECT_TRUE(UI::Xml::getIssues().empty());
 
-	auto* source = UI::Xml::DataSources::find<UI::Xml::PluginsSource>();
-	ASSERT_NE(source, nullptr);
+	TestDialogs::tap("close");
+	runTimers();
 	source->update();
+	EXPECT_EQUAL_SCREENSHOT("home_view/settings_plugins.png")
 	source->toggle("demo");
 	EXPECT_TRUE(waitFor([] { return UI::Xml::findComponent("demo_card") == nullptr; })) << "turned off";
 	source->toggle("demo");

@@ -4,8 +4,8 @@
 
     file    the file's size and date, the printer's folder to upload it to (its kind picks one at first), and a line
             saying why it can't be uploaded now, if it can't. For an update archive (*.tar.gz), what checking it found,
-            and Update screen, on the left, once it is found installable. For a plugin (*.dsplugin), what it is,
-            and Install plugin, once it is found acceptable. Upload sends the file.
+            and Update screen, on the left, once it is found installable. For a plugin (*.dsplugin), where it is
+            installed from. Upload sends the file.
     upload  how its upload is going (source.files.transfer_*), then how it went. Cancel upload stops it, while it
             is read, and while it is sent over the network (what was written of it is deleted; over USB and UART the
             printer takes the whole file once it has started). Closing it leaves the upload going: its progress shows
@@ -56,10 +56,10 @@
 					<style name="text_muted"/>
 					<bind_flag_if_eq subject="source.usb.update" flag="hidden" ref_value="0"/>
 				</lv_label>
-				<!-- What a plugin is, or how installing it went -->
-				<lv_label name="plugin_text" bind_text="source.usb.plugin_text" width="100%">
+				<!-- For a plugin, where it is installed from -->
+				<lv_label name="plugin_note" bind_text="source.usb.plugin_text" width="100%">
 					<style name="text_muted"/>
-					<bind_flag_if_eq subject="source.usb.plugin" flag="hidden" ref_value="0"/>
+					<bind_flag_if_eq subject="source.usb.plugin_text" flag="hidden" ref_value=""/>
 				</lv_label>
 			</lv_obj>
 
@@ -82,13 +82,6 @@
 					<bind_flag_if_not_eq subject="source.usb.dialog" flag="hidden" ref_value="file"/>
 					<bind_state_if_not_eq subject="source.usb.update" state="disabled" ref_value="2"/>
 					<action trigger="clicked" name="actions.usb.install"/>
-				</ds_button>
-				<ds_button name="install_plugin" translation_tag="tr.usb.install_plugin">
-					<style name="dialog_button"/>
-					<bind_flag_if_eq subject="source.usb.plugin" flag="hidden" ref_value="0"/>
-					<bind_flag_if_not_eq subject="source.usb.dialog" flag="hidden" ref_value="file"/>
-					<bind_state_if_not_eq subject="source.usb.plugin" state="disabled" ref_value="2"/>
-					<action trigger="clicked" name="actions.usb.install_plugin"/>
 				</ds_button>
 				<!-- Cancelling the upload, apart from closing the dialog, on the left -->
 				<ds_button name="cancel_upload" translation_tag="tr.usb.cancel_upload">
@@ -116,6 +109,24 @@
 					<style name="action_btn"/>
 					<bind_flag_if_not_eq subject="source.usb.dialog" flag="hidden" ref_value="upload"/>
 					<action trigger="clicked" name="actions.dialog.close"/>
+				</ds_button>
+			</ds_dialog_footer>
+		</ds_dialog>
+
+		<!-- A plugin, opened from Settings > Plugins: what it is, then how installing it went -->
+		<ds_dialog name="plugin_dialog" bind_open="source.usb.plugin_dialog" bind_title="source.usb.dialog_title"
+				   flex_flow="column">
+			<lv_label name="plugin_text" bind_text="source.usb.plugin_text" width="100%"/>
+			<ds_dialog_footer name="footer">
+				<ds_button name="close" translation_tag="tr.common.close">
+					<style name="dialog_button"/>
+					<action trigger="clicked" name="actions.dialog.close"/>
+				</ds_button>
+				<ds_button name="install_plugin" translation_tag="tr.usb.install_plugin">
+					<style name="dialog_button"/>
+					<style name="action_btn"/>
+					<bind_state_if_not_eq subject="source.usb.plugin" state="disabled" ref_value="2"/>
+					<action trigger="clicked" name="actions.usb.install_plugin"/>
 				</ds_button>
 			</ds_dialog_footer>
 		</ds_dialog>

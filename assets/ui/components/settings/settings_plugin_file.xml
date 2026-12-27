@@ -1,0 +1,14 @@
+<!--
+  A plugin file found on a USB drive, a row of Settings > Plugins: its name, the folder it is in, and installing it.
+
+  Fields:   a found plugin row (src/UI/Xml/Data/PluginsSource.h)
+  Actions:  actions.plugins.install (src/UI/Presenters/Settings/PluginsActions.h)
+-->
+<component>
+	<view extends="ds_setting" bind_title="row.title" bind_hint="row.detail">
+		<ds_button name="install" translation_tag="tr.plugins.install">
+			<style name="setting_control"/>
+			<action trigger="clicked" name="actions.plugins.install" arg="{row.path}"/>
+		</ds_button>
+	</view>
+</component>

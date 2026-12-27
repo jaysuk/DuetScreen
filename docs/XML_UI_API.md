@@ -513,8 +513,20 @@ From [PluginsSource.cpp](../src/UI/Xml/Data/PluginsSource.cpp).
 
 | Name | Type | Description |
 | --- | --- | --- |
+| `source.plugins.drives` | int | How many USB drives are plugged into the screen |
+| `source.plugins.found_count` | int | How many plugin files are on them |
+| `source.plugins.found` | list | The plugin files on the drives, at the top or one folder down, by name |
 | `source.plugins.count` | int | How many plugins are installed |
 | `source.plugins.list` | list | The plugins installed, in id order |
+
+Each row of `source.plugins.found`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.path` | text | The file (actions.plugins.install) |
+| `row.title` | text | Its name, e.g. "monitor-1.0.dsplugin" |
+| `row.detail` | text | The folder on the drive it is in; empty at the top |
 
 Each row of `source.plugins.list`:
 
@@ -848,8 +860,9 @@ From [UsbSource.cpp](../src/UI/Xml/Data/UsbSource.cpp).
 | `source.usb.installing` | int | 1 while an update is installed: a dialog holds the screen until it restarts, or says why it couldn't |
 | `source.usb.install_text` | text | What installing the update is doing, or why it couldn't |
 | `source.usb.install_failed` | int | 1 if the update couldn't be installed, else 0 |
-| `source.usb.plugin` | int | Installing it as a plugin (actions.usb.install_plugin): 0 hidden (not a *.dsplugin), 1 disabled (being checked or installed, done, or refused: see `plugin_text`), 2 usable |
-| `source.usb.plugin_text` | text | What the plugin is, or how installing it went |
+| `source.usb.plugin_dialog` | int | 1 while the dialog about installing a plugin is open, else 0 |
+| `source.usb.plugin` | int | Installing it (actions.usb.install_plugin): 0 nothing to install, 1 disabled (being checked or installed, done, or refused: see `plugin_text`), 2 usable |
+| `source.usb.plugin_text` | text | What the plugin is, or how installing it went; in the file dialog, where a plugin is installed from |
 
 ## Global actions
 
@@ -909,7 +922,8 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.navigation.open` | Open the screen registered as `arg`, e.g. `arg="control"`; `arg="files/jobs"` opens it on its tab called `jobs`. Offered to users for their widgets' action settings, as `tr.actions.navigation_open`. | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
 | `actions.navigation.open_page` | Open the page called `arg` in the <ds_pages> around the widget, e.g. `arg="colours"` | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
 | `actions.plugins.copy_macros` | Write the macros of the plugin whose id is `arg` to the printer, and say how it went | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
-| `actions.plugins.remove` | Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI again; if it has macros, ask whether to delete those from the printer too | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
+| `actions.plugins.install` | Ask about installing the plugin in the file `arg`, on a USB drive | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
+| `actions.plugins.remove` | Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI again; if it has put files on the printer, ask whether to delete those too | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.plugins.toggle` | Turn the plugin whose id is `arg` on or off, and build the UI again | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.selector.decrement` | Step the selector named by `arg` (its id, e.g. `jog.distance`) down | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
 | `actions.selector.edit` | Ask for a value for the selector named by `arg` (its id) with a number pad | [SelectorActions.cpp](../src/UI/Xml/View/SelectorActions.cpp) |
@@ -3454,7 +3468,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `babystep_dialog` |  |  | `home` | [babystep_dialog.xml](../assets/ui/components/modals/babystep_dialog.xml) |
 | `card_view` |  | `view`, `presenter` | `babystep`, `extrude`, `job_status`, `jobs`, `macros` | [card_view.xml](../assets/ui/components/common/card_view.xml) |
 | `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_current`, `tools_tile` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
-| `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_system`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
+| `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
 | [`console`](#console) | `gcode_reference` |  | `home`, `console` | [console.xml](../assets/ui/components/console/console.xml) |
 | `console_command_list` | `gcode_reference` |  | `console_command_list` | [console_command_list.xml](../assets/ui/components/console/console_command_list.xml) |
 | `console_gcode` |  |  | `console`, `console_command_list` | [console_gcode.xml](../assets/ui/components/console/console_gcode.xml) |
@@ -3585,6 +3599,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `settings_jog_direction` |  |  | `settings_general` | [settings_jog_direction.xml](../assets/ui/components/settings/settings_jog_direction.xml) |
 | [`settings_notifications`](#settings_notifications) |  |  | `settings` | [settings_notifications.xml](../assets/ui/components/settings/settings_notifications.xml) |
 | `settings_plugin` |  |  | `settings_plugins` | [settings_plugin.xml](../assets/ui/components/settings/settings_plugin.xml) |
+| `settings_plugin_file` |  |  | `settings_plugins` | [settings_plugin_file.xml](../assets/ui/components/settings/settings_plugin_file.xml) |
 | [`settings_plugins`](#settings_plugins) |  |  | `settings` | [settings_plugins.xml](../assets/ui/components/settings/settings_plugins.xml) |
 | [`settings_simulator`](#settings_simulator) |  |  | `settings` | [settings_simulator.xml](../assets/ui/components/settings/settings_simulator.xml) |
 | `settings_simulator_axis` |  |  | `settings_simulator` | [settings_simulator_axis.xml](../assets/ui/components/settings/settings_simulator_axis.xml) |

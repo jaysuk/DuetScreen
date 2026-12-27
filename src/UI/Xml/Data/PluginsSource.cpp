@@ -3,6 +3,7 @@
  */
 
 #include "PluginsSource.h"
+#include "Hardware/Usb.h"
 #include "Comm/Responses.h"
 #include "Debug.h"
 #include "PluginMacros.h"
@@ -65,6 +66,44 @@ namespace UI::Xml
 		f.field("macros", macros, "How many macros it has (actions.plugins.copy_macros)");
 	}
 
+	namespace
+	{
+		/** The most plugins listed from the drives */
+		constexpr size_t MAX_FOUND = 50;
+
+		/** The plugins in `folder`, and in its folders `depth` deep, added to `found` */
+		void findIn(const std::filesystem::path& folder, int depth, std::vector<std::filesystem::path>& found)
+		{
+			std::error_code ec;
+			for (auto it = std::filesystem::directory_iterator(folder, ec);
+				 !ec && it != std::filesystem::directory_iterator() && found.size() < MAX_FOUND;
+				 it.increment(ec))
+			{
+				const std::string name = it->path().filename().string();
+				std::error_code look;
+				if (name.starts_with('.'))
+				{
+					continue;
+				}
+				if (it->is_directory(look) && depth > 0)
+				{
+					findIn(it->path(), depth - 1, found);
+				}
+				else if (it->is_regular_file(look) && PluginPackage::looksLikePlugin(name))
+				{
+					found.push_back(it->path());
+				}
+			}
+		}
+	} // namespace
+
+	void PluginFileRow::fields(FieldVisitor& f)
+	{
+		f.field("path", path, "The file (actions.plugins.install)");
+		f.field("title", title, "Its name, e.g. \"monitor-1.0.dsplugin\"");
+		f.field("detail", detail, "The folder on the drive it is in; empty at the top");
+	}
+
 	PluginsSource::PluginsSource()
 		: DataSource("plugins")
 	{
@@ -72,13 +111,50 @@ namespace UI::Xml
 
 	void PluginsSource::fields(FieldVisitor& f)
 	{
+		f.field("drives", m_drives, "How many USB drives are plugged into the screen");
+		f.field("found_count", m_foundCount, "How many plugin files are on them");
+		f.list("found", m_found, "The plugin files on the drives, at the top or one folder down, by name");
 		f.field("count", m_count, "How many plugins are installed");
 		f.list("list", m_list, "The plugins installed, in id order");
+	}
+
+	void PluginsSource::onInit()
+	{
+		registerEventListener<EventType::UsbDrive>([this](const std::string&, bool) { findOnDrives(); });
+		update();
+	}
+
+	void PluginsSource::findOnDrives()
+	{
+		ZoneScoped;
+		const std::vector<std::string> drives = USB::UsbMonitor::getInstance().getMountedDrives();
+		m_drives.set(static_cast<int32_t>(drives.size()));
+		std::vector<std::pair<std::filesystem::path, std::string>> found; // Each with its folder on the drive
+		for (const std::string& drive : drives)
+		{
+			std::vector<std::filesystem::path> files;
+			findIn(drive, 1, files);
+			for (const auto& file : files)
+			{
+				const std::string folder = file.parent_path().lexically_relative(drive).generic_string();
+				found.emplace_back(file, folder == "." ? std::string() : folder);
+			}
+		}
+		std::ranges::sort(found, {}, [](const auto& entry) { return entry.first.filename(); });
+		m_foundCount.set(static_cast<int32_t>(found.size()));
+		m_found.sync(found.size(),
+					 [&found](PluginFileRow& row, size_t i)
+					 {
+						 row.path.set(found[i].first.string());
+						 row.title.set(found[i].first.filename().string());
+						 row.detail.set(found[i].second);
+					 });
 	}
 
 	void PluginsSource::update()
 	{
 		ZoneScoped;
+		findOnDrives();
 		const std::vector<PluginPackage::Installed> plugins = PluginPackage::list(pluginsFolder());
 		m_count.set(static_cast<int32_t>(plugins.size()));
 		m_list.sync(plugins.size(),

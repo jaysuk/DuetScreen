@@ -7,6 +7,7 @@
 #include "UI/Xml/Data/PluginMacros.h"
 #include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Data/PluginsSource.h"
+#include "UI/Xml/Data/UsbSource.h"
 #include "UI/Xml/Dialogs/Prompts.h"
 #include "UI/Xml/View/Actions.h"
 #include "i18n/i18n.h"
@@ -85,6 +86,15 @@ namespace UI::PluginsActions
 
 	void registerAll()
 	{
+		Xml::Actions::addGlobal("plugins.install",
+								"Ask about installing the plugin in the file `arg`, on a USB drive",
+								[](const Xml::ActionArgs& args)
+								{
+									if (auto* usb = Xml::DataSources::find<Xml::UsbSource>())
+									{
+										usb->askPlugin(args.arg);
+									}
+								});
 		Xml::Actions::addGlobal("plugins.toggle",
 								"Turn the plugin whose id is `arg` on or off, and build the UI again",
 								[](const Xml::ActionArgs& args)
