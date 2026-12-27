@@ -892,6 +892,7 @@
 			<xs:enumeration value="customise_item"/>
 			<xs:enumeration value="customise_missing"/>
 			<xs:enumeration value="customise_place"/>
+			<xs:enumeration value="customise_rule_mark"/>
 			<xs:enumeration value="customise_saved_layout"/>
 			<xs:enumeration value="customise_setting"/>
 			<xs:enumeration value="dashboard"/>
@@ -988,6 +989,8 @@
 			<xs:enumeration value="object_cancel_outline"/>
 			<xs:enumeration value="object_cancel_row"/>
 			<xs:enumeration value="option_button"/>
+			<xs:enumeration value="rule_frame_error"/>
+			<xs:enumeration value="rule_frame_warning"/>
 			<xs:enumeration value="settings"/>
 			<xs:enumeration value="settings_button"/>
 			<xs:enumeration value="settings_choice"/>
@@ -1089,6 +1092,7 @@
 			<xs:enumeration value="customise_item"/>
 			<xs:enumeration value="customise_missing"/>
 			<xs:enumeration value="customise_place"/>
+			<xs:enumeration value="customise_rule_mark"/>
 			<xs:enumeration value="customise_saved_layout"/>
 			<xs:enumeration value="customise_setting"/>
 			<xs:enumeration value="dashboard"/>
@@ -1185,6 +1189,8 @@
 			<xs:enumeration value="object_cancel_outline"/>
 			<xs:enumeration value="object_cancel_row"/>
 			<xs:enumeration value="option_button"/>
+			<xs:enumeration value="rule_frame_error"/>
+			<xs:enumeration value="rule_frame_warning"/>
 			<xs:enumeration value="settings"/>
 			<xs:enumeration value="settings_button"/>
 			<xs:enumeration value="settings_choice"/>
@@ -1286,6 +1292,7 @@
 			<xs:enumeration value="customise_item"/>
 			<xs:enumeration value="customise_missing"/>
 			<xs:enumeration value="customise_place"/>
+			<xs:enumeration value="customise_rule_mark"/>
 			<xs:enumeration value="customise_saved_layout"/>
 			<xs:enumeration value="customise_setting"/>
 			<xs:enumeration value="dashboard"/>
@@ -1444,6 +1451,8 @@
 			<xs:enumeration value="object_cancel_row"/>
 			<xs:enumeration value="option_button"/>
 			<xs:enumeration value="responsive_grid"/>
+			<xs:enumeration value="rule_frame_error"/>
+			<xs:enumeration value="rule_frame_warning"/>
 			<xs:enumeration value="settings"/>
 			<xs:enumeration value="settings_button"/>
 			<xs:enumeration value="settings_choice"/>
@@ -1694,6 +1703,9 @@
 			<xs:enumeration value="reading"/>
 			<xs:enumeration value="reading_large"/>
 			<xs:enumeration value="rotary_scroll"/>
+			<xs:enumeration value="rule_error"/>
+			<xs:enumeration value="rule_mark"/>
+			<xs:enumeration value="rule_warning"/>
 			<xs:enumeration value="scale"/>
 			<xs:enumeration value="screen"/>
 			<xs:enumeration value="scrollbar"/>
@@ -10434,6 +10446,14 @@
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>
+	<xs:element name="customise_rule_mark">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/customise/customise_rule_mark.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
 	<xs:element name="customise_saved_layout">
 		<xs:annotation><xs:documentation>Component from assets/ui/components/customise/customise_saved_layout.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
@@ -18267,6 +18287,22 @@
 			<xs:attribute name="moves_machine" type="bool">
 				<xs:annotation><xs:documentation>true: disabled while the `machine_motion_blocked` subject is 1, for controls that move the machine</xs:documentation></xs:annotation>
 			</xs:attribute>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="rule_frame_error">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/common/rule_frame_error.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="rule_frame_warning">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/common/rule_frame_warning.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>

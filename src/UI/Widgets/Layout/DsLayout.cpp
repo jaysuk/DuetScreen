@@ -7,6 +7,7 @@
 #include "UI/Styles/UiSize.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
+#include "UI/Xml/Om/OmBindings.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/XmlView.h"
 #include "src/xml/parsers/lv_xml_obj_parser.h"
@@ -166,6 +167,107 @@ namespace UI::Xml
 		return it == s_live.end() ? nullptr : *it;
 	}
 
+	struct DsLayout::RuleState
+	{
+		lv_obj_t* holder = nullptr;		 // What the frame is put in
+		std::vector<WidgetRule> rules{}; // The widget's rules
+		std::vector<Subject*> values{};	 // The value each tests, or nullptr if it can't be followed
+		lv_obj_t* frame = nullptr;		 // The frame shown, or nullptr
+		std::string framed{};			 // Its effect, "warning" or "error"; empty for none
+		bool hidden = false;			 // Whether a rule hid the widget
+	};
+
+	void DsLayout::followRules(lv_obj_t* outer, lv_obj_t* holder, const std::vector<WidgetRule>& rules)
+	{
+		OmBindings* bindings = OmBindings::current();
+		if (rules.empty() || bindings == nullptr)
+		{
+			return;
+		}
+		auto* state = new RuleState{.holder = holder, .rules = rules};
+		for (const auto& rule : rules)
+		{
+			const auto path = OM::Path::parse(rule.value);
+			state->values.push_back(path ? bindings->subject(*path, "", "") : nullptr);
+		}
+		deleteWith(outer, state);
+		for (Subject* value : state->values)
+		{
+			if (value != nullptr)
+			{
+				lv_subject_add_observer_obj(value->raw(), ruleValueCb, outer, nullptr);
+			}
+		}
+		applyRules(outer);
+	}
+
+	void DsLayout::ruleValueCb(lv_observer_t* observer, lv_subject_t*)
+	{
+		applyRules(static_cast<lv_obj_t*>(lv_observer_get_target(observer)));
+	}
+
+	void DsLayout::applyRules(lv_obj_t* outer)
+	{
+		RuleState* state = ownerOf<RuleState>(outer);
+		if (state == nullptr)
+		{
+			return;
+		}
+		bool hide = false;
+		std::string framed;
+		for (size_t i = 0; !LayoutEditor::get().isEditing() && i < state->rules.size(); i++)
+		{
+			const WidgetRule& rule = state->rules[i];
+			if (state->values[i] == nullptr || !rule.holds(lv_subject_get_string(state->values[i]->raw())))
+			{
+				continue;
+			}
+			if (rule.then == "hide")
+			{
+				hide = true;
+			}
+			else if (framed != "error")
+			{
+				framed = rule.then;
+			}
+		}
+
+		// Only a change, and only to what a rule did: the widget may hide itself
+		if (hide != state->hidden)
+		{
+			state->hidden = hide;
+			hide ? lv_obj_add_flag(outer, LV_OBJ_FLAG_HIDDEN) : lv_obj_remove_flag(outer, LV_OBJ_FLAG_HIDDEN);
+		}
+		if (framed == state->framed)
+		{
+			return;
+		}
+		state->framed = framed;
+		if (state->frame != nullptr)
+		{
+			lv_obj_remove_event_cb_with_user_data(state->holder, overlayFitCb, state->frame);
+			lv_obj_delete(state->frame);
+			state->frame = nullptr;
+		}
+		if (framed.empty())
+		{
+			return;
+		}
+		const std::string component = "rule_frame_" + framed;
+		const char* attrs[] = {"name", "rule_frame", nullptr, nullptr};
+		state->frame = static_cast<lv_obj_t*>(lv_xml_create(state->holder, component.c_str(), attrs));
+		if (state->frame == nullptr)
+		{
+			LOG_ERROR("<ds_layout>: no component {:s}", component);
+			return;
+		}
+		lv_obj_add_flag(state->frame, LV_OBJ_FLAG_FLOATING);
+		lv_obj_remove_flag(state->frame, LV_OBJ_FLAG_CLICKABLE);
+		lv_obj_add_event_cb(state->holder, overlayFitCb, LV_EVENT_SIZE_CHANGED, state->frame);
+		lv_obj_add_event_cb(state->holder, overlayFitCb, LV_EVENT_STYLE_CHANGED, state->frame);
+		fitOverlay(state->frame);
+	}
+
 	void DsLayout::viewDeletedCb(lv_event_t* e)
 	{
 		auto* layout = static_cast<DsLayout*>(lv_event_get_user_data(e));
@@ -210,7 +312,7 @@ namespace UI::Xml
 									 old.end(),
 									 [&](const Placement& placement)
 									 { return placement.item.id == item.id && placement.root != nullptr; });
-			if (same != old.end() && same->component == component && same->props == props)
+			if (same != old.end() && same->component == component && same->props == props && same->item.rules == item.rules)
 			{
 				Placement kept = std::move(*same);
 				old.erase(same);
@@ -327,6 +429,7 @@ namespace UI::Xml
 		deleteWith(placement.root, placement.view);
 		lv_obj_move_to_index(placement.outer(), static_cast<int32_t>(index));
 		DsView::showWithParent(*placement.view, m_container);
+		followRules(placement.outer(), placement.cell ? placement.cell : placement.root, item.rules);
 		return placement;
 	}
 
@@ -347,6 +450,13 @@ namespace UI::Xml
 			m_editing = editing;
 			m_drag.reset();
 			showOverlays();
+			for (const auto& placement : m_placements)
+			{
+				if (placement.root != nullptr)
+				{
+					applyRules(placement.outer());
+				}
+			}
 		}
 		showPlace();
 	}
@@ -391,6 +501,11 @@ namespace UI::Xml
 		lv_obj_add_event_cb(parent, overlayFitCb, LV_EVENT_STYLE_CHANGED, overlay);
 		placement.overlay = overlay;
 		fitOverlay(overlay);
+		if (!placement.item.rules.empty())
+		{
+			const char* mark[] = {"name", "rule_mark", nullptr, nullptr};
+			lv_xml_create(overlay, "customise_rule_mark", mark);
+		}
 	}
 
 	void DsLayout::removeOverlay(Placement& placement)

@@ -5,6 +5,10 @@
  * files themselves are tested in test_layouts.cpp.
  */
 
+#include "ObjectModel/Tree/Json.h"
+#include "ObjectModel/Tree/Patch.h"
+#include "ObjectModel/Tree/Tree.h"
+#include "UI/Core/Model.h"
 #include "UI/Core/Navigation.h"
 #include "UI/Styles/Font.h"
 #include "UI/Styles/UiSize.h"
@@ -13,6 +17,7 @@
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
+#include "UI/Xml/Om/OmBindings.h"
 #include "UI/Xml/Runtime/Services.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/Actions.h"
@@ -124,6 +129,33 @@ class TestCustomise : public UiTestSuite
 
 	/** The text of the label placed as item `id` */
 	std::string text(const char* id) const { return lv_label_get_text(item(id)); }
+
+	/** The printer reports its `state` object as `result` */
+	static void reportState(std::string_view result)
+	{
+		auto reply = OM::parseJson(fmt::format(R"({{"key":"state","flags":"v","result":{:s}}})", result));
+		ASSERT_TRUE(reply);
+		{
+			MODEL_LOCK();
+			auto patch = OM::Patch::fromReply(*reply);
+			ASSERT_TRUE(patch);
+			OM::Tree::get().apply(*patch);
+		}
+		// The screen's event loop, which isn't running here, would do this
+		UI::Xml::OmBindings::current()->flush();
+		runTimers();
+	}
+
+	/** Give item "a" a rule: `then` while the printer's status is `status` */
+	static void giveRule(const char* status, const char* then)
+	{
+		Layout layout = *Layouts::find("test");
+		layout.find("a")->rules = {{.value = "state.status", .test = "eq", .to = status, .then = then}};
+		save(layout);
+	}
+
+	/** The box item "a" is placed in */
+	lv_obj_t* box() const { return lv_obj_get_parent(item("a")); }
 
 	/** Save `layout` as the user's own */
 	static void save(const Layout& layout)
@@ -266,6 +298,39 @@ TEST_F(TestCustomise, SidebarIsALayoutWithItsSettingsAndEstopLocked)
  * Customising the home screen as the user does: from Settings, with touches on the widgets and the toolbar. The
  * changes are saved in a user bundle folder of the test's own.
  */
+TEST_F(TestCustomise, ARuleHidesItsWidgetWhileItHolds)
+{
+	giveRule("busy", "hide");
+	EXPECT_FALSE(lv_obj_has_flag(box(), LV_OBJ_FLAG_HIDDEN)) << "no value yet";
+	reportState(R"({"status":"busy"})");
+	EXPECT_TRUE(lv_obj_has_flag(box(), LV_OBJ_FLAG_HIDDEN));
+	reportState(R"({"status":"idle"})");
+	EXPECT_FALSE(lv_obj_has_flag(box(), LV_OBJ_FLAG_HIDDEN));
+}
+
+TEST_F(TestCustomise, ARuleFramesItsWidgetWhileItHolds)
+{
+	reportState(R"({"status":"busy"})");
+	giveRule("busy", "warning");
+	EXPECT_NE(lv_obj_find_by_name(box(), "rule_frame"), nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(box(), LV_OBJ_FLAG_HIDDEN));
+	giveRule("busy", "error");
+	EXPECT_NE(lv_obj_find_by_name(box(), "rule_frame"), nullptr);
+	reportState(R"({"status":"idle"})");
+	EXPECT_EQ(lv_obj_find_by_name(box(), "rule_frame"), nullptr);
+}
+
+TEST_F(TestCustomise, RulesArentAppliedWhileCustomising)
+{
+	giveRule("busy", "hide");
+	reportState(R"({"status":"busy"})");
+	UI::Xml::LayoutEditor::get().begin();
+	EXPECT_FALSE(lv_obj_has_flag(box(), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_NE(lv_obj_find_by_name(box(), "rule_mark"), nullptr);
+	UI::Xml::LayoutEditor::get().cancel();
+	EXPECT_TRUE(lv_obj_has_flag(box(), LV_OBJ_FLAG_HIDDEN));
+}
+
 class TestCustomiseHome : public UiTestSuite
 {
   protected:

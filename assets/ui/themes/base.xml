@@ -516,6 +516,14 @@
 		<style name="customise_place" bg_color="#primary" bg_opa="25%" radius="#radius" border_color="#primary"
 			   border_width="2" border_opa="100%" border_side="full"/>
 
+		<!-- A widget a rule marks: an edge in the colour that reports the outcome, over what it shows -->
+		<style name="rule_warning" bg_opa="0" radius="#radius" pad_all="0" border_color="#warning" border_width="3"
+			   border_opa="100%" border_side="full"/>
+		<style name="rule_error" bg_opa="0" radius="#radius" pad_all="0" border_color="#error" border_width="3"
+			   border_opa="100%" border_side="full"/>
+		<!-- The dot on a widget that has rules, while customising -->
+		<style name="rule_mark" bg_color="#warning" radius="7"/>
+
 		<style name="debug_borders" outline_color="#text" outline_width="1" outline_opa="100%"/>
 	</styles>
 </theme>

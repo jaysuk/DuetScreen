@@ -435,6 +435,9 @@ namespace UI::Themes
 		Style customise_frame_selected; // Over the selected widget
 		Style customise_handle;			// A bracket or bar showing where to drag to resize the selected widget
 		Style customise_guide;			// A line showing what a dragged widget snapped to
+		Style rule_warning;			// The edge of a widget a rule marks as a warning
+		Style rule_error;				// The edge of a widget a rule marks as an error
+		Style rule_mark;				// The dot on a widget that has rules, while customising
 		Style customise_place;			// The empty place tapped, where a new widget goes
 
 		/* Objects */

@@ -1,0 +1,9 @@
+<!--
+  A dot on the edit overlay of a widget that has rules, which aren't applied while customising
+-->
+<component>
+	<view extends="lv_obj" width="14" height="14" align="top_mid" clickable="false" scrollable="false">
+		<style name="customise_handle"/>
+		<style name="rule_mark"/>
+	</view>
+</component>

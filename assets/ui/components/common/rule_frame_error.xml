@@ -1,0 +1,8 @@
+<!--
+  Over a placed widget while one of its rules marks it as an error (<ds_layout>, src/UI/Widgets/Layout/DsLayout.h)
+-->
+<component>
+	<view extends="lv_obj" clickable="false" scrollable="false">
+		<style name="rule_error"/>
+	</view>
+</component>

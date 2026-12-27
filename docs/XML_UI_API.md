@@ -3374,6 +3374,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `customise_item` |  | `key` | `customise_free_item` | [customise_item.xml](../assets/ui/components/customise/customise_item.xml) |
 | [`customise_missing`](#customise_missing) |  | `widget` |  | [customise_missing.xml](../assets/ui/components/customise/customise_missing.xml) |
 | [`customise_place`](#customise_place) |  |  |  | [customise_place.xml](../assets/ui/components/customise/customise_place.xml) |
+| [`customise_rule_mark`](#customise_rule_mark) |  |  |  | [customise_rule_mark.xml](../assets/ui/components/customise/customise_rule_mark.xml) |
 | `customise_saved_layout` |  |  | `customise` | [customise_saved_layout.xml](../assets/ui/components/customise/customise_saved_layout.xml) |
 | `customise_setting` |  |  | `customise` | [customise_setting.xml](../assets/ui/components/customise/customise_setting.xml) |
 | [`dashboard`](#home) |  |  | `home` | [dashboard.xml](../assets/ui/components/dashboard/dashboard.xml) |
@@ -3470,6 +3471,8 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `object_cancel_outline` |  |  | `object_cancel` | [object_cancel_outline.xml](../assets/ui/components/control/object_cancel/object_cancel_outline.xml) |
 | `object_cancel_row` |  |  | `object_cancel` | [object_cancel_row.xml](../assets/ui/components/control/object_cancel/object_cancel_row.xml) |
 | `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap_colours`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_spindle_preset`, `tools_spindle_setup`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
+| [`rule_frame_error`](#rule_frame_error) |  |  |  | [rule_frame_error.xml](../assets/ui/components/common/rule_frame_error.xml) |
+| [`rule_frame_warning`](#rule_frame_warning) |  |  |  | [rule_frame_warning.xml](../assets/ui/components/common/rule_frame_warning.xml) |
 | [`settings`](#settings) |  |  | `home` | [settings.xml](../assets/ui/components/settings/settings.xml) |
 | `settings_button` |  | `label_tag`, `action`, `arg`, `danger` | `settings_developer`, `settings_display`, `settings_simulator`, `settings_system`, `settings_wifi` | [settings_button.xml](../assets/ui/components/settings/settings_button.xml) |
 | `settings_choice` |  | `title_tag`, `setting`, `side_by_side` | `move_coordinates`, `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
@@ -3571,6 +3574,10 @@ Also shows `move`.
 
 ![customise_place](../tests/ref_imgs/xml_ui_api/views/customise_place.png)
 
+#### customise_rule_mark
+
+![customise_rule_mark](../tests/ref_imgs/xml_ui_api/views/customise_rule_mark.png)
+
 #### dialog_host
 
 ![dialog_host](../tests/ref_imgs/xml_ui_api/views/dialog_host.png)
@@ -3618,6 +3625,14 @@ Also shows `customise`, `dashboard`, `dashboard_job_status`, `home_main_window`,
 #### object_cancel
 
 ![object_cancel](../tests/ref_imgs/xml_ui_api/views/object_cancel.png)
+
+#### rule_frame_error
+
+![rule_frame_error](../tests/ref_imgs/xml_ui_api/views/rule_frame_error.png)
+
+#### rule_frame_warning
+
+![rule_frame_warning](../tests/ref_imgs/xml_ui_api/views/rule_frame_warning.png)
 
 #### settings
 
@@ -3911,6 +3926,9 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `customise_frame_selected` | ![customise_frame_selected](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/customise_frame_selected.png) | bg_opa=22% border_opa=100% border_width=2 |
 | `customise_handle` | ![customise_handle](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/customise_handle.png) | bg_color=#primary bg_opa=100% radius=0 pad_all=0 border_width=0 |
 | `customise_guide` | ![customise_guide](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/customise_guide.png) | bg_color=#text bg_opa=100% radius=0 border_width=0 pad_all=0 |
+| `rule_warning` | ![rule_warning](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/rule_warning.png) | bg_opa=0 radius=#radius pad_all=0 border_color=#warning border_width=3 border_opa=100% border_side=full |
+| `rule_error` | ![rule_error](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/rule_error.png) | bg_opa=0 radius=#radius pad_all=0 border_color=#error border_width=3 border_opa=100% border_side=full |
+| `rule_mark` |  | bg_color=#warning radius=7 |
 | `customise_place` | ![customise_place](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/customise_place.png) | bg_color=#primary bg_opa=25% radius=#radius border_color=#primary border_width=2 border_opa=100% border_side=full |
 | `object_shape` | ![object_shape](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/object_shape.png) | bg_color=#bg_light bg_opa=100% border_color=#border border_width=1 border_opa=100% radius=3 |
 | `object_shape_now` |  | bg_color=#primary border_color=#primary |

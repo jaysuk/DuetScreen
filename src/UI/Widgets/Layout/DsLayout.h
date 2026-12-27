@@ -25,6 +25,10 @@
  * larger than the handles drawn, so they are easy to hit, and never overlap, so the middle always moves the widget.
  * While the layout snaps, a dragged edge near another widget's edge, or the area's, snaps to it (UI/Xml/Layout/Snap.h)
  * and a guide (customise_guide.xml) shows what it snapped to. A widget that runs into another stops, sliding along it.
+ * A widget with rules (see WidgetRule in UI/Xml/Layout/Layout.h) is hidden, or framed in the warning or error colour
+ * (common/rule_frame_*.xml), while one of them holds. Rules aren't applied while customising: the overlay of a widget
+ * that has them carries a mark (customise_rule_mark.xml) instead.
+ *
  * A tap on an empty part of the ds_layout selects that place to add a widget, and a free layout marks it with
  * customise_place.xml. Everything is done through the editor, whose drafts the ds_layout then shows like any other
  * layout.
@@ -104,6 +108,18 @@ namespace UI::Xml
 			LayoutItem from;   // The item as it was then
 			Snap::Edges edges; // The edges grabbed (near which it was touched); none moves it whole
 		};
+
+		/** What a widget with rules follows, kept with what the ds_layout places */
+		struct RuleState;
+
+		/** Apply `rules` to the widget placed as `outer`, framed in `holder`, now and as their values change */
+		static void followRules(lv_obj_t* outer, lv_obj_t* holder, const std::vector<WidgetRule>& rules);
+
+		/** Hide or frame `outer` as its rules say now; while customising, neither. Nothing if it has no rules. */
+		static void applyRules(lv_obj_t* outer);
+
+		/** A value a rule tests changed */
+		static void ruleValueCb(lv_observer_t* observer, lv_subject_t* subject);
 
 		/** `<ds_layout>` create callback: a plain container */
 		static void* xmlCreate(lv_xml_parser_state_t* state, const char** attrs);
