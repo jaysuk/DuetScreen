@@ -11,6 +11,7 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/UnitSystem.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/UpgradeHelper.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/utils.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/VersionNumber.cpp
 )
 
 if(DUETSCREEN_ENABLE_PROFILING)
