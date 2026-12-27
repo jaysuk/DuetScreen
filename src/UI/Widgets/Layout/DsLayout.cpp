@@ -4,12 +4,14 @@
 
 #include "DsLayout.h"
 #include "DsView.h"
+#include "ObjectModel/PrinterStatus.h"
 #include "UI/Styles/UiSize.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Om/OmBindings.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/XmlView.h"
+#include "src/misc/lv_event_private.h"
 #include "src/xml/parsers/lv_xml_obj_parser.h"
 #include <algorithm>
 #include <cmath>
@@ -79,6 +81,12 @@ namespace UI::Xml
 		LayoutEditor::get().addListener(this);
 		lv_obj_add_event_cb(m_container, containerClickedCb, LV_EVENT_CLICKED, this);
 		lv_obj_add_event_cb(m_container, containerSizeCb, LV_EVENT_SIZE_CHANGED, this);
+		// The pointers report a hold on whatever is under them, which most parts of a widget wouldn't pass on
+		for (lv_indev_t* indev = lv_indev_get_next(nullptr); indev != nullptr; indev = lv_indev_get_next(indev))
+		{
+			lv_indev_remove_event_cb_with_user_data(indev, heldCb, nullptr);
+			lv_indev_add_event_cb(indev, heldCb, LV_EVENT_LONG_PRESSED, nullptr);
+		}
 		refresh();
 		onEditorChanged(); // It may be built while the user is customising
 	}
@@ -101,6 +109,54 @@ namespace UI::Xml
 					lv_obj_get_parent(placement.overlay), overlayFitCb, placement.overlay);
 			}
 		}
+	}
+
+	bool DsLayout::holdCustomises(lv_obj_t* obj)
+	{
+		if (obj == nullptr || LayoutEditor::get().isEditing() || OM::IsPrintingStatus(OM::GetStatus()))
+		{
+			return false;
+		}
+		for (lv_obj_t* at = obj; at != nullptr; at = lv_obj_get_parent(at))
+		{
+			for (const DsLayout* layout : s_live)
+			{
+				if (layout->m_container != at)
+				{
+					continue;
+				}
+				const Layout* shown = Layouts::find(layout->m_slot);
+				return layout->m_slot == "dashboard" || (shown != nullptr && shown->page);
+			}
+			// Only what does nothing of its own: a control, or anything that answers a touch, keeps its hold
+			if (!lv_obj_check_type(at, &lv_obj_class) && !lv_obj_check_type(at, &lv_label_class) &&
+				!lv_obj_check_type(at, &lv_chart_class))
+			{
+				return false;
+			}
+			for (uint32_t i = 0; i < lv_obj_get_event_count(at); i++)
+			{
+				// LVGL has no accessor for what an event is for
+				const uint32_t code = lv_obj_get_event_dsc(at, i)->filter;
+				if (code == LV_EVENT_CLICKED || code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED ||
+					code == LV_EVENT_PRESSED || code == LV_EVENT_RELEASED || code == LV_EVENT_VALUE_CHANGED)
+				{
+					return false;
+				}
+			}
+		}
+		return false;
+	}
+
+	void DsLayout::heldCb(lv_event_t*)
+	{
+		lv_indev_t* indev = lv_indev_active();
+		if (indev == nullptr || !holdCustomises(lv_indev_get_active_obj()))
+		{
+			return;
+		}
+		lv_indev_wait_release(indev); // So that letting go doesn't tap what is then there
+		lv_async_call([](void*) { LayoutEditor::get().begin(); }, nullptr);
 	}
 
 	void DsLayout::registerXml()

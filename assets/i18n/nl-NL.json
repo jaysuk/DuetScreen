@@ -153,6 +153,11 @@
       "delete_left": "Deze bestanden van {:s} van de printer verwijderen?",
       "files_deleted": "De bestanden van {:s} zijn van de printer verwijderd",
       "files_left": "Sommige bestanden van {:s} zijn niet verwijderd: {:s}",
+      "updates": "Updates",
+      "ready": "Klaar om te installeren",
+      "update": "Bijwerken",
+      "on_drive": "Versie {:s} staat op de USB-stick",
+      "drive_in": "USB-stick aangesloten",
       "not_idle": "De printer is niet inactief",
       "not_loaded": "Niet geladen: {:s}"
     },
@@ -854,6 +859,12 @@
       "dark_mode": "Donkere modus"
     },
     "customise": { /* Customising the screen */
+      "tile": "Scherm aanpassen",
+      "tile_hint": "Verplaats, vergroot en voeg widgets toe en maak pagina's. Je kunt ook een lege plek van het dashboard ingedrukt houden.",
+      "hint_title": "Maak dit scherm van jou",
+      "hint_text": "Verplaats, vergroot, voeg toe en verwijder wat op dit dashboard staat. Houd op elk moment een lege plek ingedrukt om te beginnen.",
+      "hint_later": "Niet nu",
+      "hint_start": "Nu aanpassen",
       "missing": "Deze widget is niet geïnstalleerd",
       "add": "Toevoegen",
       "add_title": "Widget toevoegen",

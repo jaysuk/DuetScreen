@@ -154,6 +154,11 @@
       "delete_left": "Delete these files of {:s} from the printer?",
       "files_deleted": "The files of {:s} are deleted from the printer",
       "files_left": "Some files of {:s} weren't deleted: {:s}",
+      "updates": "Updates",
+      "ready": "Ready to install",
+      "update": "Update",
+      "on_drive": "Version {:s} is on the USB drive",
+      "drive_in": "USB drive connected",
       "not_idle": "The printer isn't idle",
       "not_loaded": "Not loaded: {:s}"
     },
@@ -855,6 +860,12 @@
       "dark_mode": "Dark mode"
     },
     "customise": { /* Customising the screen */
+      "tile": "Customise your screen",
+      "tile_hint": "Move, resize and add widgets, and make new pages. You can also press and hold an empty part of the dashboard.",
+      "hint_title": "Make this screen yours",
+      "hint_text": "Move, resize, add and remove what is on this dashboard. Press and hold an empty part of it at any time to start.",
+      "hint_later": "Not now",
+      "hint_start": "Customise now",
       "missing": "This widget isn't installed",
       "add": "Add",
       "add_title": "Add a widget",

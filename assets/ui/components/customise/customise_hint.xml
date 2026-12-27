@@ -1,0 +1,38 @@
+<!--
+  The card shown over the dashboard until the user has answered it, or customised the screen: that it can be, and how.
+  It isn't shown during a job.
+
+  Data:     source.customise.hint (src/UI/Xml/Data/CustomiseSource.h)
+  Actions:  actions.customise.* (src/UI/Presenters/Customise/CustomiseActions.h)
+-->
+<component>
+	<!-- The dashboard shows through, dimmed, so that it is clear what the card is about -->
+	<view extends="lv_obj" width="100%" height="100%" floating="true" scrollable="false" style_bg_opa="180">
+		<style name="pad_zero"/>
+		<style name="bg_dark"/>
+		<bind_flag_if_eq subject="source.customise.hint" flag="hidden" ref_value="0"/>
+		<lv_obj name="card" width="80%" height="content" align="center" flex_flow="column" style_pad_row="12"
+				scrollable="false">
+			<style name="card"/>
+			<lv_label name="title" translation_tag="tr.customise.hint_title" width="100%">
+				<style name="text_header"/>
+			</lv_label>
+			<lv_label name="text" translation_tag="tr.customise.hint_text" width="100%">
+				<style name="text"/>
+			</lv_label>
+			<lv_obj name="buttons" width="100%" height="content" flex_flow="row_wrap" style_flex_main_place="end"
+					scrollable="false">
+				<style name="pad_zero"/>
+				<ds_button name="later" translation_tag="tr.customise.hint_later">
+					<style name="setting_control"/>
+					<action trigger="clicked" name="actions.customise.dismiss_hint"/>
+				</ds_button>
+				<ds_button name="start" translation_tag="tr.customise.hint_start">
+					<style name="setting_control"/>
+					<style name="chip_accent"/>
+					<action trigger="clicked" name="actions.customise.start"/>
+				</ds_button>
+			</lv_obj>
+		</lv_obj>
+	</view>
+</component>

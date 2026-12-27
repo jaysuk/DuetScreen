@@ -27,6 +27,8 @@ namespace UI::Xml
 		StringSubject<256> detail; ///< `detail`
 		IntSubject enabled;			///< `enabled`
 		IntSubject macros;			///< `macros`
+		IntSubject hasUpdate;		///< `has_update`
+		StringSubject<256> update;	///< `update_path`
 	};
 
 	/** A row of the plugins found on USB drives */
@@ -57,8 +59,10 @@ namespace UI::Xml
 	struct FoundPlugin
 	{
 		std::string path;
-		std::string title;
-		std::string detail;
+		std::string folder; ///< On the drive; empty at the top
+		std::string id;		///< Empty if it can't be installed
+		std::string name;	///< The plugin's, or the file's if it can't be installed
+		std::string version;
 	};
 
 	class PluginsSource : public DataSource
@@ -96,8 +100,11 @@ namespace UI::Xml
 		/** List the plugins on the USB drives, looked for on a thread of its own */
 		void findOnDrives();
 
-		/** Show what a search found */
-		void showFound(const std::vector<FoundPlugin>& found, bool more);
+		/**
+		 * List what is installed, with the newer file there is for each, and the drives' plugins that aren't: each
+		 * plugin once
+		 */
+		void publish();
 
 		/** List the plugins that are gone and have left files on a printer */
 		void listLeft(const std::vector<std::string>& installed);
@@ -105,6 +112,11 @@ namespace UI::Xml
 		IntSubject m_drives;		  ///< `drives`
 		IntSubject m_foundCount;	  ///< `found_count`
 		IntSubject m_foundMore;		  ///< `found_more`
+		IntSubject m_readyCount;	  ///< `ready_count`
+		IntSubject m_updateCount;	  ///< `update_count`
+		IntSubject m_currentCount;	  ///< `current_count`
+		List<PluginRow> m_updates;	  ///< `updates`
+		std::vector<FoundPlugin> m_scanned; ///< What the last search of the drives found
 		List<PluginFileRow> m_found;  ///< `found`
 		IntSubject m_leftCount;		  ///< `left_count`
 		List<PluginLeftRow> m_left;	  ///< `left`

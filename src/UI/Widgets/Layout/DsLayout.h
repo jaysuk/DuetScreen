@@ -81,6 +81,12 @@ namespace UI::Xml
 		/** The root widget of the placed item `id`, or nullptr */
 		lv_obj_t* findItem(std::string_view id) const;
 
+		/**
+		 * Whether holding `obj` starts customising: it is an empty part, or the background of a widget, of the
+		 * dashboard or a page, and no job is running
+		 */
+		static bool holdCustomises(lv_obj_t* obj);
+
 		/** A live ds_layout showing `slot`, or nullptr if none is built */
 		static DsLayout* find(std::string_view slot);
 
@@ -136,6 +142,9 @@ namespace UI::Xml
 
 		/** A placed widget's root widget is being deleted: forget it */
 		static void viewDeletedCb(lv_event_t* e);
+
+		/** Start customising if what a pointer has been held on calls for it */
+		static void heldCb(lv_event_t* e);
 
 		/** Show the slot's current layout, rebuilding only what changed */
 		void refresh();

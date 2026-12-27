@@ -167,6 +167,8 @@ extern const StorageKey<bool> ID_MOVE_MACHINE_POSITION_MODE;
 extern const StorageKey<std::string_view> ID_MOVE_REVERSED_AXES;
 
 extern const StorageKey<bool> ID_SHOW_CONFIRMATION_DIALOGS;
+/** Whether the user has been told, or found out, that the screen can be customised */
+extern const StorageKey<bool> ID_CUSTOMISE_HINT_SEEN;
 extern const StorageKey<OM::JobProgressSource> ID_JOB_PROGRESS_SOURCE;
 
 /* Value selectors (UI/Xml/View/ValueSelector.h): each has the sub keys "values" (its presets) and "selected" */

@@ -13,6 +13,12 @@
 			<bind_flag_if_eq subject="row.macros" flag="hidden" ref_value="0"/>
 			<action trigger="clicked" name="actions.plugins.copy_macros" arg="{row.id}"/>
 		</ds_button>
+		<ds_button name="update" translation_tag="tr.plugins.update">
+			<style name="setting_control"/>
+			<style name="chip_accent"/>
+			<bind_flag_if_eq subject="row.has_update" flag="hidden" ref_value="0"/>
+			<action trigger="clicked" name="actions.plugins.install" arg="{row.update_path}"/>
+		</ds_button>
 		<ds_button name="enable" translation_tag="tr.plugins.turn_on">
 			<style name="setting_control"/>
 			<bind_flag_if_eq subject="row.enabled" flag="hidden" ref_value="1"/>

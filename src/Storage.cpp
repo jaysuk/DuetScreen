@@ -70,6 +70,7 @@ constexpr StorageKey<bool> ID_MOVE_MACHINE_POSITION_MODE = {"ui:move:machine_pos
 constexpr StorageKey<std::string_view> ID_MOVE_REVERSED_AXES = {"ui:move:reversed_axes", ""};
 
 constexpr StorageKey<bool> ID_SHOW_CONFIRMATION_DIALOGS = {"ui:show_confirmation_dialogs", true};
+constexpr StorageKey<bool> ID_CUSTOMISE_HINT_SEEN = {"ui:customise_hint_seen", false};
 constexpr StorageKey<OM::JobProgressSource> ID_JOB_PROGRESS_SOURCE = {"ui:job_progress_source",
 																	  OM::JobProgressSource::DURATION};
 

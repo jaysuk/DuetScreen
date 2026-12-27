@@ -1,6 +1,7 @@
 <!--
-  Settings > Plugins: the plugin files on the USB drives, to install (settings_plugin_file.xml), and the plugins
-  installed (settings_plugin.xml), and those removed that left files on a printer (settings_plugin_left.xml).
+  Settings > Plugins, one list with each plugin once: those with a newer version on a USB drive, those on a drive to
+  install (settings_plugin_file.xml), those installed (settings_plugin.xml), and those removed that left files on a
+  printer (settings_plugin_left.xml).
 
   Data:     source.plugins.* (src/UI/Xml/Data/PluginsSource.h)
 -->
@@ -9,34 +10,55 @@
 		<style name="card"/>
 		<style name="setting_page"/>
 
-		<ds_setting_group name="install" title_tag="tr.plugins.from_usb">
-			<lv_label name="no_drive" translation_tag="tr.plugins.no_drive" width="100%">
+		<!-- What the drive has -->
+		<lv_label name="no_drive" translation_tag="tr.plugins.no_drive" width="100%">
+			<style name="text_muted"/>
+			<bind_flag_if_not_eq subject="source.plugins.drives" flag="hidden" ref_value="0"/>
+		</lv_label>
+		<lv_obj name="drive_box" width="100%" height="content" scrollable="false">
+			<style name="pad_zero"/>
+			<bind_flag_if_eq subject="source.plugins.drives" flag="hidden" ref_value="0"/>
+			<lv_label name="no_files" translation_tag="tr.plugins.no_files" width="100%">
 				<style name="text_muted"/>
-				<bind_flag_if_not_eq subject="source.plugins.drives" flag="hidden" ref_value="0"/>
+				<bind_flag_if_not_eq subject="source.plugins.found_count" flag="hidden" ref_value="0"/>
 			</lv_label>
-			<!-- With a drive in but no plugin on it -->
-			<lv_obj name="no_files_box" width="100%" height="content" scrollable="false">
-				<style name="pad_zero"/>
-				<bind_flag_if_eq subject="source.plugins.drives" flag="hidden" ref_value="0"/>
-				<lv_label name="no_files" translation_tag="tr.plugins.no_files" width="100%">
-					<style name="text_muted"/>
-					<bind_flag_if_not_eq subject="source.plugins.found_count" flag="hidden" ref_value="0"/>
-				</lv_label>
-			</lv_obj>
-			<ds_list name="found" list="source.plugins.found" item="settings_plugin_file">
-				<style name="setting_list"/>
-			</ds_list>
-			<lv_label name="more" translation_tag="tr.plugins.more_found" width="100%">
+			<lv_label name="drive" translation_tag="tr.plugins.drive_in" width="100%">
 				<style name="text_muted"/>
-				<bind_flag_if_eq subject="source.plugins.found_more" flag="hidden" ref_value="0"/>
+				<bind_flag_if_eq subject="source.plugins.found_count" flag="hidden" ref_value="0"/>
 			</lv_label>
-		</ds_setting_group>
+		</lv_obj>
+		<lv_label name="more" translation_tag="tr.plugins.more_found" width="100%">
+			<style name="text_muted"/>
+			<bind_flag_if_eq subject="source.plugins.found_more" flag="hidden" ref_value="0"/>
+		</lv_label>
 
-		<ds_setting_group name="installed" title_tag="tr.plugins.installed">
-			<ds_list name="list" list="source.plugins.list" item="settings_plugin">
-				<style name="setting_list"/>
-			</ds_list>
-		</ds_setting_group>
+		<lv_obj name="updates_box" width="100%" height="content" scrollable="false">
+			<style name="pad_zero"/>
+			<bind_flag_if_eq subject="source.plugins.update_count" flag="hidden" ref_value="0"/>
+			<ds_setting_group name="updates" title_tag="tr.plugins.updates">
+				<ds_list name="updates_list" list="source.plugins.updates" item="settings_plugin">
+					<style name="setting_list"/>
+				</ds_list>
+			</ds_setting_group>
+		</lv_obj>
+		<lv_obj name="install_box" width="100%" height="content" scrollable="false">
+			<style name="pad_zero"/>
+			<bind_flag_if_eq subject="source.plugins.ready_count" flag="hidden" ref_value="0"/>
+			<ds_setting_group name="install" title_tag="tr.plugins.ready">
+				<ds_list name="install_list" list="source.plugins.found" item="settings_plugin_file">
+					<style name="setting_list"/>
+				</ds_list>
+			</ds_setting_group>
+		</lv_obj>
+		<lv_obj name="installed_box" width="100%" height="content" scrollable="false">
+			<style name="pad_zero"/>
+			<bind_flag_if_eq subject="source.plugins.current_count" flag="hidden" ref_value="0"/>
+			<ds_setting_group name="installed" title_tag="tr.plugins.installed">
+				<ds_list name="installed_list" list="source.plugins.list" item="settings_plugin">
+					<style name="setting_list"/>
+				</ds_list>
+			</ds_setting_group>
+		</lv_obj>
 
 		<!-- Files of plugins since removed -->
 		<lv_obj name="left_box" width="100%" height="content" scrollable="false">

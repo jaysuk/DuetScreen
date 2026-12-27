@@ -153,6 +153,11 @@
       "delete_left": "Diese Dateien von {:s} vom Drucker löschen?",
       "files_deleted": "Die Dateien von {:s} wurden vom Drucker gelöscht",
       "files_left": "Einige Dateien von {:s} wurden nicht gelöscht: {:s}",
+      "updates": "Updates",
+      "ready": "Bereit zur Installation",
+      "update": "Aktualisieren",
+      "on_drive": "Version {:s} ist auf dem USB-Laufwerk",
+      "drive_in": "USB-Laufwerk angeschlossen",
       "not_idle": "Der Drucker ist nicht im Leerlauf",
       "not_loaded": "Nicht geladen: {:s}"
     },
@@ -854,6 +859,12 @@
       "dark_mode": "Dunkelmodus"
     },
     "customise": { /* Customising the screen */
+      "tile": "Bildschirm anpassen",
+      "tile_hint": "Widgets verschieben, vergrößern und hinzufügen und neue Seiten anlegen. Halten Sie dazu auch eine freie Stelle der Übersicht gedrückt.",
+      "hint_title": "Gestalten Sie Ihren Bildschirm",
+      "hint_text": "Verschieben, vergrößern, hinzufügen und entfernen Sie, was auf der Übersicht ist. Halten Sie jederzeit eine freie Stelle gedrückt, um zu beginnen.",
+      "hint_later": "Jetzt nicht",
+      "hint_start": "Jetzt anpassen",
       "missing": "Dieses Widget ist nicht installiert",
       "add": "Hinzufügen",
       "add_title": "Widget hinzufügen",

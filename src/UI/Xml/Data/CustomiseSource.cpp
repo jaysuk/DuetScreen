@@ -3,6 +3,9 @@
  */
 
 #include "CustomiseSource.h"
+#include "ObjectModel/PrinterStatus.h"
+#include "Storage.h"
+#include "utils/StorageHelper.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "i18n/i18n.h"
@@ -24,6 +27,7 @@ namespace UI::Xml
 	void CustomiseSource::fields(FieldVisitor& f)
 	{
 		f.field("editing", m_editing, "1 while the user is customising the screen, else 0");
+		f.field("hint", m_hint, "1 while the first-start card about customising is to be shown, else 0");
 		f.field("selected",
 				m_selected,
 				"The selected widget, as \"slot/id\" (e.g. \"dashboard/tools\"), or empty if none is");
@@ -36,9 +40,28 @@ namespace UI::Xml
 		f.field("title", m_title, "The selected widget's name, translated; empty if none is selected");
 	}
 
+	void CustomiseSource::onInit()
+	{
+		registerEventListener<EventType::Status>([this](const OM::PrinterStatus&) { update(); });
+		update();
+	}
+
+	void CustomiseSource::dismissHint()
+	{
+		StorageHelper::setData(ID_CUSTOMISE_HINT_SEEN, true);
+		update();
+	}
+
 	void CustomiseSource::update()
 	{
 		const LayoutEditor& editor = LayoutEditor::get();
+		// Whoever is customising has found it
+		if (editor.isEditing())
+		{
+			StorageHelper::setData(ID_CUSTOMISE_HINT_SEEN, true);
+		}
+		const bool seen = StorageHelper::getData(ID_CUSTOMISE_HINT_SEEN);
+		m_hint.set(!seen && !OM::IsPrintingStatus(OM::GetStatus()) ? 1 : 0);
 		const LayoutEditor::Selection& selection = editor.selection();
 		const LayoutItem* item = editor.selectedItem();
 		const WidgetDef* widget = item ? WidgetCatalogue::find(item->widget) : nullptr;

@@ -15,6 +15,17 @@
 		<style name="card"/>
 		<style name="setting_page"/>
 
+		<!-- First, and marked out, so that it is found -->
+		<ds_setting_group name="home" title_tag="tr.settings.groups.home">
+			<ds_setting name="customise" title_tag="tr.customise.tile" hint_tag="tr.customise.tile_hint">
+				<style name="chip_accent"/>
+				<ds_button name="button" translation_tag="tr.settings.customise_start">
+					<style name="setting_control"/>
+					<action trigger="clicked" name="actions.customise.start"/>
+				</ds_button>
+			</ds_setting>
+		</ds_setting_group>
+
 		<ds_setting_group name="screen" title_tag="tr.settings.groups.screen">
 			<ds_setting name="brightness" title_tag="tr.settings.brightness">
 				<ds_slider name="slider" label_tag="tr.settings.brightness" label_shown="false" numberpad="true" min="0"
@@ -67,11 +78,6 @@
 			</ds_setting>
 			<settings_choice name="font" title_tag="tr.settings.font" setting="font"/>
 			<settings_choice name="icons" title_tag="tr.settings.icons" setting="icon_set"/>
-		</ds_setting_group>
-
-		<ds_setting_group name="home" title_tag="tr.settings.groups.home">
-			<settings_button name="customise" title_tag="tr.settings.customise" hint_tag="tr.settings.hints.customise"
-							 label_tag="tr.settings.customise_start" action="actions.customise.start"/>
 		</ds_setting_group>
 	</view>
 </component>

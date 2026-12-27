@@ -27,6 +27,7 @@
 #include "UI/Widgets/Layout/DsPages.h"
 #include "UI/Widgets/Layout/TabView.h"
 #include "UI/Xml/Data/AxesSource.h"
+#include "UI/Xml/Data/CustomiseSource.h"
 #include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Data/PrinterModel.h"
 #include "UI/Xml/Data/SettingsSource.h"
@@ -1361,14 +1362,23 @@ TEST_F(TestHomeView, AUsbFileIsOfferedForUploadToTheFolderItsKindGoesIn)
 	EXPECT_EQ(openUsbDialog(), nullptr);
 }
 
-/** Whether a label shown under `root` says `text` */
+/** `text` in lower case: the headings are shown in capitals */
+static std::string lowered(std::string_view text)
+{
+	std::string result(text);
+	std::ranges::transform(result, result.begin(), [](unsigned char c) { return std::tolower(c); });
+	return result;
+}
+
+/** Whether a label shown under `root` says `text`, in either case */
 static bool shows(const lv_obj_t* root, std::string_view text)
 {
 	if (lv_obj_has_flag(root, LV_OBJ_FLAG_HIDDEN))
 	{
 		return false;
 	}
-	if (lv_obj_check_type(root, &lv_label_class) && std::string_view(lv_label_get_text(root)).find(text) != std::string_view::npos)
+	if (lv_obj_check_type(root, &lv_label_class) &&
+		lowered(lv_label_get_text(root)).find(lowered(text)) != std::string::npos)
 	{
 		return true;
 	}
@@ -1382,7 +1392,7 @@ static bool shows(const lv_obj_t* root, std::string_view text)
 	return false;
 }
 
-TEST_F(TestHomeView, PluginFilesAnywhereOnADriveAreListedWithHowTheyStand)
+TEST_F(TestHomeView, EachPluginOnADriveOrInstalledIsListedOnce)
 {
 	const std::filesystem::path drive = plugInUsbDrive();
 	std::filesystem::create_directories(drive / "a" / "b" / "c");
@@ -1401,10 +1411,13 @@ TEST_F(TestHomeView, PluginFilesAnywhereOnADriveAreListedWithHowTheyStand)
 	UI::openScreen(std::string_view("settings"), false);
 	settingsPage().setActiveTab(SETTINGS_PLUGINS);
 	UI::Xml::DataSources::find<UI::Xml::PluginsSource>()->update();
-	ASSERT_TRUE(waitFor([] { return shows(lv_screen_active(), "deep.dsplugin"); }));
-	EXPECT_TRUE(shows(lv_screen_active(), "a/b/c · Version 1.2 · Newer than the installed 1.0"));
-	EXPECT_TRUE(shows(lv_screen_active(), "Older than the installed 1.0"));
-	EXPECT_TRUE(shows(lv_screen_active(), "Already installed"));
+	ASSERT_TRUE(waitFor([] { return shows(lv_screen_active(), "Version 1.2 is on the USB drive"); }));
+	EXPECT_TRUE(shows(lv_screen_active(), "Version 1.2 is on the USB drive"));
+	// Once each: the newest file of a plugin, and no older or same one beside it
+	EXPECT_TRUE(shows(lv_screen_active(), "Updates"));
+	EXPECT_FALSE(shows(lv_screen_active(), "Ready to install"));
+	EXPECT_FALSE(shows(lv_screen_active(), "Version 0.9"));
+	EXPECT_EQUAL_SCREENSHOT("home_view/plugin_update.png")
 }
 
 TEST_F(TestHomeView, TheExamplePluginsLoadWithoutProblems)
@@ -1452,7 +1465,7 @@ TEST_F(TestHomeView, APluginOnAUsbDriveIsCheckedAndInstalled)
 	source->update();
 	UI::openScreen(std::string_view("settings"), false);
 	settingsPage().setActiveTab(SETTINGS_PLUGINS);
-	ASSERT_TRUE(waitFor([] { return shows(lv_screen_active(), "demo.dsplugin"); }));
+	ASSERT_TRUE(waitFor([] { return shows(lv_screen_active(), "Demo"); }));
 	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.plugins.install", (drive / "broken.dsplugin").string());
 	runTimers();
 	ASSERT_NE(TestDialogs::shownNamed("plugin_dialog"), nullptr);
@@ -1476,7 +1489,7 @@ TEST_F(TestHomeView, APluginOnAUsbDriveIsCheckedAndInstalled)
 	TestDialogs::tap("close");
 	runTimers();
 	source->update();
-	ASSERT_TRUE(waitFor([] { return shows(lv_screen_active(), "Already installed"); }));
+	ASSERT_TRUE(waitFor([] { return !shows(lv_screen_active(), "Version 1.0"); }));
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_plugins.png")
 	source->toggle("demo");
 	EXPECT_TRUE(waitFor([] { return UI::Xml::findComponent("demo_card") == nullptr; })) << "turned off";
@@ -1832,6 +1845,50 @@ TEST_F(TestHomeViewWithSimulator, FilesLeftByAPluginAreKeptTrackOfAndCanBeDelete
 			return !machine.writtenFile("0:/macros/demo/Park.g") && machine.writtenFile("0:/macros/demo/Mine.g");
 		}));
 	EXPECT_TRUE(UI::Xml::PluginMacros::recorded().empty()) << "nothing of the plugin's is left";
+}
+
+TEST_F(TestHomeViewWithSimulator, TheFirstStartCardAndHoldingTheDashboardStartCustomising)
+{
+	auto* source = UI::Xml::DataSources::find<UI::Xml::CustomiseSource>();
+	ASSERT_NE(source, nullptr);
+	lv_obj_t* dashboard = UI::findView("dashboard")->getRootPtr();
+	lv_obj_t* card = lv_obj_find_by_name(dashboard, "hint");
+	ASSERT_NE(card, nullptr);
+	EXPECT_TRUE(isHidden(dashboard, "hint"));
+
+	// Not yet answered
+	StorageHelper::setData(ID_CUSTOMISE_HINT_SEEN, false);
+	source->update();
+	runTimers();
+	EXPECT_FALSE(isHidden(dashboard, "hint"));
+	EXPECT_EQUAL_SCREENSHOT("home_view/customise_hint.png")
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.customise.dismiss_hint", "");
+	runTimers();
+	EXPECT_TRUE(isHidden(dashboard, "hint"));
+	EXPECT_TRUE(StorageHelper::getData(ID_CUSTOMISE_HINT_SEEN));
+
+	// Holding a part that does nothing of its own starts customising; holding a button doesn't
+	EXPECT_TRUE(UI::Xml::DsLayout::holdCustomises(dashboard));
+	lv_obj_t* button = lv_button_create(dashboard);
+	EXPECT_FALSE(UI::Xml::DsLayout::holdCustomises(button));
+	lv_obj_delete(button);
+	EXPECT_FALSE(UI::Xml::DsLayout::holdCustomises(page<UI::LvObj>("status_bar").getRootPtr()));
+
+	lv_area_t area;
+	lv_obj_get_coords(dashboard, &area);
+	lv_indev_t* pointer = lv_test_indev_get_indev(LV_INDEV_TYPE_POINTER);
+	lv_test_mouse_move_to(area.x1 + 2, area.y1 + 2);
+	lv_test_mouse_press();
+	for (int i = 0; i < 100; i++)
+	{
+		lv_tick_inc(20);
+		lv_indev_read(pointer);
+	}
+	lv_test_mouse_release();
+	lv_indev_read(pointer);
+	runTimers();
+	EXPECT_TRUE(UI::Xml::LayoutEditor::get().isEditing());
+	UI::Xml::LayoutEditor::get().cancel();
 }
 
 TEST_F(TestHomeViewWithSimulator, AFileOnAUsbDriveIsUploadedWithItsProgressShown)

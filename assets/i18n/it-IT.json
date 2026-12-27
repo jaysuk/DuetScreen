@@ -153,6 +153,11 @@
       "delete_left": "Eliminare dalla stampante questi file di {:s}?",
       "files_deleted": "I file di {:s} sono stati eliminati dalla stampante",
       "files_left": "Alcuni file di {:s} non sono stati eliminati: {:s}",
+      "updates": "Aggiornamenti",
+      "ready": "Pronti da installare",
+      "update": "Aggiorna",
+      "on_drive": "La versione {:s} è sulla chiavetta USB",
+      "drive_in": "Chiavetta USB collegata",
       "not_idle": "La stampante non è inattiva",
       "not_loaded": "Non caricato: {:s}"
     },
@@ -855,6 +860,12 @@
       "dark_mode": "Modalità scura"
     },
     "customise": { /* Customising the screen */
+      "tile": "Personalizza lo schermo",
+      "tile_hint": "Sposta, ridimensiona e aggiungi widget e crea pagine. Puoi anche tenere premuta una zona libera del cruscotto.",
+      "hint_title": "Rendi tuo questo schermo",
+      "hint_text": "Sposta, ridimensiona, aggiungi e togli ciò che è su questo cruscotto. Tieni premuta una zona libera per iniziare quando vuoi.",
+      "hint_later": "Non ora",
+      "hint_start": "Personalizza",
       "missing": "Questo widget non è installato",
       "add": "Aggiungi",
       "add_title": "Aggiungi un widget",

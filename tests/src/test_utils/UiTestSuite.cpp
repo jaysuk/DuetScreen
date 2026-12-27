@@ -6,6 +6,7 @@
  */
 
 #include "UiTestSuite.h"
+#include "Storage.h"
 #include "Configuration.h"
 #include "Debug.h"
 #include "UI/Core/Model.h"
@@ -59,6 +60,8 @@ UiTestSuiteInner::UiTestSuiteInner()
 	i18n::setLanguage(DEFAULT_LANGUAGE_CODE);
 
 	StorageHelper::setData(ID_UI_ANIMATIONS_ENABLED, false);
+	// The first-start card would cover the dashboard in every picture of it; before the UI reads the settings
+	StorageHelper::setData(ID_CUSTOMISE_HINT_SEEN, true);
 
 	UI::Themes::init(display);
 	UI::registerPresenters();

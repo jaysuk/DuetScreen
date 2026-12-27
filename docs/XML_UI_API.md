@@ -213,6 +213,7 @@ From [CustomiseSource.cpp](../src/UI/Xml/Data/CustomiseSource.cpp).
 | Name | Type | Description |
 | --- | --- | --- |
 | `source.customise.editing` | int | 1 while the user is customising the screen, else 0 |
+| `source.customise.hint` | int | 1 while the first-start card about customising is to be shown, else 0 |
 | `source.customise.selected` | text | The selected widget, as "slot/id" (e.g. "dashboard/tools"), or empty if none is |
 | `source.customise.has_item` | int | 1 if a widget is selected, else 0 |
 | `source.customise.can_remove` | int | 1 if the selected widget can be removed (it isn't locked) |
@@ -516,11 +517,15 @@ From [PluginsSource.cpp](../src/UI/Xml/Data/PluginsSource.cpp).
 | `source.plugins.drives` | int | How many USB drives are plugged into the screen |
 | `source.plugins.found_count` | int | How many plugin files are on them |
 | `source.plugins.found_more` | int | 1 if there are more plugin files than are listed, else 0 |
-| `source.plugins.found` | list | The plugin files on the drives, by name |
+| `source.plugins.ready_count` | int | How many plugins on the drives aren't installed |
+| `source.plugins.found` | list | The plugins on the drives that aren't installed, the newest of each, by name |
+| `source.plugins.update_count` | int | How many installed plugins have a newer version on a drive |
+| `source.plugins.updates` | list | Those plugins, in id order |
+| `source.plugins.current_count` | int | How many installed plugins have no newer version on a drive |
 | `source.plugins.left_count` | int | How many plugins not installed have files left on a printer |
 | `source.plugins.left` | list | Those plugins, in id order |
 | `source.plugins.count` | int | How many plugins are installed |
-| `source.plugins.list` | list | The plugins installed, in id order |
+| `source.plugins.list` | list | Those plugins, in id order |
 
 Each row of `source.plugins.found`:
 
@@ -528,8 +533,21 @@ Each row of `source.plugins.found`:
 | --- | --- | --- |
 | `row.index` | int | Position in the list, from 0 |
 | `row.path` | text | The file (actions.plugins.install) |
-| `row.title` | text | Its name, e.g. "monitor-1.0.dsplugin" |
-| `row.detail` | text | The folder on the drive it is in, its version, and whether it is installed |
+| `row.title` | text | The plugin's name, or the file's if it can't be installed |
+| `row.detail` | text | Its version and the folder on the drive it is in, or why it can't be installed |
+
+Each row of `source.plugins.updates`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.id` | text | The plugin's id (actions.plugins.toggle, actions.plugins.remove) |
+| `row.title` | text | Its name and version, e.g. "Sliders 1.0" |
+| `row.detail` | text | Its author, or why it didn't load |
+| `row.enabled` | int | 1 if it is turned on, else 0 |
+| `row.macros` | int | How many macros it has (actions.plugins.copy_macros) |
+| `row.has_update` | int | 1 if a newer version is on a USB drive, else 0 |
+| `row.update_path` | text | That version's file (actions.plugins.install) |
 
 Each row of `source.plugins.left`:
 
@@ -550,6 +568,8 @@ Each row of `source.plugins.list`:
 | `row.detail` | text | Its author, or why it didn't load |
 | `row.enabled` | int | 1 if it is turned on, else 0 |
 | `row.macros` | int | How many macros it has (actions.plugins.copy_macros) |
+| `row.has_update` | int | 1 if a newer version is on a USB drive, else 0 |
+| `row.update_path` | text | That version's file (actions.plugins.install) |
 
 ### pages
 
@@ -891,6 +911,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.console.recall` | Put a recent command in the text box, to send again. From a row of `source.console.recent`. | [ConsoleActions.cpp](../src/UI/Presenters/Console/ConsoleActions.cpp) |
 | `actions.console.send` | Send what is typed: to the shell while `shell` is 1, else to the printer as G-code | [ConsoleActions.cpp](../src/UI/Presenters/Console/ConsoleActions.cpp) |
 | `actions.console.shell` | Send to the shell while the edited value is non-zero (`value_changed` on a checkbox), if `shell_available` | [ConsoleActions.cpp](../src/UI/Presenters/Console/ConsoleActions.cpp) |
+| `actions.customise.dismiss_hint` | Don't show the first-start card about customising again | [CustomiseActions.cpp](../src/UI/Presenters/Customise/CustomiseActions.cpp) |
 | `actions.customise.open_catalogue` | While customising, open the widget pool to add a widget where the user chose | [CustomiseActions.cpp](../src/UI/Presenters/Customise/CustomiseActions.cpp) |
 | `actions.customise.start` | Go to the home screen and start customising it: its widgets can be moved, resized, added and removed, and their settings changed | [CustomiseActions.cpp](../src/UI/Presenters/Customise/CustomiseActions.cpp) |
 | `actions.dialog.close` | Close the dialog step the widget is in, and any opened from it, as the user closing it does: a `<ds_dialog>` empties its subject and raises `dismissed`. E.g. on a Cancel button. | [DialogActions.cpp](../src/UI/Xml/Dialogs/DialogActions.cpp) |
@@ -3499,6 +3520,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `customise_edge_handle` |  | `key`, `edge`, `bar_width`, `bar_height` | `customise_free_item` | [customise_edge_handle.xml](../assets/ui/components/customise/customise_edge_handle.xml) |
 | [`customise_free_item`](#customise_free_item) |  | `key` |  | [customise_free_item.xml](../assets/ui/components/customise/customise_free_item.xml) |
 | `customise_guide` |  |  |  | [customise_guide.xml](../assets/ui/components/customise/customise_guide.xml) |
+| `customise_hint` |  |  | `dashboard` | [customise_hint.xml](../assets/ui/components/customise/customise_hint.xml) |
 | `customise_item` |  | `key` | `customise_free_item` | [customise_item.xml](../assets/ui/components/customise/customise_item.xml) |
 | [`customise_missing`](#customise_missing) |  | `widget` |  | [customise_missing.xml](../assets/ui/components/customise/customise_missing.xml) |
 | `customise_page` |  |  | `customise` | [customise_page.xml](../assets/ui/components/customise/customise_page.xml) |
@@ -3604,7 +3626,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`rule_frame_error`](#rule_frame_error) |  |  |  | [rule_frame_error.xml](../assets/ui/components/common/rule_frame_error.xml) |
 | [`rule_frame_warning`](#rule_frame_warning) |  |  |  | [rule_frame_warning.xml](../assets/ui/components/common/rule_frame_warning.xml) |
 | [`settings`](#settings) |  |  | `home` | [settings.xml](../assets/ui/components/settings/settings.xml) |
-| `settings_button` |  | `label_tag`, `action`, `arg`, `danger` | `settings_developer`, `settings_display`, `settings_simulator`, `settings_system`, `settings_wifi` | [settings_button.xml](../assets/ui/components/settings/settings_button.xml) |
+| `settings_button` |  | `label_tag`, `action`, `arg`, `danger` | `settings_developer`, `settings_simulator`, `settings_system`, `settings_wifi` | [settings_button.xml](../assets/ui/components/settings/settings_button.xml) |
 | `settings_choice` |  | `title_tag`, `setting`, `side_by_side` | `move_coordinates`, `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
 | [`settings_connection`](#settings_connection) |  |  | `settings` | [settings_connection.xml](../assets/ui/components/settings/settings_connection.xml) |
 | [`settings_developer`](#settings_developer) |  |  | `settings` | [settings_developer.xml](../assets/ui/components/settings/settings_developer.xml) |

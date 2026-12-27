@@ -15,6 +15,7 @@
 #include "utils/VersionNumber.h"
 #include <algorithm>
 #include <fmt/format.h>
+#include <map>
 #include <thread>
 
 namespace UI::Xml
@@ -67,6 +68,8 @@ namespace UI::Xml
 		f.field("detail", detail, "Its author, or why it didn't load");
 		f.field("enabled", enabled, "1 if it is turned on, else 0");
 		f.field("macros", macros, "How many macros it has (actions.plugins.copy_macros)");
+		f.field("has_update", hasUpdate, "1 if a newer version is on a USB drive, else 0");
+		f.field("update_path", update, "That version's file (actions.plugins.install)");
 	}
 
 	namespace
@@ -102,45 +105,35 @@ namespace UI::Xml
 			}
 		}
 
-		/** The version of the package at `path`, and how it stands to what is installed in `plugins` */
-		std::string standing(const std::filesystem::path& path, const std::filesystem::path& plugins)
+		/** The package at `path`, in `folder` of its drive */
+		FoundPlugin read(const std::filesystem::path& path, const std::string& folder)
 		{
+			FoundPlugin found{
+				.path = path.string(), .folder = folder, .id = {}, .name = path.filename().string(), .version = {}};
 			std::string error;
-			const std::optional<PluginPackage::Info> info = PluginPackage::inspect(path, error);
-			if (!info)
+			if (const std::optional<PluginPackage::Info> info = PluginPackage::inspect(path, error))
 			{
-				return std::string(_("plugins.unusable"));
+				found.id = info->id;
+				found.name = info->name;
+				found.version = info->version;
 			}
-			const std::string version =
-				info->version.empty() ? std::string() : std::string(_("plugins.version", info->version));
-			const std::string installed = PluginPackage::installedVersion(plugins, info->id);
-			if (installed.empty())
-			{
-				return version;
-			}
-			std::string is;
-			if (installed == info->version)
-			{
-				is = _("plugins.same_version");
-			}
-			else
-			{
-				const auto offered = Version::parse(info->version);
-				const auto had = Version::parse(installed);
-				const int order = offered && had ? Version::compare(*offered, *had) : 0;
-				is = order == 0	 ? _("plugins.other_version", installed)
-					 : order > 0 ? _("plugins.newer_version", installed)
-								 : _("plugins.older_version", installed);
-			}
-			return version.empty() ? is : version + " · " + is;
+			return found;
+		}
+
+		/** Whether version `offered` is newer than `had` */
+		bool isNewer(const std::string& offered, const std::string& had)
+		{
+			const auto a = Version::parse(offered);
+			const auto b = Version::parse(had);
+			return a && b && Version::compare(*a, *b) > 0;
 		}
 	} // namespace
 
 	void PluginFileRow::fields(FieldVisitor& f)
 	{
 		f.field("path", path, "The file (actions.plugins.install)");
-		f.field("title", title, "Its name, e.g. \"monitor-1.0.dsplugin\"");
-		f.field("detail", detail, "The folder on the drive it is in, its version, and whether it is installed");
+		f.field("title", title, "The plugin's name, or the file's if it can't be installed");
+		f.field("detail", detail, "Its version and the folder on the drive it is in, or why it can't be installed");
 	}
 
 	void PluginLeftRow::fields(FieldVisitor& f)
@@ -160,11 +153,15 @@ namespace UI::Xml
 		f.field("drives", m_drives, "How many USB drives are plugged into the screen");
 		f.field("found_count", m_foundCount, "How many plugin files are on them");
 		f.field("found_more", m_foundMore, "1 if there are more plugin files than are listed, else 0");
-		f.list("found", m_found, "The plugin files on the drives, by name");
+		f.field("ready_count", m_readyCount, "How many plugins on the drives aren't installed");
+		f.list("found", m_found, "The plugins on the drives that aren't installed, the newest of each, by name");
+		f.field("update_count", m_updateCount, "How many installed plugins have a newer version on a drive");
+		f.list("updates", m_updates, "Those plugins, in id order");
+		f.field("current_count", m_currentCount, "How many installed plugins have no newer version on a drive");
 		f.field("left_count", m_leftCount, "How many plugins not installed have files left on a printer");
 		f.list("left", m_left, "Those plugins, in id order");
 		f.field("count", m_count, "How many plugins are installed");
-		f.list("list", m_list, "The plugins installed, in id order");
+		f.list("list", m_list, "Those plugins, in id order");
 	}
 
 	void PluginsSource::onInit()
@@ -182,12 +179,13 @@ namespace UI::Xml
 		const uint64_t search = ++m_search;
 		if (drives.empty())
 		{
-			showFound({}, false);
+			m_scanned.clear();
+			publish();
 			return;
 		}
 		std::weak_ptr<DataSource> self = weak_from_this();
 		std::thread(
-			[self, search, drives, plugins = pluginsFolder()]
+			[self, search, drives]
 			{
 				tracy::SetThreadName("Plugin search");
 				std::vector<std::pair<std::filesystem::path, std::string>> files; // Each with its folder on the drive
@@ -207,9 +205,7 @@ namespace UI::Xml
 				std::vector<FoundPlugin> found;
 				for (const auto& [file, folder] : files)
 				{
-					const std::string is = standing(file, plugins);
-					const std::string between = folder.empty() || is.empty() ? "" : " · ";
-					found.push_back({file.string(), file.filename().string(), folder + between + is});
+					found.push_back(read(file, folder));
 				}
 				auto source = self.lock();
 				if (!source)
@@ -217,26 +213,97 @@ namespace UI::Xml
 					return;
 				}
 				UI_LOCK();
-				auto& plugin = static_cast<PluginsSource&>(*source);
-				if (search == plugin.m_search)
+				auto& plugins = static_cast<PluginsSource&>(*source);
+				if (search == plugins.m_search)
 				{
-					plugin.showFound(found, more);
+					plugins.m_scanned = std::move(found);
+					plugins.m_foundMore.set(more ? 1 : 0);
+					plugins.publish();
 				}
 			})
 			.detach();
 	}
 
-	void PluginsSource::showFound(const std::vector<FoundPlugin>& found, bool more)
+	void PluginsSource::publish()
 	{
-		m_foundCount.set(static_cast<int32_t>(found.size()));
-		m_foundMore.set(more ? 1 : 0);
-		m_found.sync(found.size(),
-					 [&found](PluginFileRow& row, size_t i)
+		ZoneScoped;
+		m_foundCount.set(static_cast<int32_t>(m_scanned.size()));
+		const std::vector<PluginPackage::Installed> plugins = PluginPackage::list(pluginsFolder());
+
+		// The newest file of each plugin, by id; files that can't be installed are kept apart, by path
+		std::map<std::string, const FoundPlugin*> offered;
+		for (const FoundPlugin& file : m_scanned)
+		{
+			auto [it, added] = offered.try_emplace(file.id.empty() ? "/" + file.path : file.id, &file);
+			if (!added && isNewer(file.version, it->second->version))
+			{
+				it->second = &file;
+			}
+		}
+
+		std::vector<std::pair<PluginPackage::Installed, const FoundPlugin*>> updates;
+		std::vector<std::pair<PluginPackage::Installed, const FoundPlugin*>> current;
+		std::vector<std::string> installed;
+		for (const auto& plugin : plugins)
+		{
+			installed.push_back(plugin.info.id);
+			const auto file = offered.find(plugin.info.id);
+			const bool update = file != offered.end() && isNewer(file->second->version, plugin.info.version);
+			(update ? updates : current).emplace_back(plugin, update ? file->second : nullptr);
+			if (file != offered.end())
+			{
+				offered.erase(file);
+			}
+		}
+
+		const auto show = [](PluginRow& row, const PluginPackage::Installed& plugin, const FoundPlugin* update)
+		{
+			const auto& [info, disabled] = plugin;
+			row.id.set(info.id);
+			row.title.set(info.version.empty() ? info.name : fmt::format("{:s} {:s}", info.name, info.version));
+			const std::string problem = disabled ? std::string() : loadProblem(info.id);
+			std::string detail = problem.empty() ? info.author : std::string(_("plugins.not_loaded", problem));
+			if (update != nullptr)
+			{
+				detail = _("plugins.on_drive", update->version);
+			}
+			row.detail.set(detail);
+			row.enabled.set(disabled ? 0 : 1);
+			row.macros.set(static_cast<int32_t>(PluginMacros::of(info.id).size()));
+			row.hasUpdate.set(update != nullptr ? 1 : 0);
+			row.update.set(update != nullptr ? update->path : "");
+		};
+		m_count.set(static_cast<int32_t>(plugins.size()));
+		m_updateCount.set(static_cast<int32_t>(updates.size()));
+		m_currentCount.set(static_cast<int32_t>(current.size()));
+		m_updates.sync(updates.size(),
+					   [&](PluginRow& row, size_t i) { show(row, updates[i].first, updates[i].second); });
+		m_list.sync(current.size(), [&](PluginRow& row, size_t i) { show(row, current[i].first, nullptr); });
+
+		std::vector<const FoundPlugin*> ready;
+		for (const auto& [key, file] : offered)
+		{
+			ready.push_back(file);
+		}
+		std::ranges::sort(ready, {}, [](const FoundPlugin* file) { return file->name; });
+		m_readyCount.set(static_cast<int32_t>(ready.size()));
+		m_found.sync(ready.size(),
+					 [&ready](PluginFileRow& row, size_t i)
 					 {
-						 row.path.set(found[i].path);
-						 row.title.set(found[i].title);
-						 row.detail.set(found[i].detail);
+						 const FoundPlugin& file = *ready[i];
+						 std::string detail = file.id.empty() ? std::string(_("plugins.unusable"))
+											  : file.version.empty()
+												  ? std::string()
+												  : std::string(_("plugins.version", file.version));
+						 if (!file.folder.empty())
+						 {
+							 detail += (detail.empty() ? "" : " · ") + file.folder;
+						 }
+						 row.path.set(file.path);
+						 row.title.set(file.name);
+						 row.detail.set(detail);
 					 });
+		listLeft(installed);
 	}
 
 	void PluginsSource::listLeft(const std::vector<std::string>& installed)
@@ -270,26 +337,7 @@ namespace UI::Xml
 	{
 		ZoneScoped;
 		findOnDrives();
-		const std::vector<PluginPackage::Installed> plugins = PluginPackage::list(pluginsFolder());
-		m_count.set(static_cast<int32_t>(plugins.size()));
-		std::vector<std::string> installed;
-		for (const auto& plugin : plugins)
-		{
-			installed.push_back(plugin.info.id);
-		}
-		listLeft(installed);
-		m_list.sync(plugins.size(),
-					[&plugins](PluginRow& row, size_t i)
-					{
-						const auto& [info, disabled] = plugins[i];
-						row.id.set(info.id);
-						row.title.set(info.version.empty() ? info.name
-														   : fmt::format("{:s} {:s}", info.name, info.version));
-						const std::string problem = disabled ? std::string() : loadProblem(info.id);
-						row.detail.set(problem.empty() ? info.author : std::string(_("plugins.not_loaded", problem)));
-						row.enabled.set(disabled ? 0 : 1);
-						row.macros.set(static_cast<int32_t>(PluginMacros::of(info.id).size()));
-					});
+		publish();
 	}
 
 	void PluginsSource::toggle(const std::string& id)

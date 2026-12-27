@@ -153,6 +153,11 @@
       "delete_left": "Supprimer ces fichiers de {:s} de l'imprimante ?",
       "files_deleted": "Les fichiers de {:s} sont supprimés de l'imprimante",
       "files_left": "Certains fichiers de {:s} n'ont pas été supprimés : {:s}",
+      "updates": "Mises à jour",
+      "ready": "Prêts à installer",
+      "update": "Mettre à jour",
+      "on_drive": "La version {:s} est sur la clé USB",
+      "drive_in": "Clé USB connectée",
       "not_idle": "L'imprimante n'est pas au repos",
       "not_loaded": "Non chargé : {:s}"
     },
@@ -854,6 +859,12 @@
       "dark_mode": "Mode sombre"
     },
     "customise": { /* Customising the screen */
+      "tile": "Personnaliser votre écran",
+      "tile_hint": "Déplacez, redimensionnez et ajoutez des widgets, et créez des pages. Vous pouvez aussi maintenir une zone libre du tableau de bord.",
+      "hint_title": "Faites de cet écran le vôtre",
+      "hint_text": "Déplacez, redimensionnez, ajoutez et retirez ce qui est sur ce tableau de bord. Maintenez une zone libre à tout moment pour commencer.",
+      "hint_later": "Pas maintenant",
+      "hint_start": "Personnaliser",
       "missing": "Ce widget n'est pas installé",
       "add": "Ajouter",
       "add_title": "Ajouter un widget",

@@ -37,10 +37,18 @@ namespace UI::Xml
 		/** The editor changed: show it */
 		void onEditorChanged() override { update(); }
 
+		/** The first-start card has been answered: don't show it again */
+		void dismissHint();
+
 		/** The value `source.customise.selected` has while item `id` of `slot` is selected */
 		static std::string selectedKey(std::string_view slot, std::string_view id);
 
+	  protected:
+		/** Follow the printer, as the card isn't shown during a job */
+		void onInit() override;
+
 	  private:
+		IntSubject m_hint;			 // 1 while the first-start card is to be shown
 		IntSubject m_editing;		 // 1 while customising
 		StringSubject<96> m_selected; // "slot/item" of the selected item, else empty
 		IntSubject m_hasItem;		 // 1 if an item is selected

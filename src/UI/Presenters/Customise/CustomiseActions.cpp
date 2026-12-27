@@ -5,6 +5,8 @@
 #include "CustomiseActions.h"
 #include "CustomisePresenter.h"
 #include "UI/Core/Navigation.h"
+#include "UI/Xml/Data/CustomiseSource.h"
+#include "UI/Xml/Data/DataSources.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/View/Actions.h"
@@ -25,6 +27,15 @@ namespace UI::CustomiseActions
 										home();
 									}
 									Xml::LayoutEditor::get().begin();
+								});
+		Xml::Actions::addGlobal("customise.dismiss_hint",
+								"Don't show the first-start card about customising again",
+								[](const Xml::ActionArgs&)
+								{
+									if (auto* source = Xml::DataSources::find<Xml::CustomiseSource>())
+									{
+										source->dismissHint();
+									}
 								});
 		Xml::Actions::addGlobal("customise.open_catalogue",
 								"While customising, open the widget pool to add a widget where the user chose",

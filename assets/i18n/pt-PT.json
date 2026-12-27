@@ -153,6 +153,11 @@
       "delete_left": "Eliminar da impressora estes ficheiros de {:s}?",
       "files_deleted": "Os ficheiros de {:s} foram eliminados da impressora",
       "files_left": "Alguns ficheiros de {:s} não foram eliminados: {:s}",
+      "updates": "Atualizações",
+      "ready": "Prontos a instalar",
+      "update": "Atualizar",
+      "on_drive": "A versão {:s} está na unidade USB",
+      "drive_in": "Unidade USB ligada",
       "not_idle": "A impressora não está inativa",
       "not_loaded": "Não carregado: {:s}"
     },
@@ -854,6 +859,12 @@
       "dark_mode": "Modo escuro"
     },
     "customise": { /* Customising the screen */
+      "tile": "Personalize o seu ecrã",
+      "tile_hint": "Mova, redimensione e adicione widgets e crie páginas. Também pode manter premida uma zona livre do painel.",
+      "hint_title": "Torne este ecrã seu",
+      "hint_text": "Mova, redimensione, adicione e remova o que está neste painel. Mantenha premida uma zona livre para começar quando quiser.",
+      "hint_later": "Agora não",
+      "hint_start": "Personalizar",
       "missing": "Este widget não está instalado",
       "add": "Adicionar",
       "add_title": "Adicionar um widget",
