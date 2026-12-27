@@ -383,6 +383,30 @@ namespace Sim
 				add("f", name, static_cast<int64_t>(meshCsv(mesh(name)).size()));
 			}
 		}
+		if (folder.starts_with("0:/macros/") && folder != "0:/macros/Calibration")
+		{
+			if (!m_folders.contains(folder))
+			{
+				return Json{{"dir", dir}, {"err", 2}};
+			}
+			const std::string prefix = std::string(folder) + "/";
+			const auto directlyIn = [&prefix](const std::string& path)
+			{ return path.starts_with(prefix) && path.find('/', prefix.size()) == std::string::npos; };
+			for (const std::string& made : m_folders)
+			{
+				if (directlyIn(made))
+				{
+					add("d", made.substr(prefix.size()), 0);
+				}
+			}
+			for (const auto& [path, contents] : m_writtenFiles)
+			{
+				if (directlyIn(path))
+				{
+					add("f", path.substr(prefix.size()), static_cast<int64_t>(contents.size()));
+				}
+			}
+		}
 		Json page = Json::array();
 		for (size_t i = static_cast<size_t>(std::max(0, first)); i < files.size(); i++)
 		{
@@ -526,8 +550,31 @@ namespace Sim
 		{
 			return {Json{{"resp", "Error: CRC32 checksum doesn't match\n"}}};
 		}
+		for (size_t end = done.path.rfind('/'); end != std::string::npos && done.path.starts_with("0:/macros/") &&
+												 end > std::string_view("0:/macros").size();
+			 end = done.path.rfind('/', end - 1))
+		{
+			m_folders.insert(done.path.substr(0, end));
+		}
 		m_writtenFiles[done.path] = std::move(done.contents);
 		return {};
+	}
+
+	bool Machine::deleteWritten(std::string_view path)
+	{
+		const std::string wanted = sdPath(path);
+		if (m_writtenFiles.erase(wanted) > 0)
+		{
+			return true;
+		}
+		const std::string prefix = wanted + "/";
+		const auto inIt = [&prefix](const std::string& other) { return other.starts_with(prefix); };
+		if (std::ranges::any_of(m_folders, inIt) ||
+			std::ranges::any_of(m_writtenFiles, [&inIt](const auto& file) { return inIt(file.first); }))
+		{
+			return false; // A folder is deleted only once empty
+		}
+		return m_folders.erase(wanted) > 0;
 	}
 
 	std::optional<std::string> Machine::writtenFile(std::string_view path) const

@@ -549,6 +549,10 @@ namespace UI::Xml
 		{
 			// Its macros go to the printer now if they can; if not, Settings > Plugins copies them later
 			const std::string id = staged->filename().string();
+			if (auto* plugins = DataSources::find<PluginsSource>())
+			{
+				plugins->update(); // So what is on the drive is shown as installed
+			}
 			if (auto* plugins = DataSources::find<PluginsSource>(); plugins != nullptr && !PluginMacros::of(id).empty())
 			{
 				plugins->copyMacros(id);

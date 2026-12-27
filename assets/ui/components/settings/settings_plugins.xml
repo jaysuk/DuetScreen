@@ -1,6 +1,6 @@
 <!--
   Settings > Plugins: the plugin files on the USB drives, to install (settings_plugin_file.xml), and the plugins
-  installed (settings_plugin.xml).
+  installed (settings_plugin.xml), and those removed that left files on a printer (settings_plugin_left.xml).
 
   Data:     source.plugins.* (src/UI/Xml/Data/PluginsSource.h)
 -->
@@ -26,6 +26,10 @@
 			<ds_list name="found" list="source.plugins.found" item="settings_plugin_file">
 				<style name="setting_list"/>
 			</ds_list>
+			<lv_label name="more" translation_tag="tr.plugins.more_found" width="100%">
+				<style name="text_muted"/>
+				<bind_flag_if_eq subject="source.plugins.found_more" flag="hidden" ref_value="0"/>
+			</lv_label>
 		</ds_setting_group>
 
 		<ds_setting_group name="installed" title_tag="tr.plugins.installed">
@@ -33,5 +37,16 @@
 				<style name="setting_list"/>
 			</ds_list>
 		</ds_setting_group>
+
+		<!-- Files of plugins since removed -->
+		<lv_obj name="left_box" width="100%" height="content" scrollable="false">
+			<style name="pad_zero"/>
+			<bind_flag_if_eq subject="source.plugins.left_count" flag="hidden" ref_value="0"/>
+			<ds_setting_group name="left" title_tag="tr.plugins.left_title">
+				<ds_list name="left_list" list="source.plugins.left" item="settings_plugin_left">
+					<style name="setting_list"/>
+				</ds_list>
+			</ds_setting_group>
+		</lv_obj>
 	</view>
 </component>

@@ -10,6 +10,8 @@
 #include "UI/Xml/Data/UsbSource.h"
 #include "UI/Xml/Dialogs/Prompts.h"
 #include "UI/Xml/View/Actions.h"
+#include "UI/Core/Model.h"
+#include "Comm/Responses.h"
 #include "i18n/i18n.h"
 
 namespace UI::PluginsActions
@@ -42,6 +44,14 @@ namespace UI::PluginsActions
 			}
 		}
 
+		void erase(const std::string& id, const std::vector<std::string>& files)
+		{
+			if (auto* source = Xml::DataSources::find<Xml::PluginsSource>())
+			{
+				source->eraseFiles(id, files);
+			}
+		}
+
 		/** Ask what to do with the files plugin `id` put on the printer, if any, and delete the plugin */
 		void removePlugin(const std::string& id, lv_obj_t* asker)
 		{
@@ -57,7 +67,12 @@ namespace UI::PluginsActions
 										   .text = std::string(_("plugins.files_unreachable", reason)) + listed(files),
 										   .yes = _("plugins.remove_keep"),
 										   .no = _("common.cancel"),
-										   .onYes = [id] { removeFromScreen(id); },
+										   .onYes =
+											   [id, files]
+										   {
+											   Xml::PluginMacros::note(id, files);
+											   removeFromScreen(id);
+										   },
 										   .asker = asker});
 				return;
 			}
@@ -68,18 +83,37 @@ namespace UI::PluginsActions
 									   .onYes =
 										   [id, files]
 									   {
-										   Xml::PluginMacros::erase(id,
-																	files,
-																	[](const std::string& error)
-																	{
-																		if (!error.empty())
-																		{
-																			LOG_WARN("Couldn't delete macros: {:s}", error);
-																		}
-																	});
+										   erase(id, files);
 										   removeFromScreen(id);
 									   },
-									   .onNo = [id] { removeFromScreen(id); },
+									   .onNo =
+										   [id, files]
+									   {
+										   Xml::PluginMacros::note(id, files);
+										   removeFromScreen(id);
+									   },
+									   .asker = asker});
+		}
+
+		/** Ask whether to delete the files plugin `id`, gone from the screen, left on the printer */
+		void deleteLeft(const std::string& id, lv_obj_t* asker)
+		{
+			const std::vector<std::string> files = Xml::PluginMacros::onPrinter(id);
+			if (files.empty())
+			{
+				return;
+			}
+			if (const std::string reason = Xml::PluginMacros::blocked(); !reason.empty())
+			{
+				Model::get().post<EventType::Response>(ResponseType::WARNING,
+													   std::string(_("plugins.files_left", id, reason)));
+				return;
+			}
+			Xml::Prompts::askQuestion({.title = _("plugins.delete"),
+									   .text = std::string(_("plugins.delete_left", id)) + listed(files),
+									   .yes = _("plugins.delete"),
+									   .no = _("common.cancel"),
+									   .onYes = [id, files] { erase(id, files); },
 									   .asker = asker});
 		}
 	} // namespace
@@ -112,6 +146,31 @@ namespace UI::PluginsActions
 									{
 										source->copyMacros(args.arg);
 									}
+								});
+		Xml::Actions::addGlobal("plugins.delete_files",
+								"Ask whether to delete the files the removed plugin whose id is `arg` left on the "
+								"printer",
+								[](const Xml::ActionArgs& args) { deleteLeft(args.arg, args.target); });
+		Xml::Actions::addGlobal("plugins.forget",
+								"Ask whether to stop keeping track of the files the removed plugin whose id is `arg` "
+								"left on printers",
+								[](const Xml::ActionArgs& args)
+								{
+									Xml::Prompts::askQuestion(
+										{.title = _("plugins.forget"),
+										 .text = _("plugins.forget_text", args.arg),
+										 .yes = _("plugins.forget"),
+										 .no = _("common.cancel"),
+										 .onYes =
+											 [id = args.arg]
+										 {
+											 Xml::PluginMacros::forget(id);
+											 if (auto* source = Xml::DataSources::find<Xml::PluginsSource>())
+											 {
+												 source->update();
+											 }
+										 },
+										 .asker = args.target});
 								});
 		Xml::Actions::addGlobal("plugins.remove",
 								"Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI "

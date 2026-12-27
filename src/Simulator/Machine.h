@@ -20,6 +20,7 @@
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <random>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -83,6 +84,9 @@ namespace Sim
 
 		/** Stop taking a file being written: what it came over is gone */
 		void abandonFile() { m_upload.reset(); }
+
+		/** Delete a written file, or a folder made for one, once empty; false if there is neither */
+		bool deleteWritten(std::string_view path);
 
 		/** The file written to it (M559) at `path`, e.g. "0:/sys/duetscreen.json", if one was */
 		std::optional<std::string> writtenFile(std::string_view path) const;
@@ -392,5 +396,6 @@ namespace Sim
 		std::vector<bool> m_pushedRelative{};			  // Relative modes pushed by M120, popped by M121
 		std::optional<Upload> m_upload{};				  // The file being written (M559), if any
 		std::map<std::string, std::string> m_writtenFiles{}; // Files written to it (M559), by full path
+		std::set<std::string, std::less<>> m_folders; ///< Folders made by writing macros into them
 	};
 } // namespace Sim

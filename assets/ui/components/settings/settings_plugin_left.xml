@@ -1,0 +1,21 @@
+<!--
+  A plugin since removed whose files are still on a printer, a row of Settings > Plugins: how many and where,
+  deleting those on the connected printer, and no longer keeping track of them.
+
+  Fields:   a left plugin row (src/UI/Xml/Data/PluginsSource.h)
+  Actions:  actions.plugins.* (src/UI/Presenters/Settings/PluginsActions.h)
+-->
+<component>
+	<view extends="ds_setting" bind_title="row.id" bind_hint="row.detail">
+		<ds_button name="delete" translation_tag="tr.plugins.delete">
+			<style name="setting_control"/>
+			<style name="danger_btn"/>
+			<bind_flag_if_eq subject="row.here" flag="hidden" ref_value="0"/>
+			<action trigger="clicked" name="actions.plugins.delete_files" arg="{row.id}"/>
+		</ds_button>
+		<ds_button name="forget" translation_tag="tr.plugins.forget">
+			<style name="setting_control"/>
+			<action trigger="clicked" name="actions.plugins.forget" arg="{row.id}"/>
+		</ds_button>
+	</view>
+</component>

@@ -653,9 +653,9 @@ namespace Sim
 				m_config.files.erase(m_config.files.begin() + (file - m_config.files.data()));
 				m_configChanged = true;
 			}
-			else
+			else if (!deleteWritten(command.file()))
 			{
-				m_writtenFiles.erase(sdPath(command.file()));
+				reply += fmt::format("Error: M30: can't delete {:s}\n", command.file());
 			}
 			break;
 		case 32:

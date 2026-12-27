@@ -193,6 +193,7 @@
 			<xs:enumeration value="row.heater"/>
 			<xs:enumeration value="row.heaters"/>
 			<xs:enumeration value="row.heating_rate"/>
+			<xs:enumeration value="row.here"/>
 			<xs:enumeration value="row.home_usable"/>
 			<xs:enumeration value="row.homed"/>
 			<xs:enumeration value="row.icon"/>
@@ -402,6 +403,9 @@
 			<xs:enumeration value="source.plugins.drives"/>
 			<xs:enumeration value="source.plugins.found"/>
 			<xs:enumeration value="source.plugins.found_count"/>
+			<xs:enumeration value="source.plugins.found_more"/>
+			<xs:enumeration value="source.plugins.left"/>
+			<xs:enumeration value="source.plugins.left_count"/>
 			<xs:enumeration value="source.plugins.list"/>
 			<xs:enumeration value="source.response.count"/>
 			<xs:enumeration value="source.screen.portrait"/>
@@ -582,6 +586,7 @@
 			<xs:enumeration value="source.jog.feedrate.choices"/>
 			<xs:enumeration value="source.pages.list"/>
 			<xs:enumeration value="source.plugins.found"/>
+			<xs:enumeration value="source.plugins.left"/>
 			<xs:enumeration value="source.plugins.list"/>
 			<xs:enumeration value="source.simulator.axes"/>
 			<xs:enumeration value="source.simulator.extruders"/>
@@ -654,6 +659,8 @@
 			<xs:enumeration value="actions.navigation.open"/>
 			<xs:enumeration value="actions.navigation.open_page"/>
 			<xs:enumeration value="actions.plugins.copy_macros"/>
+			<xs:enumeration value="actions.plugins.delete_files"/>
+			<xs:enumeration value="actions.plugins.forget"/>
 			<xs:enumeration value="actions.plugins.install"/>
 			<xs:enumeration value="actions.plugins.remove"/>
 			<xs:enumeration value="actions.plugins.toggle"/>
@@ -1042,6 +1049,7 @@
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_plugin"/>
 			<xs:enumeration value="settings_plugin_file"/>
+			<xs:enumeration value="settings_plugin_left"/>
 			<xs:enumeration value="settings_plugins"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -1247,6 +1255,7 @@
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_plugin"/>
 			<xs:enumeration value="settings_plugin_file"/>
+			<xs:enumeration value="settings_plugin_left"/>
 			<xs:enumeration value="settings_plugins"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -1516,6 +1525,7 @@
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_plugin"/>
 			<xs:enumeration value="settings_plugin_file"/>
+			<xs:enumeration value="settings_plugin_left"/>
 			<xs:enumeration value="settings_plugins"/>
 			<xs:enumeration value="settings_simulator"/>
 			<xs:enumeration value="settings_simulator_axis"/>
@@ -2442,25 +2452,40 @@
 			<xs:enumeration value="tr.plugins.copy_macros"/>
 			<xs:enumeration value="tr.plugins.delete"/>
 			<xs:enumeration value="tr.plugins.delete_files"/>
+			<xs:enumeration value="tr.plugins.delete_left"/>
+			<xs:enumeration value="tr.plugins.files_deleted"/>
+			<xs:enumeration value="tr.plugins.files_left"/>
 			<xs:enumeration value="tr.plugins.files_unreachable"/>
+			<xs:enumeration value="tr.plugins.forget"/>
+			<xs:enumeration value="tr.plugins.forget_text"/>
 			<xs:enumeration value="tr.plugins.from_usb"/>
 			<xs:enumeration value="tr.plugins.install"/>
 			<xs:enumeration value="tr.plugins.installed"/>
 			<xs:enumeration value="tr.plugins.keep"/>
+			<xs:enumeration value="tr.plugins.left_elsewhere"/>
+			<xs:enumeration value="tr.plugins.left_here"/>
+			<xs:enumeration value="tr.plugins.left_title"/>
 			<xs:enumeration value="tr.plugins.macros_copied"/>
 			<xs:enumeration value="tr.plugins.macros_failed"/>
 			<xs:enumeration value="tr.plugins.more_files"/>
+			<xs:enumeration value="tr.plugins.more_found"/>
+			<xs:enumeration value="tr.plugins.newer_version"/>
 			<xs:enumeration value="tr.plugins.no_drive"/>
 			<xs:enumeration value="tr.plugins.no_files"/>
 			<xs:enumeration value="tr.plugins.not_idle"/>
 			<xs:enumeration value="tr.plugins.not_loaded"/>
+			<xs:enumeration value="tr.plugins.older_version"/>
+			<xs:enumeration value="tr.plugins.other_version"/>
 			<xs:enumeration value="tr.plugins.remove"/>
 			<xs:enumeration value="tr.plugins.remove_keep"/>
 			<xs:enumeration value="tr.plugins.remove_text"/>
 			<xs:enumeration value="tr.plugins.remove_title"/>
+			<xs:enumeration value="tr.plugins.same_version"/>
 			<xs:enumeration value="tr.plugins.title"/>
 			<xs:enumeration value="tr.plugins.turn_off"/>
 			<xs:enumeration value="tr.plugins.turn_on"/>
+			<xs:enumeration value="tr.plugins.unusable"/>
+			<xs:enumeration value="tr.plugins.version"/>
 			<xs:enumeration value="tr.settings.advanced"/>
 			<xs:enumeration value="tr.settings.back_up"/>
 			<xs:enumeration value="tr.settings.backup_failed"/>
@@ -19110,6 +19135,15 @@
 	</xs:element>
 	<xs:element name="settings_plugin_file">
 		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_plugin_file.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="ds_setting.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="settings_plugin_left">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_plugin_left.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="ds_setting.attributes"/>

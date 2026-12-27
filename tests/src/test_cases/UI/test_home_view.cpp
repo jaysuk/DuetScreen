@@ -1361,6 +1361,76 @@ TEST_F(TestHomeView, AUsbFileIsOfferedForUploadToTheFolderItsKindGoesIn)
 	EXPECT_EQ(openUsbDialog(), nullptr);
 }
 
+/** Whether a label shown under `root` says `text` */
+static bool shows(const lv_obj_t* root, std::string_view text)
+{
+	if (lv_obj_has_flag(root, LV_OBJ_FLAG_HIDDEN))
+	{
+		return false;
+	}
+	if (lv_obj_check_type(root, &lv_label_class) && std::string_view(lv_label_get_text(root)).find(text) != std::string_view::npos)
+	{
+		return true;
+	}
+	for (uint32_t i = 0; i < lv_obj_get_child_count(root); i++)
+	{
+		if (shows(lv_obj_get_child(root, static_cast<int32_t>(i)), text))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+TEST_F(TestHomeView, PluginFilesAnywhereOnADriveAreListedWithHowTheyStand)
+{
+	const std::filesystem::path drive = plugInUsbDrive();
+	std::filesystem::create_directories(drive / "a" / "b" / "c");
+	const auto pack = [](const std::filesystem::path& file, std::string_view version)
+	{
+		writeArchive(file,
+					 {{"manifest.json", fmt::format(R"({{"id": "demo", "version": "{:s}", "ui_api": "1.0"}})", version)}});
+	};
+	pack(drive / "a" / "b" / "c" / "deep.dsplugin", "1.2");
+	pack(drive / "old.dsplugin", "0.9");
+	pack(drive / "same.dsplugin", "1.0");
+	std::filesystem::create_directories(UI::Xml::pluginsFolder() / "demo");
+	std::ofstream(UI::Xml::pluginsFolder() / "demo" / "manifest.json")
+		<< R"({"id": "demo", "version": "1.0", "ui_api": "1.0"})";
+
+	UI::openScreen(std::string_view("settings"), false);
+	settingsPage().setActiveTab(SETTINGS_PLUGINS);
+	UI::Xml::DataSources::find<UI::Xml::PluginsSource>()->update();
+	ASSERT_TRUE(waitFor([] { return shows(lv_screen_active(), "deep.dsplugin"); }));
+	EXPECT_TRUE(shows(lv_screen_active(), "a/b/c · Version 1.2 · Newer than the installed 1.0"));
+	EXPECT_TRUE(shows(lv_screen_active(), "Older than the installed 1.0"));
+	EXPECT_TRUE(shows(lv_screen_active(), "Already installed"));
+}
+
+TEST_F(TestHomeView, TheExamplePluginsLoadWithoutProblems)
+{
+	size_t examples = 0;
+	for (const auto& example : std::filesystem::directory_iterator("examples/plugins"))
+	{
+		if (!example.is_directory())
+		{
+			continue;
+		}
+		std::filesystem::create_directories(UI::Xml::pluginsFolder());
+		std::filesystem::copy(example.path(),
+							  UI::Xml::pluginsFolder() / example.path().filename(),
+							  std::filesystem::copy_options::recursive);
+		examples++;
+	}
+	ASSERT_GE(examples, 5u);
+	UI::Xml::reload();
+	for (const auto& issue : UI::Xml::getIssues())
+	{
+		ADD_FAILURE() << issue.file.string() << ": " << issue.message;
+	}
+	EXPECT_NE(UI::Xml::findComponent("hello_card"), nullptr);
+}
+
 TEST_F(TestHomeView, APluginOnAUsbDriveIsCheckedAndInstalled)
 {
 	const std::filesystem::path drive = plugInUsbDrive();
@@ -1382,7 +1452,7 @@ TEST_F(TestHomeView, APluginOnAUsbDriveIsCheckedAndInstalled)
 	source->update();
 	UI::openScreen(std::string_view("settings"), false);
 	settingsPage().setActiveTab(SETTINGS_PLUGINS);
-	runTimers();
+	ASSERT_TRUE(waitFor([] { return shows(lv_screen_active(), "demo.dsplugin"); }));
 	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.plugins.install", (drive / "broken.dsplugin").string());
 	runTimers();
 	ASSERT_NE(TestDialogs::shownNamed("plugin_dialog"), nullptr);
@@ -1406,6 +1476,7 @@ TEST_F(TestHomeView, APluginOnAUsbDriveIsCheckedAndInstalled)
 	TestDialogs::tap("close");
 	runTimers();
 	source->update();
+	ASSERT_TRUE(waitFor([] { return shows(lv_screen_active(), "Already installed"); }));
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_plugins.png")
 	source->toggle("demo");
 	EXPECT_TRUE(waitFor([] { return UI::Xml::findComponent("demo_card") == nullptr; })) << "turned off";
@@ -1687,6 +1758,80 @@ TEST_F(TestHomeViewWithSimulator, APluginsMacrosAreCopiedToThePrinter)
 			return Sim::Simulator::get().withMachine(
 				[](Sim::Machine& machine) { return !machine.writtenFile("0:/macros/demo/Park.g").has_value(); });
 		}));
+}
+
+TEST_F(TestHomeViewWithSimulator, FilesLeftByAPluginAreKeptTrackOfAndCanBeDeletedLater)
+{
+	const std::filesystem::path plugin = UI::Xml::pluginsFolder() / "demo";
+	std::filesystem::create_directories(plugin / "macros");
+	std::ofstream(plugin / "manifest.json") << R"({"id": "demo", "ui_api": "1.0"})";
+	std::ofstream(plugin / "macros" / "Park.g") << "G28\n";
+
+	const auto settle = [](const auto& done)
+	{
+		return waitFor(
+			[&done]
+			{
+				pollSimulator();
+				deliverModelEvents();
+				return done();
+			});
+	};
+	std::optional<std::string> copied;
+	UI::Xml::PluginMacros::copy("demo", [&copied](std::string error) { copied = std::move(error); });
+	ASSERT_TRUE(settle([&copied] { return copied.has_value(); }));
+	ASSERT_EQ(*copied, "");
+
+	// Another printer doesn't have them
+	const std::string printer = OM::GetPrinterUniqueId();
+	OM::SetPrinterUniqueId("another");
+	EXPECT_TRUE(UI::Xml::PluginMacros::onPrinter("demo").empty());
+	EXPECT_EQ(UI::Xml::PluginMacros::elsewhere("demo"), 1u);
+	OM::SetPrinterUniqueId(printer.c_str());
+	EXPECT_EQ(UI::Xml::PluginMacros::elsewhere("demo"), 0u);
+
+	// Removed keeping them: listed still
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.plugins.remove", "demo");
+	runTimers();
+	TestDialogs::tap("yes");
+	runTimers();
+	TestDialogs::tap("no");
+	runTimers();
+	EXPECT_FALSE(std::filesystem::exists(plugin));
+	auto* source = UI::Xml::DataSources::find<UI::Xml::PluginsSource>();
+	UI::openScreen(std::string_view("settings"), false);
+	settingsPage().setActiveTab(SETTINGS_PLUGINS);
+	source->update();
+	runTimers();
+	EXPECT_TRUE(shows(lv_screen_active(), "1 on this printer"));
+	EXPECT_EQUAL_SCREENSHOT("home_view/plugin_files_left.png")
+
+	// A file of the user's own in the plugin's folder stays, and is said to
+	const std::filesystem::path own = plugin.parent_path() / "Mine.g";
+	std::ofstream(own) << "M400\n";
+	auto contents = Comm::FileContents::file(own.string(), std::make_shared<std::atomic_bool>(false));
+	ASSERT_TRUE(contents.has_value());
+	std::optional<bool> written;
+	Comm::Connection::get().writeFile("0:/macros/demo/Mine.g",
+									  std::move(*contents),
+									  [&written](std::expected<void, Comm::ReplyError> result)
+									  { written = result.has_value(); });
+	ASSERT_TRUE(settle([&written] { return written.has_value(); }));
+
+	static std::string said;
+	said.clear();
+	Model::get().addEventListener<EventType::Response>([](ResponseType, const std::string& text) { said = text; });
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.plugins.delete_files", "demo");
+	runTimers();
+	TestDialogs::tap("yes");
+	ASSERT_TRUE(settle([] { return !said.empty(); }));
+	EXPECT_NE(said.find("Mine.g"), std::string::npos) << said;
+	EXPECT_TRUE(Sim::Simulator::get().withMachine(
+		[](Sim::Machine& machine)
+		{
+			return !machine.writtenFile("0:/macros/demo/Park.g") && machine.writtenFile("0:/macros/demo/Mine.g");
+		}));
+	EXPECT_TRUE(UI::Xml::PluginMacros::recorded().empty()) << "nothing of the plugin's is left";
 }
 
 TEST_F(TestHomeViewWithSimulator, AFileOnAUsbDriveIsUploadedWithItsProgressShown)

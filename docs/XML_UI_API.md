@@ -515,7 +515,10 @@ From [PluginsSource.cpp](../src/UI/Xml/Data/PluginsSource.cpp).
 | --- | --- | --- |
 | `source.plugins.drives` | int | How many USB drives are plugged into the screen |
 | `source.plugins.found_count` | int | How many plugin files are on them |
-| `source.plugins.found` | list | The plugin files on the drives, at the top or one folder down, by name |
+| `source.plugins.found_more` | int | 1 if there are more plugin files than are listed, else 0 |
+| `source.plugins.found` | list | The plugin files on the drives, by name |
+| `source.plugins.left_count` | int | How many plugins not installed have files left on a printer |
+| `source.plugins.left` | list | Those plugins, in id order |
 | `source.plugins.count` | int | How many plugins are installed |
 | `source.plugins.list` | list | The plugins installed, in id order |
 
@@ -526,7 +529,16 @@ Each row of `source.plugins.found`:
 | `row.index` | int | Position in the list, from 0 |
 | `row.path` | text | The file (actions.plugins.install) |
 | `row.title` | text | Its name, e.g. "monitor-1.0.dsplugin" |
-| `row.detail` | text | The folder on the drive it is in; empty at the top |
+| `row.detail` | text | The folder on the drive it is in, its version, and whether it is installed |
+
+Each row of `source.plugins.left`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.id` | text | The plugin's id (actions.plugins.delete_files, actions.plugins.forget) |
+| `row.detail` | text | How many files it has left, and where |
+| `row.here` | int | 1 if any are on the connected printer, else 0 |
 
 Each row of `source.plugins.list`:
 
@@ -922,6 +934,8 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.navigation.open` | Open the screen registered as `arg`, e.g. `arg="control"`; `arg="files/jobs"` opens it on its tab called `jobs`. Offered to users for their widgets' action settings, as `tr.actions.navigation_open`. | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
 | `actions.navigation.open_page` | Open the page called `arg` in the <ds_pages> around the widget, e.g. `arg="colours"` | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
 | `actions.plugins.copy_macros` | Write the macros of the plugin whose id is `arg` to the printer, and say how it went | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
+| `actions.plugins.delete_files` | Ask whether to delete the files the removed plugin whose id is `arg` left on the printer | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
+| `actions.plugins.forget` | Ask whether to stop keeping track of the files the removed plugin whose id is `arg` left on printers | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.plugins.install` | Ask about installing the plugin in the file `arg`, on a USB drive | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.plugins.remove` | Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI again; if it has put files on the printer, ask whether to delete those too | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.plugins.toggle` | Turn the plugin whose id is `arg` on or off, and build the UI again | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
@@ -3600,6 +3614,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`settings_notifications`](#settings_notifications) |  |  | `settings` | [settings_notifications.xml](../assets/ui/components/settings/settings_notifications.xml) |
 | `settings_plugin` |  |  | `settings_plugins` | [settings_plugin.xml](../assets/ui/components/settings/settings_plugin.xml) |
 | `settings_plugin_file` |  |  | `settings_plugins` | [settings_plugin_file.xml](../assets/ui/components/settings/settings_plugin_file.xml) |
+| `settings_plugin_left` |  |  | `settings_plugins` | [settings_plugin_left.xml](../assets/ui/components/settings/settings_plugin_left.xml) |
 | [`settings_plugins`](#settings_plugins) |  |  | `settings` | [settings_plugins.xml](../assets/ui/components/settings/settings_plugins.xml) |
 | [`settings_simulator`](#settings_simulator) |  |  | `settings` | [settings_simulator.xml](../assets/ui/components/settings/settings_simulator.xml) |
 | `settings_simulator_axis` |  |  | `settings_simulator` | [settings_simulator_axis.xml](../assets/ui/components/settings/settings_simulator_axis.xml) |

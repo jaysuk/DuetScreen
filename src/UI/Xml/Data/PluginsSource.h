@@ -11,6 +11,7 @@
 #include "UI/Xml/Binding/List.h"
 #include "UI/Xml/Binding/Subjects.h"
 #include <string>
+#include <vector>
 
 namespace UI::Xml
 {
@@ -40,6 +41,26 @@ namespace UI::Xml
 		StringSubject<256> detail; ///< `detail`
 	};
 
+	/** A row of the plugins, not installed, whose files are still on a printer */
+	class PluginLeftRow : public Row
+	{
+	  public:
+		/** Declare the row's fields */
+		void fields(FieldVisitor& f) override;
+
+		StringSubject<64> id;	   ///< `id`
+		StringSubject<128> detail; ///< `detail`
+		IntSubject here;		   ///< `here`
+	};
+
+	/** A plugin file found on a USB drive */
+	struct FoundPlugin
+	{
+		std::string path;
+		std::string title;
+		std::string detail;
+	};
+
 	class PluginsSource : public DataSource
 	{
 	  public:
@@ -64,18 +85,31 @@ namespace UI::Xml
 		/** Write the macros of plugin `id` to the printer, saying how it went */
 		void copyMacros(const std::string& id);
 
+		/** Delete `files` of plugin `id` from the printer, saying how it went */
+		void eraseFiles(const std::string& id, const std::vector<std::string>& files);
+
 	  protected:
 		/** Follow the USB drives coming and going */
 		void onInit() override;
 
 	  private:
-		/** List the plugins on the USB drives */
+		/** List the plugins on the USB drives, looked for on a thread of its own */
 		void findOnDrives();
 
-		IntSubject m_drives;					///< `drives`
-		IntSubject m_foundCount;				///< `found_count`
-		List<PluginFileRow> m_found;			///< `found`
-		IntSubject m_count;		///< `count`
-		List<PluginRow> m_list; ///< `list`
+		/** Show what a search found */
+		void showFound(const std::vector<FoundPlugin>& found, bool more);
+
+		/** List the plugins that are gone and have left files on a printer */
+		void listLeft(const std::vector<std::string>& installed);
+
+		IntSubject m_drives;		  ///< `drives`
+		IntSubject m_foundCount;	  ///< `found_count`
+		IntSubject m_foundMore;		  ///< `found_more`
+		List<PluginFileRow> m_found;  ///< `found`
+		IntSubject m_leftCount;		  ///< `left_count`
+		List<PluginLeftRow> m_left;	  ///< `left`
+		IntSubject m_count;			  ///< `count`
+		List<PluginRow> m_list;		  ///< `list`
+		uint64_t m_search = 0;		  ///< Which search of the drives is wanted
 	};
 } // namespace UI::Xml
