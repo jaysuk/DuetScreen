@@ -20,6 +20,7 @@
 			<bind_flag_if_eq subject="$value" flag="hidden" ref_value="0"/>
 		</lv_obj>
 		<lv_obj name="off" width="28" height="28" style_radius="14" style_bg_opa="0" style_border_width="2">
+			<style name="border"/>
 			<bind_flag_if_not_eq subject="$value" flag="hidden" ref_value="0"/>
 		</lv_obj>
 	</view>
