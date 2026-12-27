@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "slot": "chamber",
+  "kind": "free",
+  "width": 920,
+  "height": 561,
+  "page": {
+    "title": "Chamber",
+    "icon": "bed.png"
+  },
+  "items": [
+    {
+      "id": "temperature",
+      "widget": "chamber_arc",
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 270
+    },
+    {
+      "id": "graph",
+      "widget": "temperature_graph",
+      "x": 280,
+      "y": 0,
+      "w": 640,
+      "h": 460
+    },
+    {
+      "id": "fan",
+      "widget": "fan",
+      "x": 280,
+      "y": 470,
+      "w": 640,
+      "h": 91
+    },
+    {
+      "id": "abs",
+      "widget": "gcode_button",
+      "x": 0,
+      "y": 280,
+      "w": 270,
+      "h": 90,
+      "settings": {
+        "label": "Chamber 60",
+        "tap_arg": "M141 S60"
+      },
+      "rules": [
+        {
+          "value": "state.status",
+          "test": "eq",
+          "to": "processing",
+          "then": "hide"
+        }
+      ]
+    },
+    {
+      "id": "off",
+      "widget": "gcode_button",
+      "x": 0,
+      "y": 380,
+      "w": 270,
+      "h": 90,
+      "settings": {
+        "label": "Chamber off",
+        "tap_arg": "M141 S0"
+      }
+    }
+  ]
+}

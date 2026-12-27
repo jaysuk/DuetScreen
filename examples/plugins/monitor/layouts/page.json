@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "slot": "monitor",
+  "kind": "free",
+  "width": 920,
+  "height": 561,
+  "page": {
+    "title": "Monitor",
+    "icon": "graph.png"
+  },
+  "items": [
+    {
+      "id": "status",
+      "widget": "job_status",
+      "x": 0,
+      "y": 0,
+      "w": 365,
+      "h": 460
+    },
+    {
+      "id": "progress",
+      "widget": "job_progress",
+      "x": 0,
+      "y": 470,
+      "w": 365,
+      "h": 91
+    },
+    {
+      "id": "graph",
+      "widget": "temperature_graph",
+      "x": 375,
+      "y": 0,
+      "w": 545,
+      "h": 460
+    },
+    {
+      "id": "speed",
+      "widget": "speed_value",
+      "x": 375,
+      "y": 470,
+      "w": 180,
+      "h": 91,
+      "rules": [
+        {
+          "value": "move.speedFactor",
+          "test": "gt",
+          "to": "1",
+          "then": "warning"
+        }
+      ]
+    },
+    {
+      "id": "extrusion",
+      "widget": "extrusion_value",
+      "x": 560,
+      "y": 470,
+      "w": 180,
+      "h": 91
+    },
+    {
+      "id": "babystep",
+      "widget": "button",
+      "x": 745,
+      "y": 470,
+      "w": 175,
+      "h": 91,
+      "settings": {
+        "label": "Babystep",
+        "tap_action": "actions.babystep.open"
+      }
+    }
+  ]
+}

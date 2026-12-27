@@ -1,0 +1,17 @@
+{
+  "id": "service",
+  "name": "Service page",
+  "version": "1.0",
+  "author": "DuetScreen example",
+  "description": "A page of maintenance buttons, with the macros they run and the console.",
+  "ui_api": "1.0",
+  "layouts": [
+    "layouts/*.json"
+  ],
+  "components": [
+    "components/*.xml"
+  ],
+  "widgets": [
+    "widgets/*.json"
+  ]
+}

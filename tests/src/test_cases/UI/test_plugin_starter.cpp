@@ -5,6 +5,7 @@
  */
 
 #include "UI/Styles/Theme.h"
+#include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "helix_xml.h"
@@ -55,4 +56,33 @@ TEST_F(TestPluginStarter, ItsSwitchSendsItsGcodeWithTheValue)
 	lv_obj_add_state(toggle, LV_STATE_CHECKED);
 	lv_obj_send_event(toggle, LV_EVENT_VALUE_CHANGED, nullptr);
 	EXPECT_TRUE(printer.answer("M42 P0 S1", "{}"));
+}
+
+TEST_F(TestPluginStarter, TheExamplePagePluginsLoadWithEveryWidgetPlaced)
+{
+	const fs::path plugins = cacheFolder() / "example-pages";
+	fs::remove_all(plugins);
+	fs::create_directories(plugins);
+	const std::vector<std::pair<const char*, size_t>> examples{{"chamber", 5}, {"monitor", 6}, {"service", 6}};
+	for (const auto& [name, count] : examples)
+	{
+		fs::copy(fs::path("examples/plugins") / name, plugins / name, fs::copy_options::recursive);
+	}
+	UI::Xml::deinit();
+	UI::Xml::init(UI::Xml::Paths{.builtin = "assets/ui", .user = {}, .plugins = plugins});
+
+	for (const auto& issue : UI::Xml::getIssues())
+	{
+		ADD_FAILURE() << issue.file << ": " << issue.message;
+	}
+	for (const auto& [name, count] : examples)
+	{
+		const UI::Xml::Layout* page = UI::Xml::Layouts::find(name);
+		ASSERT_NE(page, nullptr) << name;
+		EXPECT_EQ(page->items.size(), count) << name;
+		for (const auto& item : page->items)
+		{
+			EXPECT_NE(UI::Xml::WidgetCatalogue::find(item.widget), nullptr) << name << ": " << item.widget;
+		}
+	}
 }

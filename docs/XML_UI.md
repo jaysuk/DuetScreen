@@ -181,7 +181,7 @@ A plugin's page is opened by a sidebar **Page button** the user adds and points 
 
 To install one from a USB drive, pack its folder's contents, `manifest.json` at the top, as `<id>-<version>.dsplugin` (a `.tar.gz`, at most 16 MiB and 500 files, no links), tap it under **Files → USB drive** and choose **Install plugin**. The manifest can give `name`, `version`, `author` and `description` for the dialog to show. It is unpacked aside and renamed into place, so a failed or interrupted install leaves the version there before.
 
-`scripts/pack_plugin.py <folder>` packs one, and [examples/plugins/starter](../examples/plugins/starter) is one to start from. Files under its `macros/` folder are copied to `0:/macros/<id>/` on the printer when it is installed, over USB and UART only while the printer is idle. *Settings > System > Plugins*, shown once a plugin is installed, turns plugins off and on, removes them, and copies their macros again.
+`scripts/pack_plugin.py <folder>` packs one, and [examples/plugins/starter](../examples/plugins/starter) is one to start from, with [pages of built-in widgets](../examples/plugins) beside it. Files under its `macros/` folder are copied to `0:/macros/<id>/` on the printer when it is installed, over USB and UART only while the printer is idle. *Settings > System > Plugins*, shown once a plugin is installed, turns plugins off and on, removes them, and copies their macros again.
 
 **Safe mode.** While `/boot/ui/` holds a file called `SAFE_MODE`, only the built-in bundle is loaded, and changes made on the screen aren't saved. If a user bundle makes the screen unusable, put an empty `SAFE_MODE` file on the card from a computer, then remove the bundle.
 

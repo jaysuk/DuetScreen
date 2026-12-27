@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "slot": "service",
+  "kind": "free",
+  "width": 920,
+  "height": 561,
+  "page": {
+    "title": "Service",
+    "icon": "tools.png"
+  },
+  "items": [
+    {
+      "id": "park",
+      "widget": "gcode_button",
+      "x": 0,
+      "y": 0,
+      "w": 225,
+      "h": 90,
+      "settings": {
+        "label": "Park head",
+        "tap_arg": "M98 P\"0:/macros/service/park.g\""
+      },
+      "rules": [
+        {
+          "value": "state.status",
+          "test": "eq",
+          "to": "processing",
+          "then": "hide"
+        }
+      ]
+    },
+    {
+      "id": "heat",
+      "widget": "gcode_button",
+      "x": 231,
+      "y": 0,
+      "w": 225,
+      "h": 90,
+      "settings": {
+        "label": "Heat nozzle",
+        "tap_arg": "M98 P\"0:/macros/service/heat_nozzle.g\""
+      },
+      "rules": [
+        {
+          "value": "state.status",
+          "test": "eq",
+          "to": "processing",
+          "then": "hide"
+        }
+      ]
+    },
+    {
+      "id": "cool",
+      "widget": "gcode_button",
+      "x": 462,
+      "y": 0,
+      "w": 225,
+      "h": 90,
+      "settings": {
+        "label": "Cool down",
+        "tap_arg": "M98 P\"0:/macros/service/cool_down.g\""
+      },
+      "rules": [
+        {
+          "value": "state.status",
+          "test": "eq",
+          "to": "processing",
+          "then": "hide"
+        }
+      ]
+    },
+    {
+      "id": "motors",
+      "widget": "gcode_button",
+      "x": 693,
+      "y": 0,
+      "w": 227,
+      "h": 90,
+      "settings": {
+        "label": "Motors off",
+        "tap_arg": "M84"
+      },
+      "rules": [
+        {
+          "value": "state.status",
+          "test": "eq",
+          "to": "processing",
+          "then": "hide"
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "widget": "console_log",
+      "x": 0,
+      "y": 100,
+      "w": 920,
+      "h": 390
+    },
+    {
+      "id": "input",
+      "widget": "console_input",
+      "x": 0,
+      "y": 500,
+      "w": 920,
+      "h": 60
+    }
+  ]
+}
