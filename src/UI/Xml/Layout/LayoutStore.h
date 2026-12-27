@@ -84,6 +84,16 @@ namespace UI::Xml
 		/** Every slot with a layout, in name order */
 		std::vector<std::string> slots();
 
+		/** The slots whose layout is a page, in name order */
+		std::vector<std::string> pages();
+
+		/**
+		 * Forget the page in `slot` and delete the user's files for it. A page a bundle brings stays: it goes when
+		 * the bundle does. Listeners are told.
+		 * @param error Set to what went wrong if false is returned
+		 */
+		bool removePage(std::string_view slot, std::string& error);
+
 		/**
 		 * Make `layout` the one its slot shows on a screen of its orientation, and save it as the user's own: or, if it
 		 * is the default, delete the user's own so the default shows. It is repaired first. Listeners are told.

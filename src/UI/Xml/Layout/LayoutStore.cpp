@@ -341,6 +341,59 @@ namespace UI::Xml::Layouts
 		return names;
 	}
 
+	std::vector<std::string> pages()
+	{
+		std::vector<std::string> names;
+		for (const auto& [name, slot] : s_slots)
+		{
+			const Layout* layout = find(name);
+			if (layout != nullptr && layout->page)
+			{
+				names.push_back(name);
+			}
+		}
+		return names;
+	}
+
+	bool removePage(std::string_view name, std::string& error)
+	{
+		error.clear();
+		const auto it = s_slots.find(name);
+		const Layout* layout = find(name);
+		if (it == s_slots.end() || layout == nullptr || !layout->page)
+		{
+			error = fmt::format("there is no page \"{:s}\"", name);
+			return false;
+		}
+		if (it->second.landscape.fallback || it->second.portrait.fallback)
+		{
+			error = fmt::format("page \"{:s}\" comes with a bundle", name);
+			return false;
+		}
+		if (!s_localDir.empty())
+		{
+			for (const Orientation orientation : {Orientation::Landscape, Orientation::Portrait})
+			{
+				const std::filesystem::path file = localFile({.slot = it->first, .orientation = orientation});
+				for (const auto& path : {file, std::filesystem::path(file) += ".bak"})
+				{
+					std::error_code ec;
+					std::filesystem::remove(path, ec);
+					if (ec)
+					{
+						error = fmt::format("can't delete {:s}: {:s}", path.string(), ec.message());
+						return false;
+					}
+				}
+			}
+			syncDirectory(s_localDir / "layouts");
+		}
+		const std::string removed = it->first;
+		s_slots.erase(it);
+		notify(removed);
+		return true;
+	}
+
 	bool save(Layout layout, std::string& error)
 	{
 		error.clear();

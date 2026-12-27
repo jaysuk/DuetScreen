@@ -410,12 +410,23 @@ namespace UI::Xml
 	{
 		Layout* layout = editable(slot);
 		const Layout* fallback = Layouts::defaultFor(slot);
-		if (layout == nullptr || fallback == nullptr || *layout == *fallback)
+		if (layout == nullptr)
+		{
+			return;
+		}
+		// The user's own page has no default: it goes back to empty
+		std::optional<Layout> target = fallback ? std::optional(*fallback) : std::nullopt;
+		if (!target && layout->page)
+		{
+			target = *layout;
+			target->items.clear();
+		}
+		if (!target || *layout == *target)
 		{
 			return;
 		}
 		record();
-		*layout = *fallback;
+		*layout = std::move(*target);
 		if (m_selection.slot == slot)
 		{
 			m_selection = {};

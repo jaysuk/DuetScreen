@@ -981,3 +981,89 @@ TEST_F(TestLayouts, ALockedWidgetCantHaveRules)
 	EXPECT_EQ(Layouts::repair(layout, &locks).size(), 1u);
 	EXPECT_TRUE(layout.items[0].rules.empty());
 }
+
+TEST_F(TestLayouts, APageLayoutRoundTripsItsTitleAndIcon)
+{
+	const Layout page{.slot = "user_1", .width = 920, .height = 561, .page = {{.title = "Chamber", .icon = "a.png"}}};
+	std::string error;
+	const auto read = Layout::fromJson(page.toJson(), error);
+	ASSERT_TRUE(read.has_value()) << error;
+	EXPECT_EQ(*read, page);
+}
+
+TEST_F(TestLayouts, APageThatCantBeShownIsRefused)
+{
+	const auto refused = [](std::string_view rest)
+	{
+		std::string error;
+		EXPECT_FALSE(Layout::fromJson(json(fmt::format(R"({{"format": 1, {:s}}})", rest)), error).has_value());
+		return error;
+	};
+	const std::string_view free = R"("kind": "free", "width": 9, "height": 9, "items": [])";
+	for (const std::string_view page : {R"("Chamber")", "{}", R"({"title": ""})", R"({"title": "a", "icon": 3})"})
+	{
+		EXPECT_EQ(refused(fmt::format(R"("slot": "user_1", {:s}, "page": {:s})", free, page)),
+				  "\"page\" needs a \"title\", and its \"icon\" must be text")
+			<< page;
+	}
+	EXPECT_EQ(refused(R"("slot": "user_1", "kind": "strip", "items": [], "page": {"title": "a"})"),
+			  "only a free layout can be a page");
+	// The slot names its view and its file
+	EXPECT_EQ(refused(fmt::format(R"("slot": "../x", {:s}, "page": {{"title": "a"}})", free)),
+			  "a page's \"slot\" may only have lower-case letters, digits, '_' and '-'");
+}
+
+TEST_F(TestLayoutStore, PagesAreListedAndDeletedForGood)
+{
+	const Layout builtin = dashboard({});
+	const Layout page{.slot = "user_1", .width = 920, .height = 561, .page = {{.title = "Chamber"}}};
+	use({{builtin, "builtin.json"}});
+	std::string error;
+	ASSERT_TRUE(Layouts::save(page, error)) << error;
+	EXPECT_EQ(Layouts::pages(), (std::vector<std::string>{"user_1"}));
+
+	const fs::path file = m_dir / "layouts" / "user_1.json";
+	Layout renamed = page;
+	renamed.page->title = "Warm";
+	ASSERT_TRUE(Layouts::save(renamed, error)) << error;
+	ASSERT_TRUE(fs::exists(file));
+
+	RecordingListener listener;
+	Layouts::addListener(&listener);
+	EXPECT_FALSE(Layouts::removePage("dashboard", error)); // Not a page
+	ASSERT_TRUE(Layouts::removePage("user_1", error)) << error;
+	Layouts::removeListener(&listener);
+	EXPECT_EQ(listener.slots, (std::vector<std::string>{"user_1"}));
+	EXPECT_EQ(Layouts::find("user_1"), nullptr);
+	EXPECT_TRUE(Layouts::pages().empty());
+	EXPECT_EQ(Layouts::slots(), (std::vector<std::string>{"dashboard"}));
+	EXPECT_FALSE(fs::exists(file));
+	EXPECT_FALSE(fs::exists(fs::path(file) += ".bak"));
+}
+
+TEST_F(TestLayoutStore, APageABundleBringsIsNotDeleted)
+{
+	const Layout page{.slot = "thing", .width = 920, .height = 561, .page = {{.title = "Thing"}}};
+	use({{page, "plugin.json"}});
+	std::string error;
+	EXPECT_FALSE(Layouts::removePage("thing", error));
+	EXPECT_EQ(Layouts::pages(), (std::vector<std::string>{"thing"}));
+}
+
+TEST_F(TestLayoutEditor, ResettingTheUsersOwnPageEmptiesIt)
+{
+	editor().cancel();
+	std::string error;
+	ASSERT_TRUE(Layouts::save({.slot = "user_1",
+							   .width = 920,
+							   .height = 561,
+							   .items = {{.id = "other", .widget = "not_installed", .w = 200, .h = 100}},
+							   .page = {{.title = "Chamber"}}},
+							  error))
+		<< error;
+	editor().begin();
+	editor().reset("user_1");
+	EXPECT_TRUE(Layouts::find("user_1")->items.empty());
+	editor().undo();
+	EXPECT_EQ(Layouts::find("user_1")->items.size(), 1u);
+}

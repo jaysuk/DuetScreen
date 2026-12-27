@@ -106,6 +106,16 @@ namespace UI::Xml
 		bool operator==(const LayoutItem&) const = default;
 	};
 
+	/** What makes a layout a page of its own, with a button in the sidebar */
+	struct LayoutPage
+	{
+		std::string title{}; // Shown on its button
+		std::string icon{};	 // Image on its button; empty for none
+
+		/** Equal if every member is */
+		bool operator==(const LayoutPage&) const = default;
+	};
+
 	/** What one slot shows */
 	struct Layout
 	{
@@ -122,6 +132,7 @@ namespace UI::Xml
 		int32_t height = 0;					// Free: the area's height, pixels
 		bool snap = true;					// Free: whether dragged widgets snap to the edges near them
 		std::vector<LayoutItem> items{};		// The widgets, in order
+		std::optional<LayoutPage> page{};		// Set if it is a page; only a free layout can be
 
 		/** Equal if every member is */
 		bool operator==(const Layout&) const = default;

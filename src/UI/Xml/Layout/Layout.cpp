@@ -78,6 +78,33 @@ namespace UI::Xml
 		{
 			return std::min(std::max(value, low), high);
 		}
+
+		/** Read a layout's "page" object into `layout`, or say in `error` why it can't be one */
+		bool readPage(const nlohmann::json& json, Layout& layout, std::string& error)
+		{
+			const auto title = JsonFields::field<std::string>(json, "title", "");
+			const auto icon = JsonFields::field<std::string>(json, "icon", "");
+			const auto named = [](char c)
+			{ return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-'; };
+			if (!json.is_object() || !title || title->empty() || !icon)
+			{
+				error = "\"page\" needs a \"title\", and its \"icon\" must be text";
+			}
+			else if (layout.kind != LayoutKind::Free)
+			{
+				error = "only a free layout can be a page";
+			}
+			else if (!std::all_of(layout.slot.begin(), layout.slot.end(), named))
+			{
+				error = "a page's \"slot\" may only have lower-case letters, digits, '_' and '-'";
+			}
+			else
+			{
+				layout.page = LayoutPage{.title = *title, .icon = *icon};
+				return true;
+			}
+			return false;
+		}
 	} // namespace
 
 	std::string WidgetRule::problem() const
@@ -287,6 +314,10 @@ namespace UI::Xml
 			}
 			layout.items.push_back(std::move(item));
 		}
+		if (const auto page = json.find("page"); page != json.end() && !readPage(*page, layout, error))
+		{
+			return std::nullopt;
+		}
 		return layout;
 	}
 
@@ -305,6 +336,14 @@ namespace UI::Xml
 			json["width"] = width;
 			json["height"] = height;
 			json["snap"] = snap;
+		}
+		if (page)
+		{
+			json["page"] = {{"title", page->title}};
+			if (!page->icon.empty())
+			{
+				json["page"]["icon"] = page->icon;
+			}
 		}
 		nlohmann::json list = nlohmann::json::array();
 		for (const auto& item : items)
