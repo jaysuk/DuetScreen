@@ -1,0 +1,22 @@
+<!--
+  A switch that sends G-code as it is turned on or off, e.g. an output.
+
+  Props:    title  shown beside the switch
+            gcode  sent with {event.value} replaced by 1 (on) or 0 (off)
+-->
+<component>
+	<api>
+		<prop name="title" type="string" default="Light"/>
+		<prop name="gcode" type="string" default="M42 P0 S{event.value}"/>
+	</api>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="row" scrollable="false"
+		  style_flex_main_place="space_between" style_flex_cross_place="center">
+		<style name="card"/>
+		<lv_label name="title" text="$title">
+			<style name="widget_title"/>
+		</lv_label>
+		<ds_toggle name="switch">
+			<action trigger="value_changed" name="actions.gcode.send" arg="$gcode"/>
+		</ds_toggle>
+	</view>
+</component>

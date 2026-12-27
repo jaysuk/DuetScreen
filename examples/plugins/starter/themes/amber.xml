@@ -1,0 +1,3 @@
+<theme name="starter_amber" title="Starter amber" extends="duetscreen">
+	<palette primary_hue="70" secondary_hue="245" chroma="0.02" dark="true"/>
+</theme>

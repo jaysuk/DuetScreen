@@ -1,0 +1,57 @@
+{
+  "component": "starter_slider",
+  "title": "Slider",
+  "description": "Send G-code with a value you drag to",
+  "category": "Starter widgets",
+  "icon": "fan.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      365,
+      120
+    ],
+    "min": [
+      365,
+      120
+    ]
+  },
+  "settings": [
+    {
+      "name": "title",
+      "kind": "text",
+      "title": "Title",
+      "default": "Fan",
+      "max_length": 32
+    },
+    {
+      "name": "min",
+      "kind": "text",
+      "title": "Lowest",
+      "default": "0",
+      "max_length": 8
+    },
+    {
+      "name": "max",
+      "kind": "text",
+      "title": "Highest",
+      "default": "255",
+      "max_length": 8
+    },
+    {
+      "name": "step",
+      "kind": "text",
+      "title": "Step",
+      "default": "5",
+      "max_length": 8
+    },
+    {
+      "name": "gcode",
+      "kind": "text",
+      "title": "G-code",
+      "default": "M106 S{event.value}",
+      "max_length": 120
+    }
+  ]
+}

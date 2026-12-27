@@ -1,0 +1,36 @@
+{
+  "component": "starter_toggle",
+  "title": "Switch",
+  "description": "Send G-code as you turn it on and off",
+  "category": "Starter widgets",
+  "icon": "send.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      240,
+      89
+    ],
+    "min": [
+      240,
+      89
+    ]
+  },
+  "settings": [
+    {
+      "name": "title",
+      "kind": "text",
+      "title": "Title",
+      "default": "Light",
+      "max_length": 32
+    },
+    {
+      "name": "gcode",
+      "kind": "text",
+      "title": "G-code",
+      "default": "M42 P0 S{event.value}",
+      "max_length": 120
+    }
+  ]
+}

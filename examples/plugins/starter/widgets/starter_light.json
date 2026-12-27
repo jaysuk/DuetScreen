@@ -1,0 +1,36 @@
+{
+  "component": "starter_light",
+  "title": "Status light",
+  "description": "Lit while a value isn't zero",
+  "category": "Starter widgets",
+  "icon": "data.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      240,
+      89
+    ],
+    "min": [
+      240,
+      89
+    ]
+  },
+  "settings": [
+    {
+      "name": "title",
+      "kind": "text",
+      "title": "Title",
+      "default": "Output 0",
+      "max_length": 32
+    },
+    {
+      "name": "value",
+      "kind": "text",
+      "title": "Value",
+      "default": "om.state.gpOut[0].pwm|int",
+      "max_length": 120
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+<!--
+  Four buttons, each sending G-code, e.g. M98 to run a macro.
+
+  Props:    label1 to label4, gcode1 to gcode4
+-->
+<component>
+	<api>
+		<prop name="label1" type="string" default="Home"/>
+		<prop name="gcode1" type="string" default="G28"/>
+		<prop name="label2" type="string" default="Level"/>
+		<prop name="gcode2" type="string" default="G32"/>
+		<prop name="label3" type="string" default="Mesh"/>
+		<prop name="gcode3" type="string" default="G29"/>
+		<prop name="label4" type="string" default="Motors off"/>
+		<prop name="gcode4" type="string" default="M84"/>
+	</api>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="row_wrap" scrollable="false"
+		  style_flex_main_place="space_between" style_flex_track_place="space_between">
+		<style name="card"/>
+		<ds_button name="button1" text="$label1" width="48%" height="46%">
+			<action trigger="clicked" name="actions.gcode.send" arg="$gcode1"/>
+		</ds_button>
+		<ds_button name="button2" text="$label2" width="48%" height="46%">
+			<action trigger="clicked" name="actions.gcode.send" arg="$gcode2"/>
+		</ds_button>
+		<ds_button name="button3" text="$label3" width="48%" height="46%">
+			<action trigger="clicked" name="actions.gcode.send" arg="$gcode3"/>
+		</ds_button>
+		<ds_button name="button4" text="$label4" width="48%" height="46%">
+			<action trigger="clicked" name="actions.gcode.send" arg="$gcode4"/>
+		</ds_button>
+	</view>
+</component>

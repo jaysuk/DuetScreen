@@ -1,0 +1,78 @@
+{
+  "component": "starter_buttons",
+  "title": "Button grid",
+  "description": "Four G-code buttons",
+  "category": "Starter widgets",
+  "icon": "button.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      365,
+      180
+    ],
+    "min": [
+      365,
+      180
+    ]
+  },
+  "settings": [
+    {
+      "name": "label1",
+      "kind": "text",
+      "title": "Button 1",
+      "default": "Home",
+      "max_length": 24
+    },
+    {
+      "name": "gcode1",
+      "kind": "text",
+      "title": "G-code 1",
+      "default": "G28",
+      "max_length": 120
+    },
+    {
+      "name": "label2",
+      "kind": "text",
+      "title": "Button 2",
+      "default": "Level",
+      "max_length": 24
+    },
+    {
+      "name": "gcode2",
+      "kind": "text",
+      "title": "G-code 2",
+      "default": "G32",
+      "max_length": 120
+    },
+    {
+      "name": "label3",
+      "kind": "text",
+      "title": "Button 3",
+      "default": "Mesh",
+      "max_length": 24
+    },
+    {
+      "name": "gcode3",
+      "kind": "text",
+      "title": "G-code 3",
+      "default": "G29",
+      "max_length": 120
+    },
+    {
+      "name": "label4",
+      "kind": "text",
+      "title": "Button 4",
+      "default": "Motors off",
+      "max_length": 24
+    },
+    {
+      "name": "gcode4",
+      "kind": "text",
+      "title": "G-code 4",
+      "default": "M84",
+      "max_length": 120
+    }
+  ]
+}

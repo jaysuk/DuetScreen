@@ -1,0 +1,17 @@
+{
+  "id": "starter",
+  "name": "Starter widgets",
+  "version": "1.0",
+  "author": "DuetScreen example",
+  "description": "A slider, a switch, a status light and a grid of buttons for the dashboard.",
+  "ui_api": "1.0",
+  "components": [
+    "components/*.xml"
+  ],
+  "widgets": [
+    "widgets/*.json"
+  ],
+  "themes": [
+    "themes/*.xml"
+  ]
+}
