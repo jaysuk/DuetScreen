@@ -1134,3 +1134,17 @@ TEST_F(TestLayoutEditor, ADeletedPageIsOnlyGoneWhenTheEditIsKept)
 	EXPECT_EQ(Layouts::find("user_1"), nullptr);
 	EXPECT_FALSE(fs::exists(file));
 }
+
+TEST_F(TestLayoutEditor, LoadingASavedLayoutBringsBackADeletedPage)
+{
+	ASSERT_TRUE(editor().addPage("Chamber", "").has_value());
+	const std::vector<Layout> saved = editor().drafts();
+	ASSERT_TRUE(editor().removePage("user_1"));
+
+	EXPECT_EQ(editor().apply(saved), 2u); // The page, and the sidebar with its button
+	ASSERT_NE(Layouts::find("user_1"), nullptr);
+	EXPECT_EQ(Layouts::find("user_1")->page->title, "Chamber");
+	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 3u);
+	editor().undo();
+	EXPECT_EQ(Layouts::find("user_1"), nullptr);
+}

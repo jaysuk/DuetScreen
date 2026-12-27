@@ -10,6 +10,13 @@
 
 namespace UI::Xml
 {
+	namespace
+	{
+		constexpr std::string_view SIDEBAR = "sidebar";
+		constexpr std::string_view DASHBOARD = "dashboard";
+		constexpr std::string_view PAGE_BUTTON = "page_button";
+	} // namespace
+
 	LayoutEditor& LayoutEditor::get()
 	{
 		static LayoutEditor editor;
@@ -383,9 +390,24 @@ namespace UI::Xml
 	size_t LayoutEditor::apply(const std::vector<Layout>& layouts)
 	{
 		std::vector<Layout> usable;
+		size_t room = 0; // For pages deleted since the layouts were saved
+		if (m_editing && m_drafts.contains(DASHBOARD))
+		{
+			const std::vector<std::string> names = pages();
+			const auto own = static_cast<size_t>(std::count_if(
+				names.begin(), names.end(), [this](const std::string& slot) { return isUserPage(slot); }));
+			room = MAX_USER_PAGES - std::min(own, MAX_USER_PAGES);
+		}
 		for (Layout layout : layouts)
 		{
 			const Layout* current = draft(layout.slot);
+			if (current == nullptr && layout.page && Layouts::defaultFor(layout.slot) == nullptr && room > 0)
+			{
+				room--;
+				layout.orientation = Orientation::Landscape;
+				usable.push_back(std::move(layout));
+				continue;
+			}
 			if (current == nullptr || current->kind != layout.kind)
 			{
 				continue;
@@ -404,7 +426,8 @@ namespace UI::Xml
 		for (Layout& layout : usable)
 		{
 			const std::string slot = layout.slot;
-			m_drafts.at(slot) = std::move(layout);
+			m_drafts.insert_or_assign(slot, std::move(layout));
+			Layouts::preview(m_drafts.at(slot)); // A page brought back has nothing shown yet
 			if (m_selection.slot == slot)
 			{
 				m_selection = {};
@@ -485,13 +508,6 @@ namespace UI::Xml
 		}
 		notify();
 	}
-
-	namespace
-	{
-		constexpr std::string_view SIDEBAR = "sidebar";
-		constexpr std::string_view DASHBOARD = "dashboard";
-		constexpr std::string_view PAGE_BUTTON = "page_button";
-	} // namespace
 
 	std::vector<std::string> LayoutEditor::pages() const
 	{
