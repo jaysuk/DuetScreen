@@ -3,6 +3,7 @@
  */
 
 #include "CustomisePresenter.h"
+#include "ObjectModel/Tree/Tree.h"
 #include "Comm/Responses.h"
 #include "Debug.h"
 #include "UI/Core/Model.h"
@@ -79,6 +80,110 @@ namespace UI
 		}
 	} // namespace
 
+	namespace
+	{
+		constexpr std::string_view RULE_PREFIX = "rule."; // Starts the name of each row of the rule dialog
+		constexpr const char* STATUS_PATH = "state.status";
+
+		/** The values a rule can be made of, as the printer reports them now */
+		std::vector<Xml::Prompts::Choice> ruleValues()
+		{
+			std::vector<Xml::Prompts::Choice> values{{.value = STATUS_PATH, .title = _("customise.value_status")}};
+			MODEL_LOCK();
+			const OM::Node& root = OM::Tree::get().root();
+			const auto each = [&values](const OM::Node& list, const auto& add)
+			{
+				for (size_t i = 0; i < list.size(); i++)
+				{
+					if (list[i].exists())
+					{
+						add(static_cast<int>(i), list[i]);
+					}
+				}
+			};
+			each(root["heat"]["heaters"],
+				 [&values](int i, const OM::Node&)
+				 {
+					 values.push_back({.value = fmt::format("heat.heaters[{:d}].current", i),
+									   .title = _("customise.value_heater", i)});
+				 });
+			each(root["fans"],
+				 [&values](int i, const OM::Node&)
+				 {
+					 values.push_back({.value = fmt::format("fans[{:d}].actualValue", i),
+									   .title = _("customise.value_fan", i)});
+				 });
+			each(root["sensors"]["analog"],
+				 [&values](int i, const OM::Node&)
+				 {
+					 values.push_back({.value = fmt::format("sensors.analog[{:d}].lastReading", i),
+									   .title = _("customise.value_sensor", i)});
+				 });
+			each(root["state"]["gpOut"],
+				 [&values](int i, const OM::Node&)
+				 {
+					 values.push_back({.value = fmt::format("state.gpOut[{:d}].pwm", i),
+									   .title = _("customise.value_output", i)});
+				 });
+			each(root["move"]["axes"],
+				 [&values](int i, const OM::Node& axis)
+				 {
+					 values.push_back({.value = fmt::format("move.axes[{:d}].homed", i),
+									   .title = _("customise.value_homed", std::string(axis["letter"].text()))});
+				 });
+			return values;
+		}
+
+		/** What `path` can be compared with, if only some values make sense; empty if it is typed */
+		std::vector<Xml::Prompts::Choice> ruleComparisons(std::string_view path)
+		{
+			std::vector<Xml::Prompts::Choice> choices;
+			if (path == STATUS_PATH)
+			{
+				for (const char* status : {"off", "idle", "busy", "processing", "pausing", "paused", "resuming",
+										   "cancelling", "simulating", "halted", "changingTool", "updating", "starting"})
+				{
+					choices.push_back({.value = status, .title = status});
+				}
+			}
+			else if (path.ends_with(".homed"))
+			{
+				choices = {{.value = "true", .title = _("customise.yes")}, {.value = "false", .title = _("customise.no")}};
+			}
+			return choices;
+		}
+
+		/** The tests of a rule, as the user reads them */
+		std::vector<Xml::Prompts::Choice> ruleTests()
+		{
+			return {{.value = "eq", .title = _("customise.test_eq")},
+					{.value = "ne", .title = _("customise.test_ne")},
+					{.value = "gt", .title = _("customise.test_gt")},
+					{.value = "lt", .title = _("customise.test_lt")}};
+		}
+
+		/** The effects of a rule, as the user reads them */
+		std::vector<Xml::Prompts::Choice> ruleEffects()
+		{
+			return {{.value = "hide", .title = _("customise.then_hide")},
+					{.value = "warning", .title = _("customise.then_warning")},
+					{.value = "error", .title = _("customise.then_error")}};
+		}
+
+		/** The title of the choice of `value`, or `value` itself */
+		std::string titleOf(const std::vector<Xml::Prompts::Choice>& choices, const std::string& value)
+		{
+			for (const auto& choice : choices)
+			{
+				if (choice.value == value)
+				{
+					return choice.title;
+				}
+			}
+			return value;
+		}
+	} // namespace
+
 	CustomisePresenter* CustomisePresenter::shared()
 	{
 		auto* view = findView<Xml::XmlView>("customise");
@@ -145,13 +250,24 @@ namespace UI
 				   m_openedFor = editor().selection();
 				   m_settingsOpen.set(editor().canConfigure() ? 1 : 0);
 			   });
+		action("customise.rule",
+			   "Show the selected widget's rule, in place of its settings",
+			   [this](const Xml::ActionArgs&) { openRule(); });
+		action("customise.remove_rule",
+			   "Take the selected widget's rule away, and close it",
+			   [this](const Xml::ActionArgs&)
+			   {
+				   editor().setRule(std::nullopt);
+				   closeRule();
+			   });
 		action("customise.edit_setting",
 			   "Change the setting of the row: on a number pad or a choice of its values, the settings' next step",
 			   [this](const Xml::ActionArgs& args)
 			   {
 				   if (const auto* row = args.row<SettingRow>())
 				   {
-					   editSetting(*row, args.target);
+					   const std::string name(row->name.get());
+				   name.starts_with(RULE_PREFIX) ? chooseRulePart(name, args.target) : editSetting(*row, args.target);
 				   }
 			   });
 		action("customise.toggle_setting",
@@ -253,6 +369,10 @@ namespace UI
 		f.field("catalogue_open", m_catalogueOpen, "1 while the widget pool is open");
 		f.list("settings", m_settings, "The selected widget's settings");
 		f.field("settings_open", m_settingsOpen, "1 while the selected widget's settings are open");
+		f.list("rule", m_ruleRows, "The parts of the selected widget's rule, as rows of settings");
+		f.field("rule_open", m_ruleOpen, "1 while the selected widget's rule is open");
+		f.field("has_rule", m_hasRule, "1 if the selected widget has a rule, else 0");
+		f.field("rule_problem", m_ruleProblem, "Why the rule can't be used yet, translated; empty if it can");
 		f.field("can_save", m_canSave, "1 if layouts can be saved (not in safe mode), else 0");
 		f.field("save_open", m_saveOpen, "1 while asking for a name to save the layouts as");
 		f.field("save_name", m_saveName, "The name typed so far");
@@ -270,8 +390,10 @@ namespace UI
 		}
 		// The pool and the settings are for what was selected: selecting something else (a widget tapped beside the
 		// dialog, in the sidebar or status bar) closes them, as tapping outside a dialog does
-		else if ((m_settingsOpen.get() != 0 || m_catalogueOpen.get() != 0) && editor().selection() != m_openedFor)
+		else if ((m_settingsOpen.get() != 0 || m_catalogueOpen.get() != 0 || m_ruleOpen.get() != 0) &&
+				 editor().selection() != m_openedFor)
 		{
+			closeRule();
 			m_settingsOpen.set(0);
 			m_catalogueOpen.set(0);
 		}
@@ -388,8 +510,137 @@ namespace UI
 		}
 	}
 
+	void CustomisePresenter::openRule()
+	{
+		const Xml::LayoutItem* item = editor().selectedItem();
+		if (item == nullptr || !editor().canRule())
+		{
+			return;
+		}
+		m_rule = item->rules.empty() ? Xml::WidgetRule{.value = "", .test = "eq", .to = "", .then = "hide"}
+									 : item->rules.front();
+		// What the values are listed from: the screen may not be showing all of it
+		if (!m_ruleWant)
+		{
+			m_ruleWant = OM::Tree::get().want({"state", "heat", "fans", "sensors", "move"});
+		}
+		m_settingsOpen.set(0);
+		showRule();
+		m_openedFor = editor().selection();
+		m_ruleOpen.set(1);
+	}
+
+	void CustomisePresenter::showRule()
+	{
+		const Xml::LayoutItem* item = editor().selectedItem();
+		m_hasRule.set(item != nullptr && !item->rules.empty() ? 1 : 0);
+
+		struct Part
+		{
+			const char* name;
+			std::string title;
+			const char* control;
+			std::string value;
+		};
+		const auto comparisons = ruleComparisons(m_rule.value);
+		const std::string choose = _("customise.rule_choose");
+		const std::vector<Part> parts{
+			{"rule.value",
+			 _("customise.rule_value"),
+			 "button",
+			 m_rule.value.empty() ? choose : titleOf(ruleValues(), m_rule.value)},
+			{"rule.path", _("customise.rule_path"), "text", m_rule.value},
+			{"rule.test", _("customise.rule_test"), "button", titleOf(ruleTests(), m_rule.test)},
+			{"rule.to",
+			 _("customise.rule_to"),
+			 comparisons.empty() ? "text" : "button",
+			 m_rule.to.empty() && !comparisons.empty() ? choose : titleOf(comparisons, m_rule.to)},
+			{"rule.then", _("customise.rule_then"), "button", titleOf(ruleEffects(), m_rule.then)},
+		};
+		m_ruleRows.sync(parts.size(),
+						[&parts](SettingRow& row, size_t index)
+						{
+							const Part& part = parts[index];
+							row.name.set(part.name);
+							row.title.set(part.title);
+							row.kind.set("text");
+							row.control.set(part.control);
+							row.value.set(part.value);
+							row.on.set(0);
+						});
+	}
+
+	void CustomisePresenter::setRulePart(const std::string& name, const std::string& value)
+	{
+		if (m_ruleOpen.get() == 0)
+		{
+			return;
+		}
+		if (name == "rule.value" || name == "rule.path")
+		{
+			if (value != m_rule.value)
+			{
+				m_rule.value = value;
+				m_rule.to.clear(); // What it was compared with belongs to the value before
+			}
+		}
+		else if (name == "rule.test")
+		{
+			m_rule.test = value;
+		}
+		else if (name == "rule.to")
+		{
+			m_rule.to = value;
+		}
+		else
+		{
+			m_rule.then = value;
+		}
+		// Given to the widget once it says everything: until then the widget keeps what it had
+		const bool complete = !m_rule.value.empty() && !m_rule.to.empty();
+		m_ruleProblem.set(complete && !editor().setRule(m_rule) ? _("customise.rule_problem") : "");
+		showRule();
+	}
+
+	void CustomisePresenter::chooseRulePart(const std::string& name, lv_obj_t* asker)
+	{
+		std::vector<Xml::Prompts::Choice> choices = name == "rule.value"	 ? ruleValues()
+													: name == "rule.test" ? ruleTests()
+													: name == "rule.to"	 ? ruleComparisons(m_rule.value)
+																		  : ruleEffects();
+		const std::string current = name == "rule.value"  ? m_rule.value
+									: name == "rule.test" ? m_rule.test
+									: name == "rule.to"	  ? m_rule.to
+														  : m_rule.then;
+		const std::string title = name == "rule.value"	? _("customise.rule_value")
+								  : name == "rule.test" ? _("customise.rule_test")
+								  : name == "rule.to"	? _("customise.rule_to")
+														: _("customise.rule_then");
+		Xml::Prompts::askChoice({.title = title,
+								 .choices = std::move(choices),
+								 .chosen = current,
+								 .onChoose = [this, name](const std::string& chosen) { setRulePart(name, chosen); },
+								 .asker = asker});
+	}
+
+	void CustomisePresenter::closeRule()
+	{
+		m_ruleOpen.set(0);
+		m_ruleProblem.set("");
+		if (m_ruleWant)
+		{
+			OM::Tree::get().unwant(*m_ruleWant);
+			m_ruleWant.reset();
+		}
+	}
+
 	void CustomisePresenter::setSetting(const std::string& name, const nlohmann::json& value)
 	{
+		if (name.starts_with(RULE_PREFIX))
+		{
+			setRulePart(name, value.is_string() ? value.get<std::string>() : value.dump());
+			return;
+		}
 		editor().setSetting(name, value);
 		showSettings();
 	}
@@ -400,6 +651,7 @@ namespace UI
 		m_loadOpen.set(0);
 		m_catalogueOpen.set(0);
 		m_settingsOpen.set(0);
+		closeRule();
 	}
 
 	void CustomisePresenter::askSaveName()

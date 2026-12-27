@@ -47,7 +47,7 @@
 				<style name="row"/>
 				<bind_style_if name="column" cond="size.portrait"/>
 				<!-- Out of the way while any of its dialogs is open -->
-				<bind_flag_if cond="presenter.catalogue_open eq 1 or presenter.settings_open eq 1 or presenter.save_open eq 1 or presenter.load_open eq 1"
+				<bind_flag_if cond="presenter.catalogue_open eq 1 or presenter.settings_open eq 1 or presenter.save_open eq 1 or presenter.load_open eq 1 or presenter.rule_open eq 1"
 							  flag="hidden"/>
 				<!-- The grip: dragging it moves the bar -->
 				<ds_move_handle name="grip" width="content" height="content" style_pad_all="0">
@@ -129,6 +129,33 @@
 			<ds_list name="list" list="presenter.settings" item="customise_setting" width="100%" height="content"
 					 flex_flow="column" style_pad_row="0"/>
 			<ds_dialog_footer name="footer">
+				<ds_button name="rule" translation_tag="tr.customise.rule">
+					<style name="dialog_button"/>
+					<action trigger="clicked" name="presenter.customise.rule"/>
+				</ds_button>
+				<ds_button name="done" translation_tag="tr.customise.done">
+					<style name="dialog_button"/>
+					<style name="action_btn"/>
+					<action trigger="clicked" name="actions.dialog.close"/>
+				</ds_button>
+			</ds_dialog_footer>
+		</ds_dialog>
+
+		<!-- The selected widget's rule: when to hide or mark it. Its parts are rows like settings. -->
+		<ds_dialog name="rule_dialog" bind_open="presenter.rule_open" title_tag="tr.customise.rule"
+				   flex_flow="column">
+			<ds_list name="list" list="presenter.rule" item="customise_setting" width="100%" height="content"
+					 flex_flow="column" style_pad_row="0"/>
+			<lv_label name="problem" bind_text="presenter.rule_problem" width="100%" long_mode="wrap">
+				<style name="text_warning"/>
+				<bind_flag_if_eq subject="presenter.rule_problem" flag="hidden" ref_value=""/>
+			</lv_label>
+			<ds_dialog_footer name="footer">
+				<ds_button name="remove_rule" translation_tag="tr.customise.rule_remove">
+					<style name="dialog_button"/>
+					<bind_flag_if_eq subject="presenter.has_rule" flag="hidden" ref_value="0"/>
+					<action trigger="clicked" name="presenter.customise.remove_rule"/>
+				</ds_button>
 				<ds_button name="done" translation_tag="tr.customise.done">
 					<style name="dialog_button"/>
 					<style name="action_btn"/>

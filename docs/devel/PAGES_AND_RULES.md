@@ -1,6 +1,6 @@
 # User pages and widget rules (plan)
 
-A plan for steps 6 and 7 of [the plugin plan](PLUGIN_PLAN.md): pages the user makes, and widgets that hide or stand out according to the printer's state. They are what a screen version of [Flexible Layouts](https://github.com/jaysuk/Flexible-Layouts) needs from DuetScreen itself. Nothing here is built. Both change the XML UI's public files, so they need the maintainer's agreement before going upstream.
+A plan for steps 6 and 7 of [the plugin plan](PLUGIN_PLAN.md): pages the user makes, and widgets that hide or stand out according to the printer's state. They are what a screen version of [Flexible Layouts](https://github.com/jaysuk/Flexible-Layouts) needs from DuetScreen itself. Step 7 is built, on `feat/widget-rules`, and has not run on a screen; step 6 is not built. Both change the XML UI's public files, so they need the maintainer's agreement before going upstream.
 
 ## Order
 
@@ -12,7 +12,7 @@ Before either, try the plugin build on a screen. Both steps add to what has not 
 
 ### What the user gets
 
-In *Customise*, a selected widget gets a **Rules** button. A rule reads "when *value* *is / is not / is above / is below* *something*, *hide the widget / mark it as a warning / mark it as an error*". The first version allows one rule per widget. A rule can't hide a locked widget, so the E-stop and Settings stay on screen.
+In *Customise*, a selected widget's **Settings** dialog has a **Rule** button, rather than a toolbar button, so that the toolbar, already ten buttons wide, does not grow. A rule reads "when *value* *is / is not / is above / is below* *something*, *hide the widget / mark it as a warning / mark it as an error*". The first version allows one rule per widget. A rule can't hide a locked widget, so the E-stop and Settings stay on screen.
 
 ### Format
 

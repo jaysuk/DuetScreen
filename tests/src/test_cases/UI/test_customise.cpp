@@ -582,6 +582,44 @@ TEST_F(TestCustomiseHome, SettingsAreChangedInTheirDialogs)
 	EXPECT_STREQ(lv_label_get_text(lv_obj_get_child(lv_obj_find_by_name(dialog, "value"), -1)), "5 min");
 }
 
+TEST_F(TestCustomiseHome, ARuleIsMadeAndRemovedByTouch)
+{
+	start();
+	tap(middleOf(placed("dashboard", "temperature_graph")));
+	tapToolbar("configure");
+	TestDialogs::tap("rule");
+	update();
+	lv_obj_t* dialog = TestDialogs::shownNamed("rule_dialog");
+	ASSERT_NE(dialog, nullptr);
+	const auto row = [dialog](int index)
+	{ return lv_obj_get_child(lv_obj_find_by_name(dialog, "list"), index); };
+	const auto choose = [&row](int index, int option)
+	{
+		lv_obj_send_event(lv_obj_find_by_name(row(index), "value"), LV_EVENT_CLICKED, nullptr);
+		update();
+		lv_obj_t* choices = TestDialogs::shownNamed("dialog_choice");
+		ASSERT_NE(choices, nullptr);
+		tap(middleOf(lv_obj_get_child(lv_obj_find_by_name(choices, "list"), option)));
+		update();
+	};
+
+	choose(0, 0); // The printer's status
+	EXPECT_TRUE(draftItem("dashboard", "temperature_graph")->rules.empty()) << "nothing to compare with yet";
+	choose(3, 3); // Printing
+	EXPECT_EQUAL_SCREENSHOT("customise/rule.png")
+	const std::vector<UI::Xml::WidgetRule> rules{
+		{.value = "state.status", .test = "eq", .to = "processing", .then = "hide"}};
+	EXPECT_EQ(draftItem("dashboard", "temperature_graph")->rules, rules);
+	choose(4, 1); // A warning
+	ASSERT_EQ(draftItem("dashboard", "temperature_graph")->rules.size(), 1u);
+	EXPECT_EQ(draftItem("dashboard", "temperature_graph")->rules.front().then, "warning");
+
+	TestDialogs::tap("remove_rule");
+	update();
+	EXPECT_TRUE(draftItem("dashboard", "temperature_graph")->rules.empty());
+	EXPECT_EQ(TestDialogs::shown(), nullptr);
+}
+
 TEST_F(TestCustomiseHome, SelectingAnotherWidgetClosesTheSettingsAndTheirKeyboard)
 {
 	auto& editor = UI::Xml::LayoutEditor::get();

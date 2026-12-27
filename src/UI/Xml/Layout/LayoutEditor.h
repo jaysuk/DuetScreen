@@ -92,7 +92,7 @@ namespace UI::Xml
 		/** Whether the selected item can be removed: it isn't locked */
 		bool canRemove() const;
 
-		/** Whether the selected item has settings the user can change: its widget has some, and it isn't locked */
+		/** Whether the selected item's settings and rule can be changed: it isn't locked */
 		bool canConfigure() const;
 
 		/** The slot add() adds to: the selected one, else the first free slot, else the first slot; empty if none */

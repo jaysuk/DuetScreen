@@ -782,7 +782,8 @@ TEST_F(TestLayoutEditor, SettingsTakeOnlyTheirValues)
 	EXPECT_EQ(shown("dashboard", "fan").settings["fan"], 3);
 
 	editor().select("dashboard", "graph");
-	EXPECT_FALSE(editor().canConfigure()); // It has none
+	EXPECT_TRUE(editor().canConfigure()); // It has no settings, but can have a rule
+	EXPECT_FALSE(editor().setSetting("fan", 1));
 }
 
 TEST_F(TestLayoutEditor, UndoGoesBackOneChangeAndADragIsOne)

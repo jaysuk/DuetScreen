@@ -132,8 +132,7 @@ namespace UI::Xml
 	bool LayoutEditor::canConfigure() const
 	{
 		const LayoutItem* item = selectedItem();
-		const WidgetDef* widget = item ? WidgetCatalogue::find(item->widget) : nullptr;
-		return widget != nullptr && !item->locked && !widget->settings.empty();
+		return item != nullptr && !item->locked; // Its settings, and its rule
 	}
 
 	std::string LayoutEditor::targetSlot() const
@@ -305,7 +304,8 @@ namespace UI::Xml
 			return false;
 		}
 		LayoutItem* item = m_drafts.at(m_selection.slot).find(m_selection.item);
-		const SettingDef* setting = WidgetCatalogue::find(item->widget)->setting(name);
+		const WidgetDef* widget = WidgetCatalogue::find(item->widget);
+		const SettingDef* setting = widget ? widget->setting(name) : nullptr;
 		const auto accepted = setting ? setting->accept(value) : std::nullopt;
 		if (!accepted)
 		{

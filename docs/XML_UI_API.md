@@ -949,6 +949,10 @@ Used by `customise`.
 | `presenter.catalogue_open` | int | 1 while the widget pool is open |
 | `presenter.settings` | list | The selected widget's settings |
 | `presenter.settings_open` | int | 1 while the selected widget's settings are open |
+| `presenter.rule` | list | The parts of the selected widget's rule, as rows of settings |
+| `presenter.rule_open` | int | 1 while the selected widget's rule is open |
+| `presenter.has_rule` | int | 1 if the selected widget has a rule, else 0 |
+| `presenter.rule_problem` | text | Why the rule can't be used yet, translated; empty if it can |
 | `presenter.can_save` | int | 1 if layouts can be saved (not in safe mode), else 0 |
 | `presenter.save_open` | int | 1 while asking for a name to save the layouts as |
 | `presenter.save_name` | text | The name typed so far |
@@ -987,6 +991,18 @@ Each row of `presenter.settings`:
 | `row.value` | text | Its value as shown, e.g. "Fan 1" |
 | `row.on` | int | For a bool, 1 when on, else 0 |
 
+Each row of `presenter.rule`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.name` | text | The setting's name |
+| `row.title` | text | Its name as shown, translated |
+| `row.kind` | text | How it is chosen: int, bool, text, choice or row |
+| `row.control` | text | What changes it: `button` (showing the value; it opens the number pad or the values), `switch` or `text` (typed in place) |
+| `row.value` | text | Its value as shown, e.g. "Fan 1" |
+| `row.on` | int | For a bool, 1 when on, else 0 |
+
 Each row of `presenter.saved`:
 
 | Name | Type | Description |
@@ -1005,7 +1021,9 @@ Each row of `presenter.saved`:
 | `presenter.customise.load` | List the saved layouts, to load one |
 | `presenter.customise.load_saved` | Show the saved layout of the row, as one change, and close the list |
 | `presenter.customise.remove` | Remove the selected widget |
+| `presenter.customise.remove_rule` | Take the selected widget's rule away, and close it |
 | `presenter.customise.reset` | Put the selected widget's slot (else the dashboard) back as it was before any customising |
+| `presenter.customise.rule` | Show the selected widget's rule, in place of its settings |
 | `presenter.customise.save` | Ask for a name, to save every slot's layout as it is now under it |
 | `presenter.customise.save_name` | The name being typed changed (the text area's text) |
 | `presenter.customise.save_ok` | Save under the name typed |

@@ -22,6 +22,7 @@
 #include "UI/Xml/Binding/Subjects.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/View/XmlPresenter.h"
+#include <optional>
 #include <string>
 
 namespace UI
@@ -100,6 +101,21 @@ namespace UI
 		/** Fill the settings dialog with the selected widget's settings */
 		void showSettings();
 
+		/** Open the selected widget's rule, in place of its settings */
+		void openRule();
+
+		/** Fill the rule dialog with the rule being made */
+		void showRule();
+
+		/** Change part `name` of the rule being made, e.g. "rule.test", and give it to the widget once it can be used */
+		void setRulePart(const std::string& name, const std::string& value);
+
+		/** Choose part `name` of the rule from its values, on a prompt that goes with `asker` */
+		void chooseRulePart(const std::string& name, lv_obj_t* asker);
+
+		/** Close the rule dialog, and stop asking the printer for what its values are listed from */
+		void closeRule();
+
 		/** Change setting `row` on a prompt that goes with `asker` (its row): a number pad or a choice of values */
 		void editSetting(const SettingRow& row, lv_obj_t* asker);
 
@@ -132,6 +148,12 @@ namespace UI
 		Xml::IntSubject m_catalogueOpen;				 // 1 while the widget pool is open
 		Xml::List<SettingRow> m_settings;				 // The selected widget's settings
 		Xml::IntSubject m_settingsOpen;					 // 1 while its settings are open
+		Xml::WidgetRule m_rule;							 // The rule being made
+		std::optional<size_t> m_ruleWant;				 // What OM::Tree::want() gave while the rule dialog is open
+		Xml::List<SettingRow> m_ruleRows;				 // The parts of the rule
+		Xml::IntSubject m_ruleOpen;						 // 1 while the rule dialog is open
+		Xml::IntSubject m_hasRule;						 // 1 if the selected widget has a rule
+		Xml::StringSubject<128> m_ruleProblem;			 // Why the rule can't be used yet; empty if it can
 		Xml::IntSubject m_canSave;						 // 1 if layouts can be saved (not in safe mode)
 		Xml::IntSubject m_saveOpen;						 // 1 while asking for a name to save as
 		Xml::StringSubject<40> m_saveName;				 // The name typed so far
