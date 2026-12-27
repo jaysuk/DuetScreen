@@ -35,6 +35,8 @@ From [AGENTS.md](../../AGENTS.md): framework changes are agreed with the maintai
 
 ## Part 2: what Flexible Layouts needs from DuetScreen
 
+Planned in detail in [User pages and widget rules](PAGES_AND_RULES.md), which builds step 7 before step 6.
+
 | Step | Work | Notes | Size |
 | --- | --- | --- | --- |
 | 6. Pages | Pages listed in layout files and not fixed in `home.xml`; create, name, reorder and delete them under *Customise*; plugins can add one | The hardest step: home screen, sidebar buttons, navigation and saved layouts all assume a fixed set. Needs its own design first | Large |
