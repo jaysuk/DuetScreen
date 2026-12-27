@@ -283,15 +283,13 @@ namespace UI::Xml
 		return s_paths.plugins;
 	}
 
-	void loadInstalledPlugin(const std::string& id, bool fresh)
+	void loadInstalledPlugin(const std::string& id)
 	{
 		UI_LOCK();
+		// An update leaves the buttons of the pages it already had as the user has them
+		const std::vector<std::string> had = PageButtons::pagesOf(id);
 		reload();
-		// Only then: an update leaves the buttons as the user has them
-		if (fresh)
-		{
-			PageButtons::addForPlugin(id);
-		}
+		PageButtons::addForPlugin(id, had);
 	}
 
 	std::string commitPlugin(const std::filesystem::path& staged)

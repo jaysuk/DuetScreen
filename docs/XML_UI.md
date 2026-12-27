@@ -177,7 +177,7 @@ A **plugin** is a bundle in its own folder, `/boot/ui-plugins/<id>/` on the scre
 
 A plugin can still send any G-code, so trust it as you would a macro from the same author.
 
-Installing a plugin gives each of its pages a sidebar **Page button**, while there are fewer than three; removing it takes them away. The user can also add one and point it at a page, and a page is opened by any button of the plugin's with `actions.navigation.open` and the page's slot. The user can change it and *Reset* it. Turning the plugin off or removing it takes the page away; the user's changes stay on the card, for when it is back.
+Installing or turning on a plugin gives each of its pages a sidebar **Page button**, while there are fewer than three, and so does an update for the pages it adds; removing it or turning it off takes them away. The user can also add one and point it at a page, and a page is opened by any button of the plugin's with `actions.navigation.open` and the page's slot. The user can change it and *Reset* it. Turning the plugin off or removing it takes the page away; the user's changes stay on the card, for when it is back.
 
 To install one from a USB drive, pack its folder's contents, `manifest.json` at the top, as `<id>-<version>.dsplugin` (a `.tar.gz`, at most 16 MiB and 500 files, no links), tap it under **Files → USB drive** and choose **Install plugin**. The manifest can give `name`, `version`, `author` and `description` for the dialog to show. It is unpacked aside and renamed into place, so a failed or interrupted install leaves the version there before.
 

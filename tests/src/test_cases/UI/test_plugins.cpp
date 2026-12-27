@@ -7,6 +7,8 @@
 
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/Layout/PageButtons.h"
+#include "UI/Xml/Data/PluginsSource.h"
+#include "UI/Xml/Data/DataSources.h"
 #include "UI/Styles/Theme.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "test_utils/UiTestSuite.h"
@@ -262,20 +264,30 @@ TEST_F(TestPlugins, AFilePatternMayNotLeaveThePlugin)
 	expectRefused("outside the plugin");
 }
 
-TEST_F(TestPlugins, ANewPluginsPageGetsASidebarButtonWhichGoesWithIt)
+TEST_F(TestPlugins, APluginsPagesGetSidebarButtonsWhichGoWhileItIsOff)
 {
 	using namespace UI::Xml;
+	const auto hasButton = [](const char* page) { return PageButtons::has(*Layouts::find("sidebar"), page); };
+	restart();
 	manifest("demo", R"("layouts": ["layouts/*.json"])");
 	write(plugin("layouts/main.json"), pageFile("demo_main"));
-	restart();
-	const auto hasButton = [] { return PageButtons::has(*Layouts::find("sidebar"), "demo_main"); };
-	EXPECT_FALSE(hasButton());
+	loadInstalledPlugin("demo");
+	EXPECT_TRUE(hasButton("demo_main"));
 
-	loadInstalledPlugin("demo", false); // An update
-	EXPECT_FALSE(hasButton());
-	loadInstalledPlugin("demo", true);
-	EXPECT_TRUE(hasButton());
-
+	// An update gives only its new page a button
 	PageButtons::removeForPlugin("demo");
-	EXPECT_FALSE(hasButton());
+	write(plugin("layouts/more.json"), pageFile("demo_more"));
+	loadInstalledPlugin("demo");
+	EXPECT_FALSE(hasButton("demo_main")) << "taken away by the user";
+	EXPECT_TRUE(hasButton("demo_more"));
+
+	auto* plugins = DataSources::find<PluginsSource>();
+	ASSERT_NE(plugins, nullptr);
+	plugins->toggle("demo");
+	runTimers();
+	EXPECT_FALSE(hasButton("demo_more"));
+	plugins->toggle("demo");
+	runTimers();
+	EXPECT_TRUE(hasButton("demo_main"));
+	EXPECT_TRUE(hasButton("demo_more"));
 }

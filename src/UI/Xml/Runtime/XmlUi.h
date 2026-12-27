@@ -80,10 +80,10 @@ namespace UI::Xml
 	std::string commitPlugin(const std::filesystem::path& staged);
 
 	/**
-	 * reload() to bring in a plugin just installed
-	 * @param fresh Whether it wasn't installed before: its pages then get sidebar buttons, as far as there is room
+	 * reload() to bring in a plugin just installed, updated or turned on, giving sidebar buttons to the pages it has now
+	 * and hadn't before, as far as there is room
 	 */
-	void loadInstalledPlugin(const std::string& id, bool fresh);
+	void loadInstalledPlugin(const std::string& id);
 
 	/** Problems found by the last load */
 	const std::vector<LoadIssue>& getIssues();

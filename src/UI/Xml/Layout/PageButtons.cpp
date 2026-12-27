@@ -68,7 +68,14 @@ namespace UI::Xml::PageButtons
 			   (slot == id || (slot.starts_with(id) && slot.substr(id.size()).starts_with('_')));
 	}
 
-	void addForPlugin(std::string_view id)
+	std::vector<std::string> pagesOf(std::string_view id)
+	{
+		std::vector<std::string> pages = Layouts::pages();
+		std::erase_if(pages, [id](const std::string& slot) { return !belongsTo(slot, id); });
+		return pages;
+	}
+
+	void addForPlugin(std::string_view id, const std::vector<std::string>& except)
 	{
 		const Layout* saved = Layouts::saved(SIDEBAR);
 		if (saved == nullptr)
@@ -77,9 +84,9 @@ namespace UI::Xml::PageButtons
 		}
 		Layout sidebar = *saved;
 		bool changed = false;
-		for (const auto& slot : Layouts::pages())
+		for (const auto& slot : pagesOf(id))
 		{
-			if (belongsTo(slot, id))
+			if (std::find(except.begin(), except.end(), slot) == except.end())
 			{
 				changed |= add(sidebar, slot);
 			}

@@ -23,6 +23,18 @@ namespace UI::Xml
 			lv_async_call([](void*) { reload(); }, nullptr);
 		}
 
+		/** As reloadLater(), with sidebar buttons for the pages of plugin `id`, just turned on */
+		void loadLater(const std::string& id)
+		{
+			lv_async_call(
+				[](void* data)
+				{
+					const std::unique_ptr<std::string> plugin(static_cast<std::string*>(data));
+					loadInstalledPlugin(*plugin);
+				},
+				new std::string(id));
+		}
+
 		/** Tell the user `text`; from any thread */
 		void tell(ResponseType type, std::string text)
 		{
@@ -94,8 +106,18 @@ namespace UI::Xml
 			if (!PluginPackage::setDisabled(pluginsFolder(), id, !disabled))
 			{
 				LOG_WARN("Couldn't turn plugin {:s} {:s}", id, disabled ? "on" : "off");
+				reloadLater();
 			}
-			reloadLater();
+			else if (disabled)
+			{
+				loadLater(id);
+			}
+			else
+			{
+				// Its pages go with it, so their buttons would open nothing
+				PageButtons::removeForPlugin(id);
+				reloadLater();
+			}
 		}
 		update();
 	}

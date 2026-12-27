@@ -10,6 +10,7 @@
 #include "Layout.h"
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace UI::Xml::PageButtons
 {
@@ -40,8 +41,11 @@ namespace UI::Xml::PageButtons
 	/** Whether `slot` is a page of plugin `id`: `<id>`, or starting with `<id>_` */
 	bool belongsTo(std::string_view slot, std::string_view id);
 
-	/** Give each page of plugin `id` a button in the saved sidebar, as far as there is room */
-	void addForPlugin(std::string_view id);
+	/** The slots of the pages plugin `id` has loaded */
+	std::vector<std::string> pagesOf(std::string_view id);
+
+	/** Give each page of plugin `id` but those in `except` a button in the saved sidebar, as far as there is room */
+	void addForPlugin(std::string_view id, const std::vector<std::string>& except = {});
 
 	/** Take the buttons of plugin `id`'s pages out of the saved sidebar */
 	void removeForPlugin(std::string_view id);
