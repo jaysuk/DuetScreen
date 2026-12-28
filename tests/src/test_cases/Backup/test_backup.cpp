@@ -205,6 +205,23 @@ TEST_F(TestBackup, ABackupCanOnlyWriteLayoutsAndScreenSettings)
 	EXPECT_FALSE(Backup::ScreenBackup::restore(Backup::ZipStore::write({{"manifest.json", "{}"}}), user));
 }
 
+TEST_F(TestBackup, ARestoreThatFailsLeavesTheLayoutsThere)
+{
+	const fs::path user = m_dir / "ui";
+	writeFile(user / "local" / "manifest.json", "{\"mine\":0}");
+	writeFile(user / "local" / "layouts" / "sidebar.json", "{\"mine\":1}");
+	// "saved" is a file here, so what goes in that folder can't be written
+	writeFile(user / "saved", "");
+	const std::string zip =
+		Backup::ZipStore::write({{"manifest.json", R"({"kind":"duetscreen-screen-backup","format":1})"},
+								 {"settings.json", "{}"},
+								 {"local/layouts/dashboard.json", "{}"},
+								 {"saved/Milling.json", "{}"}});
+	EXPECT_FALSE(Backup::ScreenBackup::restore(zip, user));
+	EXPECT_EQ(readFile(user / "local" / "manifest.json"), "{\"mine\":0}");
+	EXPECT_EQ(readFile(user / "local" / "layouts" / "sidebar.json"), "{\"mine\":1}");
+}
+
 TEST_F(TestBackup, TheServiceSignsInListsKeepsAndReturnsScreenBackups)
 {
 	Service service;

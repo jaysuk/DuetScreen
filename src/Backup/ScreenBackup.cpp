@@ -13,6 +13,7 @@
 #include <array>
 #include <fstream>
 #include <nlohmann/json.hpp>
+#include <set>
 #include <sstream>
 
 namespace fs = std::filesystem;
@@ -119,15 +120,37 @@ namespace Backup::ScreenBackup
 			return std::unexpected("not a screen backup this firmware reads");
 		}
 
-		// The layouts made on the screen become the backup's, so those it doesn't have go
+		// The layouts made on the screen become the backup's, so those it doesn't have go: only once all of the
+		// backup's are written, so that a full or failing card loses none
 		std::string error;
-		if (!UI::Xml::Layouts::removeSafely(userDir / UI::Xml::Layouts::LOCAL_BUNDLE, error))
-		{
-			return std::unexpected(error);
-		}
+		std::set<fs::path> written;
 		for (const auto& entry : *entries)
 		{
-			if (isBackedUp(entry.name) && !UI::Xml::Layouts::writeSafely(userDir / entry.name, entry.data, error))
+			if (!isBackedUp(entry.name))
+			{
+				continue;
+			}
+			const fs::path file = (userDir / entry.name).lexically_normal();
+			if (!UI::Xml::Layouts::writeSafely(file, entry.data, error))
+			{
+				return std::unexpected(error);
+			}
+			written.insert(file);
+		}
+		std::vector<fs::path> extra;
+		std::error_code ec;
+		for (fs::recursive_directory_iterator it(userDir / UI::Xml::Layouts::LOCAL_BUNDLE, ec), end; !ec && it != end;
+			 it.increment(ec))
+		{
+			std::error_code look;
+			if (!it->is_directory(look) && !written.contains(it->path().lexically_normal()))
+			{
+				extra.push_back(it->path());
+			}
+		}
+		for (const fs::path& file : extra)
+		{
+			if (!UI::Xml::Layouts::removeSafely(file, error))
 			{
 				return std::unexpected(error);
 			}
