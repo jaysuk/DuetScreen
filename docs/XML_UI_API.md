@@ -118,6 +118,8 @@ From [AxesSource.cpp](../src/UI/Xml/Data/AxesSource.cpp).
 | `source.axes.others_index` | int | The index in `others` of the axis chosen to be jogged, or -1 |
 | `source.axes.homing_open` | int | 1 while the shared homing dialog is open (actions.move.open_homing) |
 | `source.axes.work_zero_open` | int | 1 while the shared work zero dialog is open (actions.move.open_work_zero) |
+| `source.axes.offsets` | list | Every visible axis with its offset in each workplace, for the offsets table (actions.move.edit_offset) |
+| `source.axes.offsets_open` | int | 1 while the shared workplace offsets dialog is open (actions.move.open_offsets) |
 | `source.axes.other.homed` | int | 1 when homed |
 | `source.axes.other.jog_usable` | int | 1 if the axis can be jogged or set (homed, or moves before homing allowed) |
 | `source.axes.other.forward_usable` | int | 1 if its forward arrow, pointing up (right for X), can jog the axis: as jog_usable, but 0 at the end it jogs towards while the printer keeps axes within their limits (M564 S1) |
@@ -154,6 +156,23 @@ Each row of `source.axes.others`:
 | `row.reversed` | int | 1 if its arrows are swapped: forward (up, or right for X) jogs it backwards (actions.move.reverse_jog) |
 | `row.directions` | text | The ways its forward arrow can jog it, one per line, e.g. "X+" and "X−", for a <ds_choice> of `reversed` (actions.move.reverse_jog) |
 | `row.direction_hint` | text | Which its forward arrow is, translated, for the hint of a choice of `directions`: "What the up arrow jogs", or the right arrow for X |
+
+Each row of `source.axes.offsets`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.letter` | text | Axis letter, e.g. "X" |
+| `row.v1` | text | The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees for a rotary axis |
+| `row.v2` | text | The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees for a rotary axis |
+| `row.v3` | text | The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees for a rotary axis |
+| `row.v4` | text | The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees for a rotary axis |
+| `row.v5` | text | The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees for a rotary axis |
+| `row.v6` | text | The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees for a rotary axis |
+| `row.v7` | text | The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees for a rotary axis |
+| `row.v8` | text | The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees for a rotary axis |
+| `row.v9` | text | The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees for a rotary axis |
+| `row.editable` | int | 1 while an offset can be changed: connected, and no job or move under way |
 
 ### babystep
 
@@ -942,9 +961,11 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.job.resume` | Resume the paused job. Offered to users for their widgets' action settings, as `tr.actions.job_resume`. | [JobActions.cpp](../src/UI/Presenters/Dashboard/JobActions.cpp) |
 | `actions.move.choose_axis` | Choose the axis other than X, Y and Z that is jogged: raise it from a row of `source.axes.others`, or `arg` is its letter, or without either from a <ds_choice> of `source.axes.others_options` (the index picked) | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.disable_motors` | Disable the motors (M18): one axis' if `arg` is its letter alone or it is raised from a row of `source.axes.all` or `others`; all of them for any other `arg`, e.g. none or `all`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_disable_motors`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.edit_offset` | Set an offset: the axis of its column, a row of `source.axes.offsets`, in workplace `arg`, 1-9 (G10 L2). Asks for the number. Offered to users for their widgets' action settings, as `tr.actions.move_edit_offset`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.home` | Home: `arg` is `X`, `Y`, `Z`, `XY` or `all`, or raise it from a row of `source.axes.all` or `others`. Asks first if confirmations are on. Offered to users for their widgets' action settings, as `tr.actions.move_home`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.jog` | Jog by the chosen distance at the chosen speed (source.jog). `arg` is the axis and the way, `X+`, `Z-`, …, or the arrow pressed, `Y forward` (pointing up, or right for X) or `Y backward`, which jogs the way its `source.axes.<axis>.forward_sign` or `backward_sign` says; `other…` for the axis chosen from source.axes.others; from a row of `source.axes.all` or `others`, just the way or the arrow. Offered to users for their widgets' action settings, as `tr.actions.move_jog`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.open_homing` | Open the shared homing dialog: home all, each axis, motors off. Offered to users for their widgets' action settings, as `tr.actions.move_open_homing`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
+| `actions.move.open_offsets` | Open the shared workplace offsets dialog, for a CNC: each axis' offset in every workplace. Offered to users for their widgets' action settings, as `tr.actions.move_open_offsets`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.open_work_zero` | Open the shared work zero dialog, for a CNC: the workplace in use, and zeroing axes. Offered to users for their widgets' action settings, as `tr.actions.move_open_work_zero`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.reverse_jog` | Swap an axis' arrows, so forward (up, or right for X) jogs it backwards, or put them back: from a <ds_choice> of its `directions` in a row of `source.axes.all` or `others`, the index picked (1 swaps them). Kept as a setting of the screen. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
 | `actions.move.set_position` | Ask for a position and move there, offering to home the axis (on a delta, every axis) and turn its motors off too (only they until it can move). `arg` is the axis letter, or raise it from a row of `source.axes.all` or `others`. | [MoveActions.cpp](../src/UI/Presenters/Control/Move/MoveActions.cpp) |
@@ -1084,6 +1105,12 @@ Each row of `presenter.rule`:
 | `row.on` | int | For a bool, 1 when on, else 0 |
 
 Each row of `presenter.saved`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.name` | text | The saved layout's name |
+
 
 | Name | Type | Description |
 | --- | --- | --- |
@@ -3204,6 +3231,18 @@ At its smallest, 458×278 px:
 
 ![object_cancel at its smallest](../tests/ref_imgs/xml_ui_api/widgets/object_cancel_smallest.png)
 
+#### offsets
+
+**Workplace offsets**: Every axis' offset in G54 to G59.3
+
+In CNC; placed in `dashboard`; component `dashboard_offsets` ([offsets.json](../assets/ui/widgets/cnc/offsets.json)). In a free layout it is 456×384 px, and at least 364×240 px.
+
+![offsets](../tests/ref_imgs/xml_ui_api/widgets/offsets.png)
+
+At its smallest, 364×240 px:
+
+![offsets at its smallest](../tests/ref_imgs/xml_ui_api/widgets/offsets_smallest.png)
+
 #### page_button
 
 **Page button**: Opens a page you added
@@ -3670,11 +3709,11 @@ At its smallest, 240×130 px:
 
 **Work zero**: The workplace in use, and zeroing its axes
 
-In CNC; placed in `dashboard`; component `dashboard_work_zero` ([work_zero.json](../assets/ui/widgets/cnc/work_zero.json)). In a free layout it is 456×278 px, and at least 364×240 px.
+In CNC; placed in `dashboard`; component `dashboard_work_zero` ([work_zero.json](../assets/ui/widgets/cnc/work_zero.json)). In a free layout it is 456×392 px, and at least 364×356 px.
 
 ![work_zero](../tests/ref_imgs/xml_ui_api/widgets/work_zero.png)
 
-At its smallest, 364×240 px:
+At its smallest, 364×356 px:
 
 ![work_zero at its smallest](../tests/ref_imgs/xml_ui_api/widgets/work_zero_smallest.png)
 
@@ -3714,6 +3753,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`customise_rule_mark`](#customise_rule_mark) |  |  |  | [customise_rule_mark.xml](../assets/ui/components/customise/customise_rule_mark.xml) |
 | `customise_saved_layout` |  |  | `customise` | [customise_saved_layout.xml](../assets/ui/components/customise/customise_saved_layout.xml) |
 | `customise_setting` |  |  | `customise` | [customise_setting.xml](../assets/ui/components/customise/customise_setting.xml) |
+| `customise_usb_layout` |  |  | `customise` | [customise_usb_layout.xml](../assets/ui/components/customise/customise_usb_layout.xml) |
 | [`dashboard`](#home) |  |  | `home` | [dashboard.xml](../assets/ui/components/dashboard/dashboard.xml) |
 | `dashboard_board` |  |  | `board` | [dashboard_board.xml](../assets/ui/components/dashboard/dashboard_board.xml) |
 | `dashboard_button` |  | `label`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `button`, `gcode_button` | [dashboard_button.xml](../assets/ui/components/dashboard/dashboard_button.xml) |
@@ -3726,6 +3766,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `dashboard_job_progress` |  |  | `job_progress` | [dashboard_job_progress.xml](../assets/ui/components/dashboard/dashboard_job_progress.xml) |
 | [`dashboard_job_status`](#home) | `job_status` |  | `dashboard_files`, `dashboard_job` | [dashboard_job_status.xml](../assets/ui/components/dashboard/dashboard_job_status.xml) |
 | `dashboard_light` |  | `title`, `value` | `light` | [dashboard_light.xml](../assets/ui/components/dashboard/dashboard_light.xml) |
+| `dashboard_offsets` |  |  | `offsets` | [dashboard_offsets.xml](../assets/ui/components/dashboard/dashboard_offsets.xml) |
 | `dashboard_overrides` |  |  | `feed_override` | [dashboard_overrides.xml](../assets/ui/components/dashboard/dashboard_overrides.xml) |
 | `dashboard_probe` |  | `z`, `x`, `y`, `corner`, `centre` | `probe` | [dashboard_probe.xml](../assets/ui/components/dashboard/dashboard_probe.xml) |
 | `dashboard_slider` |  | `title`, `min`, `max`, `step`, `gcode` | `slider` | [dashboard_slider.xml](../assets/ui/components/dashboard/dashboard_slider.xml) |
@@ -3797,6 +3838,10 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `move_jog_button` |  | `axis`, `jog`, `arrow`, `letter` | `move_axis`, `move_xy` | [move_jog_button.xml](../assets/ui/components/control/move/move_jog_button.xml) |
 | `move_jog_choices` |  |  | `move`, `move_jog_choices_widget` | [move_jog_choices.xml](../assets/ui/components/control/move/move_jog_choices.xml) |
 | `move_jog_choices_widget` |  |  | `jog_choices` | [move_jog_choices_widget.xml](../assets/ui/components/control/move/move_jog_choices_widget.xml) |
+| `move_offset_cell` |  | `value`, `number` | `move_offset_column` | [move_offset_cell.xml](../assets/ui/components/control/move/move_offset_cell.xml) |
+| `move_offset_column` |  |  | `move_offsets` | [move_offset_column.xml](../assets/ui/components/control/move/move_offset_column.xml) |
+| `move_offset_use` |  | `number` | `move_offsets` | [move_offset_use.xml](../assets/ui/components/control/move/move_offset_use.xml) |
+| `move_offsets` |  |  | `dashboard_offsets`, `offsets_dialog` | [move_offsets.xml](../assets/ui/components/control/move/move_offsets.xml) |
 | `move_overrides` |  |  | `dashboard_overrides`, `move` | [move_overrides.xml](../assets/ui/components/control/move/move_overrides.xml) |
 | `move_position` |  |  | `move_positions` | [move_position.xml](../assets/ui/components/control/move/move_position.xml) |
 | [`move_position_dialog`](#move_position_dialog) | `move_position_dialog` |  |  | [move_position_dialog.xml](../assets/ui/components/control/move/move_position_dialog.xml) |
@@ -3818,6 +3863,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `object_cancel_key` |  | `title_tag`, `current`, `cancelled` | `object_cancel` | [object_cancel_key.xml](../assets/ui/components/control/object_cancel/object_cancel_key.xml) |
 | `object_cancel_outline` |  |  | `object_cancel` | [object_cancel_outline.xml](../assets/ui/components/control/object_cancel/object_cancel_outline.xml) |
 | `object_cancel_row` |  |  | `object_cancel` | [object_cancel_row.xml](../assets/ui/components/control/object_cancel/object_cancel_row.xml) |
+| `offsets_dialog` |  |  | `home` | [offsets_dialog.xml](../assets/ui/components/modals/offsets_dialog.xml) |
 | `option_button` |  | `subject`, `value`, `action`, `arg` | `factors_dialog`, `factors_preset`, `file_browser`, `heightmap_colours`, `settings_simulator`, `settings_simulator_choice`, `settings_simulator_fan`, `settings_simulator_file`, `settings_simulator_heater`, `settings_simulator_spindle`, `tools_spindle_preset`, `tools_spindle_setup`, `usb_dialog`, `value_selector_choice` | [option_button.xml](../assets/ui/components/common/option_button.xml) |
 | [`rule_frame_error`](#rule_frame_error) |  |  |  | [rule_frame_error.xml](../assets/ui/components/common/rule_frame_error.xml) |
 | [`rule_frame_warning`](#rule_frame_warning) |  |  |  | [rule_frame_warning.xml](../assets/ui/components/common/rule_frame_warning.xml) |

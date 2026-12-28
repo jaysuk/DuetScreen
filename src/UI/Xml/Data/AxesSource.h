@@ -20,6 +20,7 @@
 #include "DataSource.h"
 #include "UI/Xml/Binding/List.h"
 #include "UI/Xml/Binding/Subjects.h"
+#include <array>
 #include <optional>
 #include <vector>
 
@@ -46,6 +47,21 @@ namespace UI::Xml
 		IntSubject reversed;		// 1 if its arrows are swapped: forward (up, or right for X) jogs it backwards
 		StringSubject<16> directions; // The ways its forward arrow can jog it, "X+" and "X−", one per line
 		StringSubject<96> directionHint; // Which its forward arrow is, translated: "What the up arrow jogs"
+	};
+
+	/** One axis' offsets, a column of the workplace offsets table */
+	class OffsetRow : public Row
+	{
+	  public:
+		/** How many workplaces there are: G54 to G59, then G59.1 to G59.3 */
+		static constexpr size_t WORKPLACES = 9;
+
+		/** Declare the row's fields */
+		void fields(FieldVisitor& f) override;
+
+		StringSubject<4> letter;						   // E.g. "X"
+		std::array<StringSubject<24>, WORKPLACES> offsets; // In the displayed unit, one per workplace
+		IntSubject editable;							   // 1 while an offset can be changed
 	};
 
 	/** Publishes `source.axes.*` */
@@ -85,6 +101,9 @@ namespace UI::Xml
 
 		/** Open the shared work zero dialog (modals/work_zero_dialog.xml) */
 		static void openWorkZero();
+
+		/** Open the shared workplace offsets dialog (modals/offsets_dialog.xml) */
+		static void openOffsets();
 
 	  protected:
 		/** Follow the axes and the printer's state */
@@ -130,6 +149,8 @@ namespace UI::Xml
 		IntSubject m_othersIndex;		  // `others_index`: the index in `others` of the one chosen
 		IntSubject m_homingOpen;		  // `homing_open`
 		IntSubject m_workZeroOpen;		  // `work_zero_open`
+		List<OffsetRow> m_offsets;		  // `offsets`
+		IntSubject m_offsetsOpen;		  // `offsets_open`
 		NamedAxis m_other;				  // `other.*`: the axis chosen from `others`
 	};
 } // namespace UI::Xml

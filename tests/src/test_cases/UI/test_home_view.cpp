@@ -1915,7 +1915,7 @@ TEST_F(TestHomeViewWithSimulator, TheCncAndControlWidgetsAreShownAsTheyAreAdded)
 			views.back()->show();
 		}
 	};
-	add({"work_zero", "probe", "coolant", "homing", "coordinates"});
+	add({"work_zero", "probe", "coolant", "homing", "coordinates", "offsets"});
 	runTimers();
 	EXPECT_EQUAL_SCREENSHOT("home_view/widgets_cnc.png")
 	views.clear();
@@ -4280,6 +4280,10 @@ TEST_F(TestHomeViewWithData, EveryDashboardWidgetFitsItsSizeWithoutScrolling)
 		"sensor_gauges:list",
 		"temperatures:heaters",
 		"tools:tiles",
+		// A table of nine workplaces and as many axes as the machine has
+		"offsets:table",
+		"offsets:offsets_table",
+		"offsets:columns",
 		"tools:detail",
 		"files:rows",
 		"jobs:rows",
@@ -4422,4 +4426,48 @@ TEST_F(TestHomeView, AReplyPutsADotOnTheConsoleButtonUntilTheConsoleIsOpened)
 	Model::get().post<EventType::Response>(ResponseType::INFO, std::string("ok"));
 	deliverModelEvents();
 	EXPECT_TRUE(lv_obj_has_flag(badge, LV_OBJ_FLAG_HIDDEN));
+}
+
+TEST_F(TestHomeView, TheWorkplaceOffsetsTableShowsAndSetsEachOffset)
+{
+	load_model_data(R"json({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC","status":"idle"},)json"
+					R"json("move":{"workplaceNumber":1,"axes":[{"letter":"X","visible":true,"homed":true,)json"
+					R"json("workplaceOffsets":[0,12.5,0,0,0,0,0,0,-3.25]},)json"
+					R"json({"letter":"Y","visible":true,"homed":true,"workplaceOffsets":[0,-40,0,0,0,0,0,0,0]},)json"
+					R"json({"letter":"Z","visible":true,"homed":true,"workplaceOffsets":[0,2.125,0,0,0,0,0,0,0]}]}}})json"
+					"\n");
+	deliverModelEvents();
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.move.open_offsets", "");
+	runTimers();
+	lv_obj_t* table = lv_obj_find_by_name(lv_layer_top(), "offsets_table");
+	if (table == nullptr)
+	{
+		table = lv_obj_find_by_name(lv_screen_active(), "offsets_table");
+	}
+	ASSERT_NE(table, nullptr);
+	EXPECT_EQUAL_SCREENSHOT("home_view/workplace_offsets.png")
+
+	lv_obj_t* cell = lv_obj_find_by_name(table, "offset_2");
+	ASSERT_NE(cell, nullptr);
+	lv_obj_send_event(cell, LV_EVENT_CLICKED, nullptr);
+	runTimers();
+	ASSERT_NE(TestDialogs::find("ok"), nullptr);
+	EXPECT_TRUE(sent.empty()) << "nothing is set until the number is confirmed";
+	TestDialogs::tap("ok");
+	ASSERT_FALSE(sent.empty());
+	EXPECT_EQ(sent.back(), "G10 L2 P2 X12.5\n");
+
+	// The end of a row makes its workplace the one in use; the one that is says so instead
+	lv_obj_t* use = lv_obj_find_by_name(table, "use_3");
+	ASSERT_NE(use, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(use, LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(lv_obj_find_by_name(table, "use_2"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_FALSE(lv_obj_has_flag(lv_obj_find_by_name(table, "active_2"), LV_OBJ_FLAG_HIDDEN));
+	lv_obj_send_event(use, LV_EVENT_CLICKED, nullptr);
+	runTimers();
+	EXPECT_EQ(sent.back(), "G56\n");
+	UI::Xml::Services::setGcodeSender(nullptr);
 }

@@ -25,6 +25,10 @@
 				<style name="action_btn"/>
 				<action trigger="clicked" name="actions.move.zero" arg="all"/>
 			</ds_button>
+			<ds_button name="offsets" translation_tag="tr.move.offsets" height="content" style_min_height="40">
+				<style name="action_btn"/>
+				<action trigger="clicked" name="actions.move.open_offsets"/>
+			</ds_button>
 		</lv_obj>
 	</view>
 </component>

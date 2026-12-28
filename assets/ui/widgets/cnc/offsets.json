@@ -1,0 +1,20 @@
+{
+  "component": "dashboard_offsets",
+  "title_tag": "tr.widget.offsets",
+  "description_tag": "tr.widget.offsets_desc",
+  "category_tag": "tr.widget.category_cnc",
+  "icon": "move.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      456,
+      384
+    ],
+    "min": [
+      364,
+      240
+    ]
+  }
+}

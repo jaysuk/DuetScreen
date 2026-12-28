@@ -1,0 +1,9 @@
+<!--
+  The workplace offsets table (move_offsets.xml) as a placed widget, scrolling if it is made smaller than the table.
+-->
+<component>
+	<view extends="lv_obj" name="table" width="100%" height="100%">
+		<style name="pad_zero"/>
+		<move_offsets name="offsets_table"/>
+	</view>
+</component>

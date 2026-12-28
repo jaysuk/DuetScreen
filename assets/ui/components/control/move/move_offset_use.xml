@@ -1,0 +1,26 @@
+<!--
+  The end of a row of the workplace offsets table (move_offsets.xml): "Active" for the workplace in use, else a button
+  that makes it the one. Off while nothing can be moved, e.g. during a job.
+
+  Props:    number  the workplace's number, 1 (G54) to 9 (G59.3)
+  Data:     om.move.workplaceNumber; source.axes.home_all_usable
+  Actions:  actions.move.workplace (src/UI/Presenters/Control/Move/MoveActions.h)
+-->
+<component>
+	<api>
+		<prop name="number" type="int" default="1"/>
+	</api>
+	<view extends="lv_obj" width="100%" height="32" scrollable="false">
+		<style name="pad_zero"/>
+		<ds_button name="use_${number}" translation_tag="tr.move.use" width="100%" height="32" style_min_height="32">
+			<bind_flag_if cond="om.move.workplaceNumber|int eq ${number} - 1" flag="hidden"/>
+			<bind_state_if_eq subject="source.axes.home_all_usable" state="disabled" ref_value="0"/>
+			<action trigger="clicked" name="actions.move.workplace" arg="$number"/>
+		</ds_button>
+		<ds_button name="active_${number}" translation_tag="tr.move.active" width="100%" height="32"
+				   style_min_height="32">
+			<style name="action_btn"/>
+			<bind_flag_if cond="om.move.workplaceNumber|int ne ${number} - 1" flag="hidden"/>
+		</ds_button>
+	</view>
+</component>

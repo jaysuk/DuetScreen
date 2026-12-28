@@ -1,0 +1,19 @@
+<!--
+  One offset in the workplace offsets table (move_offset_column.xml): a button showing it, marked while its workplace
+  is the one in use, which asks for a new value.
+
+  Props:    value   the row's field it shows, e.g. "row.v1"
+            number  its workplace's number, 1 (G54) to 9 (G59.3)
+  Actions:  actions.move.edit_offset (src/UI/Presenters/Control/Move/MoveActions.h)
+-->
+<component>
+	<api>
+		<prop name="value" type="string" default="row.v1"/>
+		<prop name="number" type="int" default="1"/>
+	</api>
+	<view extends="ds_button" bind_text="$value" width="100%" height="32" style_min_height="32">
+		<bind_state_if cond="om.move.workplaceNumber|int eq ${number} - 1" state="checked"/>
+		<bind_state_if_eq subject="row.editable" state="disabled" ref_value="0"/>
+		<action trigger="clicked" name="actions.move.edit_offset" arg="$number"/>
+	</view>
+</component>

@@ -105,6 +105,19 @@ namespace UI::Xml
 				"arrow jogs\", or the right arrow for X");
 	}
 
+	void OffsetRow::fields(FieldVisitor& f)
+	{
+		f.field("letter", letter, "Axis letter, e.g. \"X\"");
+		for (size_t i = 0; i < WORKPLACES; i++)
+		{
+			f.field(fmt::format("v{:d}", i + 1),
+					offsets[i],
+					"The axis' offset in this workplace (1 is G54, 9 is G59.3), in the displayed unit, or in degrees "
+					"for a rotary axis");
+		}
+		f.field("editable", editable, "1 while an offset can be changed: connected, and no job or move under way");
+	}
+
 	void AxesSource::NamedAxis::show(const OM::Node& axis, bool connected, bool reversed)
 	{
 		const bool exists = axis.exists();
@@ -148,6 +161,13 @@ namespace UI::Xml
 		f.field("work_zero_open",
 				m_workZeroOpen,
 				"1 while the shared work zero dialog is open (actions.move.open_work_zero)");
+		f.list("offsets",
+				m_offsets,
+				"Every visible axis with its offset in each workplace, for the offsets table "
+				"(actions.move.edit_offset)");
+		f.field("offsets_open",
+				m_offsetsOpen,
+				"1 while the shared workplace offsets dialog is open (actions.move.open_offsets)");
 		namedFields(f, "other", m_other);
 	}
 
@@ -232,6 +252,19 @@ namespace UI::Xml
 			row.directionHint.set(letter == 'X' ? _("settings.hints.jog_right") : _("settings.hints.jog_up"));
 		};
 		m_all.sync(all.size(), [&](AxisRow& row, size_t i) { show(row, all[i]); });
+		m_offsets.sync(all.size(),
+					   [&](OffsetRow& row, size_t i)
+					   {
+						   const OM::Node& axis = PrinterModel::root()["move"]["axes"][all[i]];
+						   const char letter = axis["letter"].text().front();
+						   row.letter.set(std::string(1, letter));
+						   for (size_t workplace = 0; workplace < OffsetRow::WORKPLACES; workplace++)
+						   {
+							   row.offsets[workplace].set(positionText(
+								   letter, static_cast<float>(axis["workplaceOffsets"][workplace].number())));
+						   }
+						   row.editable.set(homeable ? 1 : 0);
+					   });
 
 		// One of the others is jogged: the one chosen, or the first while the chosen one isn't there
 		const auto letterOf = [](size_t number)
@@ -279,6 +312,7 @@ namespace UI::Xml
 	void AxesSource::clear()
 	{
 		m_all.clear();
+		m_offsets.clear();
 		m_others.clear();
 		update();
 	}
@@ -342,6 +376,14 @@ namespace UI::Xml
 		if (auto* source = DataSources::find<AxesSource>())
 		{
 			source->m_homingOpen.set(1);
+		}
+	}
+
+	void AxesSource::openOffsets()
+	{
+		if (auto* source = DataSources::find<AxesSource>())
+		{
+			source->m_offsetsOpen.set(1);
 		}
 	}
 

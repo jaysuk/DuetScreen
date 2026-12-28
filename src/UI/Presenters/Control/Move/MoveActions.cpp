@@ -244,6 +244,50 @@ namespace UI::MoveActions
 			}
 		}
 
+		/**
+		 * `actions.move.edit_offset`: ask for the offset of its column's axis in workplace `arg`, and set it
+		 * (G10 L2)
+		 */
+		void editOffsetAction(const Xml::ActionArgs& args)
+		{
+			const auto* row = args.row<Xml::OffsetRow>();
+			int workplace = 0;
+			std::from_chars(args.arg.data(), args.arg.data() + args.arg.size(), workplace);
+			if (row == nullptr || workplace < 1 || workplace > static_cast<int>(Xml::OffsetRow::WORKPLACES) ||
+				row->letter.get().empty() || !row->editable.get())
+			{
+				return;
+			}
+			const char letter = row->letter.get().front();
+			const bool rotary = letter == 'A' || letter == 'B' || letter == 'C';
+			float offset = 0.0f;
+			{
+				MODEL_LOCK();
+				const OM::Node& axis = Xml::PrinterModel::axis(letter);
+				if (!axis.exists())
+				{
+					return;
+				}
+				offset = static_cast<float>(axis["workplaceOffsets"][static_cast<size_t>(workplace - 1)].number());
+			}
+			constexpr float LIMIT = 100000.0f; // Far beyond any machine: an offset has no limit of its own
+			Xml::Prompts::askNumber(
+				{.header = _("move.offset_header", letter, workplaceGcode(workplace)),
+				 .min = -LIMIT,
+				 .max = LIMIT,
+				 .value = rotary ? offset : Units::convertDistanceToCurrentDisplayedUnit(offset),
+				 .onConfirm =
+					 [letter, rotary, workplace](float value)
+				 {
+					 Xml::Services::sendGcode(
+						 fmt::format("G10 L2 P{:d} {:s}{:g}\n",
+									 workplace,
+									 Xml::PrinterModel::axisGcode(letter),
+									 rotary ? value : Units::convertDisplayedDistanceToDuetUnits(value)));
+				 },
+				 .asker = args.target});
+		}
+
 		/** `actions.move.zero` */
 		void zeroAction(const Xml::ActionArgs& args)
 		{
@@ -393,6 +437,16 @@ namespace UI::MoveActions
 								"first if confirmations are on.",
 								"tr.actions.move_zero",
 								zeroAction);
+		Xml::Actions::addGlobal("move.open_offsets",
+								"Open the shared workplace offsets dialog, for a CNC: each axis' offset in every "
+								"workplace",
+								"tr.actions.move_open_offsets",
+								[](const Xml::ActionArgs&) { Xml::AxesSource::openOffsets(); });
+		Xml::Actions::addGlobal("move.edit_offset",
+								"Set an offset: the axis of its column, a row of `source.axes.offsets`, in workplace "
+								"`arg`, 1-9 (G10 L2). Asks for the number.",
+								"tr.actions.move_edit_offset",
+								editOffsetAction);
 		Xml::Actions::addGlobal("move.workplace",
 								"Use workplace `arg`, 1-9: G54 to G59, then G59.1 to G59.3",
 								"tr.actions.move_workplace",
