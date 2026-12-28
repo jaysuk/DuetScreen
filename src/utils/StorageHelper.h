@@ -125,6 +125,16 @@ class StorageHelper
 
 	static std::string dump();
 
+	/** Every setting that has been stored */
+	static nlohmann::json all() { return data_; }
+
+	/** Store every value of `values`, an object shaped as all() is, leaving the settings it doesn't name */
+	static void merge(const nlohmann::json& values)
+	{
+		data_.merge_patch(values);
+		save();
+	}
+
   private:
 	inline static nlohmann::json data_;
 };

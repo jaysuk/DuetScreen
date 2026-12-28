@@ -10,6 +10,7 @@ target_sources(
           ${CMAKE_CURRENT_SOURCE_DIR}/DebugCommands.cpp
           ${CMAKE_CURRENT_SOURCE_DIR}/mouse_cursor_icon.c)
 
+add_subdirectory(Backup)
 add_subdirectory(Comm)
 add_subdirectory(Hardware)
 add_subdirectory(i18n)
