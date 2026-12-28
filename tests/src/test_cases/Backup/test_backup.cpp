@@ -222,6 +222,15 @@ TEST_F(TestBackup, ARestoreThatFailsLeavesTheLayoutsThere)
 	EXPECT_EQ(readFile(user / "local" / "layouts" / "sidebar.json"), "{\"mine\":1}");
 }
 
+TEST_F(TestBackup, TheSignInIsntInTheSettingsSentToThePrinter)
+{
+	StorageHelper::merge({{"ui", {{"theme", "neon"}}}, {"backup", {{"token", "secret-token"}, {"user", "jay"}}}});
+	const std::string sent = StorageHelper::dump();
+	EXPECT_NE(sent.find("neon"), std::string::npos);
+	EXPECT_EQ(sent.find("secret-token"), std::string::npos);
+	EXPECT_NE(readFile(m_dir / "config.json").find("secret-token"), std::string::npos) << "but it is stored";
+}
+
 TEST_F(TestBackup, TheServiceSignsInListsKeepsAndReturnsScreenBackups)
 {
 	Service service;

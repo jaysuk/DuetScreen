@@ -27,7 +27,7 @@ bool StorageHelper::save()
 	ZoneScoped;
 	nlohmann::json j(data_);
 	auto json_string = j.dump(2);
-	LOG_DBG("Saving config.json:\n{:s}", json_string);
+	LOG_DBG("Saving config.json:\n{:s}", dump());
 
 	FILE* file = fopen(filename_.c_str(), "w");
 	if (!file)
@@ -92,5 +92,9 @@ std::string StorageHelper::dump()
 {
 	ZoneScoped;
 	nlohmann::json j(data_);
+	if (j.is_object())
+	{
+		j.erase("backup"); // Its token signs in as the user (ID_BACKUP_TOKEN)
+	}
 	return j.dump(2);
 }

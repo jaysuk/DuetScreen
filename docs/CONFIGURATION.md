@@ -2,7 +2,7 @@
 
 The screen keeps its settings in `duetscreen.json`. Put one in the root of the microSD card before the first boot and the screen starts with those settings. For security it is read on the first boot only: after that, change settings on the screen.
 
-To copy one screen's settings to another, use **Settings → System → Back up settings to the Duet** on the first. It writes `duetscreen.json` to the Duet's system folder (`0:/sys/`). Copy that file to the new screen's card.
+To copy one screen's settings to another, use **Settings → System → Back up settings to the Duet** on the first. It writes `duetscreen.json` to the Duet's system folder (`0:/sys/`). Copy that file to the new screen's card. The sign-in to the backup service isn't in it: sign in again on the new screen.
 
 ## Keys
 
