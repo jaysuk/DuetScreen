@@ -13,7 +13,6 @@
 	</api>
 	<view extends="ds_setting_group" title_tag="tr.tools.spindle" width="100%">
 		<bind_flag_if_eq subject="source.spindle.shown" flag="hidden" ref_value="0"/>
-		<bind_flag_if_eq subject="source.spindle.shown" flag="hidden" ref_value="0"/>
 		<lv_obj name="reading" height="content" flex_flow="column" scrollable="false" style_pad_row="4">
 			<style name="setting_row"/>
 			<lv_obj name="line" width="100%" height="content" flex_flow="row" scrollable="false"
