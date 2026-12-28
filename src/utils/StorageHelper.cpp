@@ -1,5 +1,6 @@
 #include "StorageHelper.h"
 #include "utils/SafeFile.h"
+#include <algorithm>
 #include <mutex>
 
 #if T113
@@ -29,7 +30,7 @@ bool StorageHelper::save()
 	static std::mutex saving;
 	const std::lock_guard lock(saving);
 	const std::string json_string = data_.dump(2);
-	LOG_DBG("Saving {:s}:\n{:s}", filename_, json_string);
+	LOG_DBG("Saving {:s}", filename_); // Not what it holds: the Duet's password is in it
 
 	std::string error;
 	if (!utils::replaceFile(filename_, json_string, error))
@@ -66,8 +67,16 @@ bool StorageHelper::clear()
 	return save();
 }
 
-std::string StorageHelper::dump()
+std::string StorageHelper::dumpToShare()
 {
 	ZoneScoped;
-	return data_.dump(2);
+	nlohmann::json shared = data_;
+	std::string path = "/" + std::string(ID_DUET_PASSWORD.id);
+	std::ranges::replace(path, ':', '/');
+	const nlohmann::json::json_pointer password(path);
+	if (shared.contains(password))
+	{
+		shared.at(password.parent_pointer()).erase(password.back());
+	}
+	return shared.dump(2);
 }
