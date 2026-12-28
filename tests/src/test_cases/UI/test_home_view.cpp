@@ -1423,6 +1423,25 @@ TEST_F(TestHomeView, EachPluginOnADriveOrInstalledIsListedOnce)
 	EXPECT_EQUAL_SCREENSHOT("home_view/plugin_update.png")
 }
 
+TEST_F(TestHomeView, ThereAreNoMorePluginsOnADriveOnceItIsOut)
+{
+	const std::filesystem::path drive = plugInUsbDrive();
+	for (int i = 0; i < 101; i++)
+	{
+		std::ofstream(drive / fmt::format("{:d}.dsplugin", i)) << "x";
+	}
+	UI::openScreen(std::string_view("settings"), false);
+	settingsPage().setActiveTab(SETTINGS_PLUGINS);
+	lv_obj_t* settings = page<UI::LvObj>("settings").getRootPtr();
+	auto* source = UI::Xml::DataSources::find<UI::Xml::PluginsSource>();
+	source->update();
+	ASSERT_TRUE(waitFor([&] { return !isHidden(settings, "more"); }));
+	takeOutUsbDrive();
+	source->update();
+	runTimers();
+	EXPECT_TRUE(isHidden(settings, "more"));
+}
+
 TEST_F(TestHomeView, TheExamplePluginsLoadWithoutProblems)
 {
 	size_t examples = 0;

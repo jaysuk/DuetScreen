@@ -180,6 +180,7 @@ namespace UI::Xml
 		if (drives.empty())
 		{
 			m_scanned.clear();
+			m_foundMore.set(0);
 			publish();
 			return;
 		}
