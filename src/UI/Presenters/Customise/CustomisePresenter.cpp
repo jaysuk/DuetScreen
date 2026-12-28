@@ -847,6 +847,7 @@ namespace UI
 
 	void CustomisePresenter::showPages()
 	{
+		editor().clearSelection(); // The list is about the page on screen, not a selected sidebar button
 		std::vector<std::string> slots{"dashboard"};
 		const std::vector<std::string> pages = editor().pages();
 		slots.insert(slots.end(), pages.begin(), pages.end());

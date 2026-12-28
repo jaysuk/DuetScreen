@@ -1165,6 +1165,23 @@ TEST_F(TestCustomiseHome, APageIsMadeRenamedAndDeletedByTouch)
 	EXPECT_EQ(UI::findView("user_1"), nullptr);
 }
 
+TEST_F(TestCustomiseHome, ThePagesListIsAboutThePageOnScreenWhateverIsSelected)
+{
+	UI::Xml::Actions::dispatch(m_home->getRootPtr(), "actions.customise.start", "");
+	UI::Xml::LayoutEditor& editor = UI::Xml::LayoutEditor::get();
+	const auto slot = editor.addPage("Chamber", "");
+	ASSERT_TRUE(slot.has_value());
+	UI::openScreen(*slot);
+	update();
+	editor.select("sidebar", editor.draft("sidebar")->items.front().id);
+	tapToolbar("pages");
+	update();
+	lv_obj_t* rename = TestDialogs::find("rename_page");
+	ASSERT_NE(rename, nullptr);
+	EXPECT_TRUE(lv_obj_is_visible(rename));
+	editor.cancel();
+}
+
 TEST_F(TestCustomiseHome, AWidgetTakesSeveralRules)
 {
 	UI::Xml::Actions::dispatch(m_home->getRootPtr(), "actions.customise.start", "");
