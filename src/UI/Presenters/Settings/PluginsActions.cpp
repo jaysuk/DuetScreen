@@ -3,15 +3,15 @@
  */
 
 #include "PluginsActions.h"
+#include "Comm/Responses.h"
 #include "Debug.h"
-#include "UI/Xml/Data/PluginMacros.h"
+#include "UI/Core/Model.h"
 #include "UI/Xml/Data/DataSources.h"
+#include "UI/Xml/Data/PluginMacros.h"
 #include "UI/Xml/Data/PluginsSource.h"
 #include "UI/Xml/Data/UsbSource.h"
 #include "UI/Xml/Dialogs/Prompts.h"
 #include "UI/Xml/View/Actions.h"
-#include "UI/Core/Model.h"
-#include "Comm/Responses.h"
 #include "i18n/i18n.h"
 
 namespace UI::PluginsActions
@@ -83,6 +83,8 @@ namespace UI::PluginsActions
 									   .onYes =
 										   [id, files]
 									   {
+										   // Noted first: what the printer never deletes is still known
+										   Xml::PluginMacros::note(id, files);
 										   erase(id, files);
 										   removeFromScreen(id);
 									   },
@@ -156,34 +158,34 @@ namespace UI::PluginsActions
 								"left on printers",
 								[](const Xml::ActionArgs& args)
 								{
-									Xml::Prompts::askQuestion(
-										{.title = _("plugins.forget"),
-										 .text = _("plugins.forget_text", args.arg),
-										 .yes = _("plugins.forget"),
-										 .no = _("common.cancel"),
-										 .onYes =
-											 [id = args.arg]
-										 {
-											 Xml::PluginMacros::forget(id);
-											 if (auto* source = Xml::DataSources::find<Xml::PluginsSource>())
-											 {
-												 source->update();
-											 }
-										 },
-										 .asker = args.target});
+									Xml::Prompts::askQuestion({.title = _("plugins.forget"),
+															   .text = _("plugins.forget_text", args.arg),
+															   .yes = _("plugins.forget"),
+															   .no = _("common.cancel"),
+															   .onYes =
+																   [id = args.arg]
+															   {
+																   Xml::PluginMacros::forget(id);
+																   if (auto* source =
+																		   Xml::DataSources::find<Xml::PluginsSource>())
+																   {
+																	   source->update();
+																   }
+															   },
+															   .asker = args.target});
 								});
 		Xml::Actions::addGlobal("plugins.remove",
 								"Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI "
 								"again; if it has put files on the printer, ask whether to delete those too",
 								[](const Xml::ActionArgs& args)
 								{
-									Xml::Prompts::askQuestion({.title = _("plugins.remove_title"),
-															   .text = _("plugins.remove_text", args.arg),
-															   .yes = _("plugins.remove"),
-															   .no = _("common.cancel"),
-															   .onYes = [id = args.arg, asker = args.target]
-															   { removePlugin(id, asker); },
-															   .asker = args.target});
+									Xml::Prompts::askQuestion(
+										{.title = _("plugins.remove_title"),
+										 .text = _("plugins.remove_text", args.arg),
+										 .yes = _("plugins.remove"),
+										 .no = _("common.cancel"),
+										 .onYes = [id = args.arg, asker = args.target] { removePlugin(id, asker); },
+										 .asker = args.target});
 								});
 	}
 } // namespace UI::PluginsActions

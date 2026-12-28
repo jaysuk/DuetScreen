@@ -3,6 +3,7 @@
  */
 
 #include "Widgets.h"
+#include "Layout/DsWidgetPreview.h"
 #include "UI/Widgets/Buttons/DsButton.h"
 #include "UI/Widgets/Buttons/DsDragButton.h"
 #include "UI/Widgets/Buttons/DsPasswordToggle.h"
@@ -34,7 +35,6 @@
 #include "UI/Widgets/Layout/DsTabs.h"
 #include "UI/Widgets/Layout/DsUserPages.h"
 #include "UI/Widgets/Layout/DsView.h"
-#include "Layout/DsWidgetPreview.h"
 #include "UI/Xml/Dialogs/DialogHost.h"
 
 #include <map>

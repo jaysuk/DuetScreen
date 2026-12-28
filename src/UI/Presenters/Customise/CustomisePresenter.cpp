@@ -3,16 +3,16 @@
  */
 
 #include "CustomisePresenter.h"
-#include "ObjectModel/Tree/Tree.h"
 #include "Comm/Responses.h"
 #include "Debug.h"
 #include "Hardware/Usb.h"
+#include "ObjectModel/Tree/Tree.h"
 #include "UI/Core/Model.h"
 #include "UI/Core/Navigation.h"
 #include "UI/Xml/Dialogs/Prompts.h"
 #include "UI/Xml/Layout/LayoutLibrary.h"
-#include "UI/Xml/Layout/PageButtons.h"
 #include "UI/Xml/Layout/LayoutStore.h"
+#include "UI/Xml/Layout/PageButtons.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/View/XmlView.h"
 #include "i18n/i18n.h"
@@ -118,8 +118,8 @@ namespace UI
 			each(root["fans"],
 				 [&values](int i, const OM::Node&)
 				 {
-					 values.push_back({.value = fmt::format("fans[{:d}].actualValue", i),
-									   .title = _("customise.value_fan", i)});
+					 values.push_back(
+						 {.value = fmt::format("fans[{:d}].actualValue", i), .title = _("customise.value_fan", i)});
 				 });
 			each(root["sensors"]["analog"],
 				 [&values](int i, const OM::Node&)
@@ -130,8 +130,8 @@ namespace UI
 			each(root["state"]["gpOut"],
 				 [&values](int i, const OM::Node&)
 				 {
-					 values.push_back({.value = fmt::format("state.gpOut[{:d}].pwm", i),
-									   .title = _("customise.value_output", i)});
+					 values.push_back(
+						 {.value = fmt::format("state.gpOut[{:d}].pwm", i), .title = _("customise.value_output", i)});
 				 });
 			each(root["move"]["axes"],
 				 [&values](int i, const OM::Node& axis)
@@ -148,15 +148,27 @@ namespace UI
 			std::vector<Xml::Prompts::Choice> choices;
 			if (path == STATUS_PATH)
 			{
-				for (const char* status : {"off", "idle", "busy", "processing", "pausing", "paused", "resuming",
-										   "cancelling", "simulating", "halted", "changingTool", "updating", "starting"})
+				for (const char* status : {"off",
+										   "idle",
+										   "busy",
+										   "processing",
+										   "pausing",
+										   "paused",
+										   "resuming",
+										   "cancelling",
+										   "simulating",
+										   "halted",
+										   "changingTool",
+										   "updating",
+										   "starting"})
 				{
 					choices.push_back({.value = status, .title = status});
 				}
 			}
 			else if (path.ends_with(".homed"))
 			{
-				choices = {{.value = "true", .title = _("customise.yes")}, {.value = "false", .title = _("customise.no")}};
+				choices = {{.value = "true", .title = _("customise.yes")},
+						   {.value = "false", .title = _("customise.no")}};
 			}
 			return choices;
 		}
@@ -310,7 +322,8 @@ namespace UI
 				   if (const auto* row = args.row<SettingRow>())
 				   {
 					   const std::string name(row->name.get());
-				   name.starts_with(RULE_PREFIX) ? chooseRulePart(name, args.target) : editSetting(*row, args.target);
+					   name.starts_with(RULE_PREFIX) ? chooseRulePart(name, args.target)
+													 : editSetting(*row, args.target);
 				   }
 			   });
 		action("customise.toggle_setting",
@@ -560,8 +573,7 @@ namespace UI
 	{
 		const Xml::WidgetDef* widget = Xml::WidgetCatalogue::find(id);
 		m_pickedTitle.set(widget != nullptr ? shown(widget->titleTag, widget->title) : std::string());
-		m_pickedDescription.set(widget != nullptr ? shown(widget->descriptionTag, widget->description)
-												  : std::string());
+		m_pickedDescription.set(widget != nullptr ? shown(widget->descriptionTag, widget->description) : std::string());
 		m_picked.set(widget != nullptr ? id : std::string());
 		for (size_t i = 0; i < m_catalogue.size(); i++)
 		{
@@ -759,20 +771,18 @@ namespace UI
 			std::vector<Xml::Prompts::Choice> rules;
 			for (size_t i = 0; i < listed; i++)
 			{
-				rules.push_back(
-					{.value = std::to_string(i), .title = std::string(_("customise.rule_number", i + 1))});
+				rules.push_back({.value = std::to_string(i), .title = std::string(_("customise.rule_number", i + 1))});
 			}
 			Xml::Prompts::askChoice({.title = _("customise.rule"),
 									 .choices = std::move(rules),
 									 .chosen = std::to_string(m_ruleIndex),
-									 .onChoose = [this, name](const std::string& chosen)
-									 { setRulePart(name, chosen); },
+									 .onChoose = [this, name](const std::string& chosen) { setRulePart(name, chosen); },
 									 .asker = asker});
 			return;
 		}
-		std::vector<Xml::Prompts::Choice> choices = name == "rule.value"	 ? ruleValues()
+		std::vector<Xml::Prompts::Choice> choices = name == "rule.value"  ? ruleValues()
 													: name == "rule.test" ? ruleTests()
-													: name == "rule.to"	 ? ruleComparisons(m_rule.value)
+													: name == "rule.to"	  ? ruleComparisons(m_rule.value)
 																		  : ruleEffects();
 		const std::string current = name == "rule.value"  ? m_rule.value
 									: name == "rule.test" ? m_rule.test
@@ -837,6 +847,7 @@ namespace UI
 
 	void CustomisePresenter::showPages()
 	{
+		editor().clearSelection(); // The list is about the page on screen, not a selected sidebar button
 		std::vector<std::string> slots{"dashboard"};
 		const std::vector<std::string> pages = editor().pages();
 		slots.insert(slots.end(), pages.begin(), pages.end());
@@ -846,8 +857,7 @@ namespace UI
 					 {
 						 const Xml::Layout* layout = editor().draft(slots[index]);
 						 row.slot.set(slots[index]);
-						 row.title.set(layout && layout->page ? layout->page->title
-															  : std::string(_("side_bar.home")));
+						 row.title.set(layout && layout->page ? layout->page->title : std::string(_("side_bar.home")));
 						 row.shown.set(slots[index] == current ? 1 : 0);
 					 });
 		m_onOwnPage.set(editor().isUserPage(current) ? 1 : 0);

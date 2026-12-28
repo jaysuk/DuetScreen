@@ -887,6 +887,23 @@ TEST_F(TestLayoutStore, ASavedLayoutGoesToADriveAndComesBack)
 	Library::setFolder({});
 }
 
+TEST_F(TestLayoutStore, AnImportedLayoutWithTheLongestNameIsKeptBesideTheOneThere)
+{
+	namespace Library = UI::Xml::LayoutLibrary;
+	const Layout layout = dashboard({{.id = "a", .widget = "graph", .w = 400, .h = 300}});
+	const fs::path drive = m_dir / "usb0";
+	fs::create_directories(drive);
+	Library::setFolder(m_dir / "saved");
+	const std::string name(Library::MAX_NAME, 'n');
+	std::string error;
+	ASSERT_TRUE(Library::save(name, {layout}, error)) << error;
+	ASSERT_TRUE(Library::exportTo(name, drive, error)) << error;
+	ASSERT_TRUE(Library::save(name, {}, error)) << error;
+	EXPECT_EQ(Library::importFrom(drive / (name + ".dslayout"), error), std::string(Library::MAX_NAME - 2, 'n') + " 2")
+		<< error;
+	Library::setFolder({});
+}
+
 TEST_F(TestLayoutStore, SavedLayoutsThatCantBeLookedAtArentListed)
 {
 	namespace Library = UI::Xml::LayoutLibrary;
@@ -1102,11 +1119,12 @@ TEST_F(TestLayoutEditor, ResettingTheUsersOwnPageEmptiesIt)
 
 TEST_F(TestLayouts, APageTakesTheDashboardsWidgets)
 {
-	Layout page{.slot = "user_1",
-				.width = 920,
-				.height = 561,
-				.items = {{.id = "fan", .widget = "fan", .w = 200, .h = 100}, {.id = "b", .widget = "button", .x = 300}},
-				.page = {{.title = "Chamber"}}};
+	Layout page{
+		.slot = "user_1",
+		.width = 920,
+		.height = 561,
+		.items = {{.id = "fan", .widget = "fan", .w = 200, .h = 100}, {.id = "b", .widget = "button", .x = 300}},
+		.page = {{.title = "Chamber"}}};
 	Layouts::repair(page);
 	ASSERT_EQ(page.items.size(), 1u);
 	EXPECT_EQ(page.items[0].id, "fan");
@@ -1201,5 +1219,24 @@ TEST_F(TestLayoutEditor, LoadingAnOlderLayoutKeepsNewerPagesButtons)
 	const std::vector<Layout> older = editor().drafts();
 	ASSERT_TRUE(editor().addPage("Chamber", "").has_value());
 	editor().apply(older);
+	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 3u);
+}
+
+TEST_F(TestLayoutEditor, APageButtonWhosePageIsntTextIsNoCrash)
+{
+	// A layout file from a USB drive may hold anything
+	std::vector<Layout> older = editor().drafts();
+	for (Layout& layout : older)
+	{
+		if (layout.slot == "sidebar")
+		{
+			LayoutItem button{.id = "odd", .widget = "page_button"};
+			button.settings["page"] = 5;
+			layout.items.push_back(button);
+		}
+	}
+	ASSERT_TRUE(editor().addPage("Chamber", "").has_value());
+	EXPECT_NO_THROW(editor().apply(older));
+	// It opens the widget's default page, user_1, which is the one just added: that needs no second button
 	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 3u);
 }

@@ -5,13 +5,13 @@
 #include "DsUserPages.h"
 
 #include "Debug.h"
-#include "UI/Widgets/Buttons/Button.h"
-#include "i18n/i18n.h"
 #include "UI/Core/Navigation.h"
+#include "UI/Widgets/Buttons/Button.h"
 #include "UI/Widgets/WidgetSupport.h"
 #include "UI/Widgets/Widgets.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/View/XmlView.h"
+#include "i18n/i18n.h"
 #include <map>
 #include <string>
 
@@ -26,7 +26,8 @@ namespace UI::Xml::DsUserPages
 		class Pages : public LayoutListener
 		{
 		  public:
-			explicit Pages(lv_obj_t* parent) : m_parent(parent)
+			explicit Pages(lv_obj_t* parent)
+				: m_parent(parent)
 			{
 				for (const auto& slot : Layouts::pages())
 				{
@@ -119,7 +120,9 @@ namespace UI::Xml::DsUserPages
 		class PageTitle : public LayoutListener
 		{
 		  public:
-			PageTitle(std::string slot, Button& button) : m_slot(std::move(slot)), m_button(button)
+			PageTitle(std::string slot, Button& button)
+				: m_slot(std::move(slot))
+				, m_button(button)
 			{
 				show();
 				Layouts::addListener(this);
@@ -209,32 +212,30 @@ namespace UI::Xml::DsUserPages
 		}
 
 		/** It has no attributes of its own, and must stay hidden and without a size */
-		void apply(lv_xml_parser_state_t*, const char**)
-		{
-		}
+		void apply(lv_xml_parser_state_t*, const char**) {}
 	} // namespace
 
 	void registerXml()
 	{
-		Widgets::add(
-			{.name = "ds_user_pages",
-			 .extends = "lv_obj",
-			 .description =
-				 "The user's own pages: for each layout with a `page` object (see docs/XML_UI.md, Layout files), a view "
-				 "in this element's parent, registered with navigation under the layout's slot. Written once, beside the "
-				 "pages of the home screen.",
-			 .example = R"(<ds_user_pages/>)",
-			 .attributes = {}},
-			create,
-			apply);
-		Widgets::add(
-			{.name = "ds_page_title",
-			 .extends = "lv_obj",
-			 .description = "Gives a button the title and icon of one of the pages a layout describes, and follows them. "
-							"Shows nothing of its own.",
-			 .example = R"(<ds_page_title page="user_1" button="button"/>)",
-			 .attributes = {{"page", "The page's slot"}, {"button", "The name of a <ds_button> before it"}}},
-			createTitle,
-			apply);
+		Widgets::add({.name = "ds_user_pages",
+					  .extends = "lv_obj",
+					  .description = "The user's own pages: for each layout with a `page` object (see docs/XML_UI.md, "
+									 "Layout files), a view "
+									 "in this element's parent, registered with navigation under the layout's slot. "
+									 "Written once, beside the "
+									 "pages of the home screen.",
+					  .example = R"(<ds_user_pages/>)",
+					  .attributes = {}},
+					 create,
+					 apply);
+		Widgets::add({.name = "ds_page_title",
+					  .extends = "lv_obj",
+					  .description =
+						  "Gives a button the title and icon of one of the pages a layout describes, and follows them. "
+						  "Shows nothing of its own.",
+					  .example = R"(<ds_page_title page="user_1" button="button"/>)",
+					  .attributes = {{"page", "The page's slot"}, {"button", "The name of a <ds_button> before it"}}},
+					 createTitle,
+					 apply);
 	}
 } // namespace UI::Xml::DsUserPages

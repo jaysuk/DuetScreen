@@ -110,7 +110,7 @@ namespace UI::Themes
 		}
 
 		/** The `member` of theme `name`, else of the nearest theme it extends that sets one; empty if none does */
-		std::string inherited(std::string_view name, std::string ThemeFile::*member)
+		std::string inherited(std::string_view name, std::string ThemeFile::* member)
 		{
 			std::string value;
 			for (const ThemeFile* file : chainOf(name))

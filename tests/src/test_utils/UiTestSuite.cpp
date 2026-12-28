@@ -6,9 +6,9 @@
  */
 
 #include "UiTestSuite.h"
-#include "Storage.h"
 #include "Configuration.h"
 #include "Debug.h"
+#include "Storage.h"
 #include "UI/Core/Model.h"
 #include "UI/Presenters/Presenters.h"
 #include "UI/Styles/Styles.h"

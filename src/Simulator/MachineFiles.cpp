@@ -551,7 +551,7 @@ namespace Sim
 			return {Json{{"resp", "Error: CRC32 checksum doesn't match\n"}}};
 		}
 		for (size_t end = done.path.rfind('/'); end != std::string::npos && done.path.starts_with("0:/macros/") &&
-												 end > std::string_view("0:/macros").size();
+												end > std::string_view("0:/macros").size();
 			 end = done.path.rfind('/', end - 1))
 		{
 			m_folders.insert(done.path.substr(0, end));

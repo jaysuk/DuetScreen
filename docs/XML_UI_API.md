@@ -3610,7 +3610,7 @@ At its smallest, 180×60 px:
 
 | Setting | Shown as | Takes | Default |
 | --- | --- | --- | --- |
-| `title` | Title | text, up to 32 bytes | `ATX power` |
+| `title` | Title | text, up to 32 bytes | `Output 0` |
 | `gcode` | G-code | text, up to 120 bytes | `M42 P0 S{event.value}` |
 
 #### temperature_graph

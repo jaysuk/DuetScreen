@@ -29,10 +29,9 @@ namespace
 	Files demo(std::string_view version = "1.0")
 	{
 		return {{"manifest.json",
-				 fmt::format(
-					 R"({{"id": "demo", "name": "Demo", "version": "{:s}", "author": "Jay", "ui_api": "1.0",)"
-					 R"( "components": ["components/*.xml"]}})",
-					 version)},
+				 fmt::format(R"({{"id": "demo", "name": "Demo", "version": "{:s}", "author": "Jay", "ui_api": "1.0",)"
+							 R"( "components": ["components/*.xml"]}})",
+							 version)},
 				{"components/demo_card.xml", CARD}};
 	}
 } // namespace
@@ -109,6 +108,21 @@ TEST_F(TestPluginInstall, PathsThatLeaveTheFolderAreRefused)
 		files.emplace_back(name, "x");
 		EXPECT_NE(refusal(package(files)).find("outside"), std::string::npos) << name;
 	}
+}
+
+TEST_F(TestPluginInstall, NamesThatArentTextAreRefused)
+{
+	// Noted in a JSON file once copied to the printer, which holds nothing but UTF-8
+	for (const char* name : {"macros/caf\xe9.g", "macros/cut\xc3", "macros/line\nbreak.g"})
+	{
+		Files files = demo();
+		files.emplace_back(name, "G28");
+		EXPECT_NE(refusal(package(files)).find("name"), std::string::npos) << name;
+	}
+	Files files = demo();
+	files.emplace_back("macros/caf\u00e9.g", "G28");
+	std::string error;
+	EXPECT_TRUE(PluginPackage::inspect(package(files), error).has_value()) << error;
 }
 
 TEST_F(TestPluginInstall, LinksDuplicatesAndOversizeAreRefused)

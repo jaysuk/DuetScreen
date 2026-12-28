@@ -367,8 +367,7 @@ namespace UI::Xml
 				nlohmann::json rules = nlohmann::json::array();
 				for (const auto& rule : item.rules)
 				{
-					rules.push_back(
-						{{"value", rule.value}, {"test", rule.test}, {"to", rule.to}, {"then", rule.then}});
+					rules.push_back({{"value", rule.value}, {"test", rule.test}, {"to", rule.to}, {"then", rule.then}});
 				}
 				entry["rules"] = std::move(rules);
 			}
@@ -559,7 +558,8 @@ namespace UI::Xml
 								  const std::string problem = rule.problem();
 								  if (!problem.empty())
 								  {
-									  changes.push_back(fmt::format("\"{:s}\": a rule is removed: {:s}", item.id, problem));
+									  changes.push_back(
+										  fmt::format("\"{:s}\": a rule is removed: {:s}", item.id, problem));
 								  }
 								  return !problem.empty();
 							  });

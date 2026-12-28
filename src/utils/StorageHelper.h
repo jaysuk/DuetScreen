@@ -123,6 +123,7 @@ class StorageHelper
 		return value;
 	}
 
+	/** Every setting that has been stored, as text, but the sign-in to the backup service: for others to read */
 	static std::string dump();
 
 	/** Every setting that has been stored */

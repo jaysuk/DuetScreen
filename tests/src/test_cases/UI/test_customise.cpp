@@ -338,7 +338,8 @@ TEST_F(TestCustomise, TheEditorGivesTheSelectedWidgetARule)
 	editor.begin();
 	EXPECT_FALSE(editor.setRule(rule)) << "nothing is selected";
 	editor.select("test", "a");
-	EXPECT_FALSE(editor.setRule(UI::Xml::WidgetRule{.value = "state.status", .test = "like", .to = "", .then = "hide"}));
+	EXPECT_FALSE(
+		editor.setRule(UI::Xml::WidgetRule{.value = "state.status", .test = "like", .to = "", .then = "hide"}));
 	ASSERT_TRUE(editor.setRule(rule));
 	EXPECT_EQ(editor.selectedItem()->rules, std::vector{rule});
 	editor.undo();
@@ -597,8 +598,7 @@ TEST_F(TestCustomiseHome, ARuleIsMadeAndRemovedByTouch)
 	update();
 	lv_obj_t* dialog = TestDialogs::shownNamed("rule_dialog");
 	ASSERT_NE(dialog, nullptr);
-	const auto row = [dialog](int index)
-	{ return lv_obj_get_child(lv_obj_find_by_name(dialog, "list"), index); };
+	const auto row = [dialog](int index) { return lv_obj_get_child(lv_obj_find_by_name(dialog, "list"), index); };
 	const auto choose = [&row](int index, int option)
 	{
 		lv_obj_send_event(lv_obj_find_by_name(row(index), "value"), LV_EVENT_CLICKED, nullptr);
@@ -1163,6 +1163,23 @@ TEST_F(TestCustomiseHome, APageIsMadeRenamedAndDeletedByTouch)
 	tapToolbar("cancel");
 	update();
 	EXPECT_EQ(UI::findView("user_1"), nullptr);
+}
+
+TEST_F(TestCustomiseHome, ThePagesListIsAboutThePageOnScreenWhateverIsSelected)
+{
+	UI::Xml::Actions::dispatch(m_home->getRootPtr(), "actions.customise.start", "");
+	UI::Xml::LayoutEditor& editor = UI::Xml::LayoutEditor::get();
+	const auto slot = editor.addPage("Chamber", "");
+	ASSERT_TRUE(slot.has_value());
+	UI::openScreen(*slot);
+	update();
+	editor.select("sidebar", editor.draft("sidebar")->items.front().id);
+	tapToolbar("pages");
+	update();
+	lv_obj_t* rename = TestDialogs::find("rename_page");
+	ASSERT_NE(rename, nullptr);
+	EXPECT_TRUE(lv_obj_is_visible(rename));
+	editor.cancel();
 }
 
 TEST_F(TestCustomiseHome, AWidgetTakesSeveralRules)

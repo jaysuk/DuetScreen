@@ -15,8 +15,8 @@
 #include "utils/StorageHelper.h"
 #include "utils/SystemHelper.h"
 #include "utils/TarArchive.h"
-#include "version.h"
 #include "utils/VersionNumber.h"
+#include "version.h"
 #include <sys/stat.h>
 
 #include <hv/requests.h>
@@ -245,7 +245,8 @@ namespace UpgradeHelper
 				{
 					contents.hooks |= entry.name == "pre-update" || entry.name == "post-update";
 					const bool regular = entry.type == '0' || entry.type == '\0';
-					return entry.name == "buildroot_version" && regular ? TarArchive::Take::Read : TarArchive::Take::Skip;
+					return entry.name == "buildroot_version" && regular ? TarArchive::Take::Read
+																		: TarArchive::Take::Skip;
 				},
 				[&contents](const TarArchive::Entry&, std::string&& data)
 				{

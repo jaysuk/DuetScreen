@@ -92,7 +92,10 @@ namespace UI::Xml
 		m_message.set("");
 		std::weak_ptr<DataSource> self = weak_from_this();
 		std::thread(
-			[self, request = std::move(request), client = Backup::DuetBackupClient(s_url, s_caFile)]
+			[self,
+			 signOuts = m_signOuts,
+			 request = std::move(request),
+			 client = Backup::DuetBackupClient(s_url, s_caFile)]
 			{
 				tracy::SetThreadName("Backup");
 				const Result result = request(client);
@@ -100,7 +103,10 @@ namespace UI::Xml
 				if (const auto source = std::static_pointer_cast<BackupSource>(self.lock()))
 				{
 					source->m_busy.set(0);
-					result(*source);
+					if (signOuts == source->m_signOuts)
+					{
+						result(*source);
+					}
 				}
 			})
 			.detach();
@@ -112,12 +118,16 @@ namespace UI::Xml
 		using Kind = Backup::ServiceError::Kind;
 		switch (error.kind)
 		{
-		case Kind::unreachable: m_message.set(_("backup.unreachable")); break;
+		case Kind::unreachable:
+			m_message.set(_("backup.unreachable"));
+			break;
 		case Kind::signedOut:
 			signOut();
 			m_message.set(_("backup.signed_out"));
 			break;
-		case Kind::refused: m_message.set(std::string(_("backup.refused")) + " " + error.detail); break;
+		case Kind::refused:
+			m_message.set(std::string(_("backup.refused")) + " " + error.detail);
+			break;
 		}
 	}
 
@@ -174,6 +184,7 @@ namespace UI::Xml
 
 	void BackupSource::signOut()
 	{
+		++m_signOuts;
 		StorageHelper::setData(ID_BACKUP_TOKEN, std::string_view());
 		StorageHelper::setData(ID_BACKUP_USER, std::string_view());
 		m_password.set("");
@@ -217,7 +228,9 @@ namespace UI::Xml
 		// Read here, on the UI thread, where the layouts and settings are changed
 		const std::string zip = Backup::ScreenBackup::create(userFolder());
 		start(
-			[token, zip, hostname = hostname.empty() ? std::string("DuetScreen") : hostname,
+			[token,
+			 zip,
+			 hostname = hostname.empty() ? std::string("DuetScreen") : hostname,
 			 board = board.empty() ? std::string("unknown") : board](const Backup::DuetBackupClient& client) -> Result
 			{
 				const auto sent = client.upload(token, zip, hostname, board);

@@ -82,9 +82,9 @@ namespace Backup
 			{
 				const auto json = nlohmann::json::parse(response.body, nullptr, false);
 				const bool says = json.is_object() && json.contains("message") && json["message"].is_string();
-				return std::unexpected(ServiceError{
-					Kind::refused,
-					says ? json["message"].get<std::string>() : fmt::format("error {:d}", (int)response.status_code)});
+				return std::unexpected(ServiceError{Kind::refused,
+													says ? json["message"].get<std::string>()
+														 : fmt::format("error {:d}", (int)response.status_code)});
 			}
 			return response;
 		}

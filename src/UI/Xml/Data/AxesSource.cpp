@@ -162,9 +162,9 @@ namespace UI::Xml
 				m_workZeroOpen,
 				"1 while the shared work zero dialog is open (actions.move.open_work_zero)");
 		f.list("offsets",
-				m_offsets,
-				"Every visible axis with its offset in each workplace, for the offsets table "
-				"(actions.move.edit_offset)");
+			   m_offsets,
+			   "Every visible axis with its offset in each workplace, for the offsets table "
+			   "(actions.move.edit_offset)");
 		f.field("offsets_open",
 				m_offsetsOpen,
 				"1 while the shared workplace offsets dialog is open (actions.move.open_offsets)");

@@ -8,9 +8,9 @@
 
 #include "Comm/Responses.h"
 #include "ObjectModel/Utils.h"
+#include "Storage.h"
 #include "UI/Core/Model.h"
 #include "UI/Core/Navigation.h"
-#include "Storage.h"
 #include "UI/Styles/Font.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
@@ -793,8 +793,7 @@ TEST_F(TestXmlUi, ABundleIconReplacesTheBuiltInOne)
 	restartWithUserBundles();
 
 	ASSERT_EQ(UI::Xml::getIssues().size(), 0u);
-	EXPECT_EQ(UI::Themes::getFixedIconPath("material", "folder.png"),
-			  bundleFile("icons/material/folder.png").string());
+	EXPECT_EQ(UI::Themes::getFixedIconPath("material", "folder.png"), bundleFile("icons/material/folder.png").string());
 	EXPECT_EQ(UI::Themes::getFixedIconPath("material", "tools.png"), "assets/icons/material/tools.png");
 }
 
@@ -815,6 +814,17 @@ TEST_F(TestXmlUi, ABundleIconSetIsOfferedAndFallsBackToTheDefaultSet)
 	fs::remove_all(m_userDir);
 	restartWithUserBundles();
 	EXPECT_EQ(UI::Themes::getIconFolder(), DEFAULT_ICON_SET);
+}
+
+TEST_F(TestXmlUi, AListedIconThatIsntThereIsReportedAndNotUsed)
+{
+	writeFile(bundleFile("manifest.json"),
+			  R"({"id": "test", "ui_api": "1.0", "icons": ["icons/material/folder.png"]})");
+	restartWithUserBundles();
+
+	ASSERT_EQ(UI::Xml::getIssues().size(), 1u);
+	EXPECT_EQ(UI::Xml::getIssues()[0].file, bundleFile("icons/material/folder.png"));
+	EXPECT_EQ(UI::Themes::getFixedIconPath("material", "folder.png"), "assets/icons/material/folder.png");
 }
 
 TEST_F(TestXmlUi, ABundleFontIsOfferedAsATypeface)

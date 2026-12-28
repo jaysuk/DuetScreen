@@ -3,12 +3,6 @@
  */
 
 #include "UsbSource.h"
-#include <fmt/ranges.h>
-#include "UI/Xml/Data/DataSources.h"
-#include "UI/Xml/Data/PluginMacros.h"
-#include "UI/Xml/Data/PluginsSource.h"
-#include "UI/Xml/Runtime/PluginPackage.h"
-#include "UI/Xml/Runtime/XmlUi.h"
 #include "Comm/Connection.h"
 #include "Comm/FileContents.h"
 #include "Debug.h"
@@ -16,10 +10,16 @@
 #include "Hardware/Usb.h"
 #include "ObjectModel/PrinterStatus.h"
 #include "UI/Core/Model.h"
+#include "UI/Xml/Data/DataSources.h"
+#include "UI/Xml/Data/PluginMacros.h"
+#include "UI/Xml/Data/PluginsSource.h"
+#include "UI/Xml/Runtime/PluginPackage.h"
+#include "UI/Xml/Runtime/XmlUi.h"
 #include "i18n/i18n.h"
 #include "utils/UnitSystem.h"
 #include <algorithm>
 #include <cctype>
+#include <fmt/ranges.h>
 #include <thread>
 
 namespace UI::Xml
@@ -493,7 +493,8 @@ namespace UI::Xml
 				}
 				if (!info->macros.empty())
 				{
-					text += "\n" + std::string(_("usb.plugin_macros", fmt::format("{}", fmt::join(info->macros, ", "))));
+					text +=
+						"\n" + std::string(_("usb.plugin_macros", fmt::format("{}", fmt::join(info->macros, ", "))));
 				}
 				const std::string installed = PluginPackage::installedVersion(pluginsFolder(), info->id);
 				if (!installed.empty())

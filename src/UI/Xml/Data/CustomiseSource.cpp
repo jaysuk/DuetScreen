@@ -5,10 +5,10 @@
 #include "CustomiseSource.h"
 #include "ObjectModel/PrinterStatus.h"
 #include "Storage.h"
-#include "utils/StorageHelper.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "i18n/i18n.h"
+#include "utils/StorageHelper.h"
 #include <fmt/format.h>
 
 namespace UI::Xml

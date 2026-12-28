@@ -3,10 +3,10 @@
  */
 
 #include "Bundles.h"
-#include "PluginPackage.h"
-#include "UI/Styles/Styles.h"
 #include "Debug.h"
 #include "JsonFields.h"
+#include "PluginPackage.h"
+#include "UI/Styles/Styles.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/View/XmlPresenter.h"
 #include "XmlUi.h"
@@ -454,6 +454,13 @@ namespace UI::Xml::Bundles
 					for (const auto& file : expand(dir, pattern))
 					{
 						m_result.files.push_back(file);
+						// Used, it would hide the icon it replaces, or the default set's, and show nothing
+						std::error_code ec;
+						if (!std::filesystem::is_regular_file(file, ec))
+						{
+							addIssue(file, "can't be read");
+							continue;
+						}
 						m_result.icons.push_back({file});
 					}
 				}
@@ -487,9 +494,8 @@ namespace UI::Xml::Bundles
 				{
 					return fmt::format("'{:s}' is already in use", layout->slot);
 				}
-				if (std::any_of(layout->items.begin(),
-								layout->items.end(),
-								[](const LayoutItem& item) { return item.locked; }))
+				if (std::any_of(
+						layout->items.begin(), layout->items.end(), [](const LayoutItem& item) { return item.locked; }))
 				{
 					return fmt::format("{:s} locks a widget, which a plugin may not", name);
 				}
@@ -512,7 +518,7 @@ namespace UI::Xml::Bundles
 				{
 					return fmt::format("plugin '{:s}' must be in a folder of that name", id);
 				}
-				for (const auto* patterns : {&themes, &components, &widgets, &layouts, &icons})
+				for (const auto* patterns : {&themes, &components, &widgets, &layouts, &fonts, &icons})
 				{
 					for (const auto& pattern : *patterns)
 					{
@@ -781,8 +787,10 @@ namespace UI::Xml::Bundles
 	bool isPluginId(std::string_view id)
 	{
 		// No '_', which ends the id at the start of a name
-		return !id.empty() && std::all_of(id.begin(), id.end(), [](char c)
-										  { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; });
+		return !id.empty() &&
+			   std::all_of(id.begin(),
+						   id.end(),
+						   [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; });
 	}
 
 	bool isSupportedApi(const std::string& api)

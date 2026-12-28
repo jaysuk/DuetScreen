@@ -166,8 +166,7 @@ namespace UI::Xml::LayoutLibrary
 		std::ifstream file(fileOf(name), std::ios::binary);
 		std::stringstream text;
 		text << file.rdbuf();
-		return Layouts::writeSafely(
-			folder / (std::string(name) + std::string(EXPORT_EXTENSION)), text.str(), error);
+		return Layouts::writeSafely(folder / (std::string(name) + std::string(EXPORT_EXTENSION)), text.str(), error);
 	}
 
 	std::vector<std::filesystem::path> exportsIn(const std::filesystem::path& folder)
@@ -210,7 +209,8 @@ namespace UI::Xml::LayoutLibrary
 			{
 				return name;
 			}
-			name = fmt::format("{:s} {:d}", stem, number);
+			const std::string suffix = fmt::format(" {:d}", number);
+			name = stem.substr(0, MAX_NAME - suffix.size()) + suffix;
 		}
 		error = fmt::format("\"{:s}\" can't name a layout: use letters, digits, spaces, - and _", name);
 		return std::nullopt;

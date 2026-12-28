@@ -67,8 +67,7 @@ namespace Version
 		{
 			const size_t suffixEnd = version.find('-', suffixStart);
 			std::string_view suffixToken = version.substr(
-				suffixStart,
-				suffixEnd == std::string_view::npos ? std::string_view::npos : suffixEnd - suffixStart);
+				suffixStart, suffixEnd == std::string_view::npos ? std::string_view::npos : suffixEnd - suffixStart);
 
 			if (!suffixToken.empty())
 			{

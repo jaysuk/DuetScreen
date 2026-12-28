@@ -27,9 +27,25 @@ namespace UI::Xml::PluginPackage
 			return entry.type == '0' || entry.type == '\0';
 		}
 
+		/** Whether `name` is UTF-8 without control characters: it is shown, and noted in a JSON file */
+		bool isText(std::string_view name)
+		{
+			if (std::ranges::any_of(name, [](char c) { return static_cast<unsigned char>(c) < 0x20 || c == 0x7f; }))
+			{
+				return false;
+			}
+			const std::string quoted =
+				nlohmann::json(name).dump(-1, ' ', false, nlohmann::json::error_handler_t::ignore);
+			return nlohmann::json::parse(quoted) == name;
+		}
+
 		/** Why `entry` may not be in a package; empty if it may */
 		std::string entryProblem(const TarArchive::Entry& entry)
 		{
+			if (!isText(entry.name))
+			{
+				return "a file in it has a name that isn't text";
+			}
 			if (!isFile(entry) && entry.type != '5')
 			{
 				return fmt::format("'{:s}' is a link or other special file", entry.name);
@@ -78,7 +94,8 @@ namespace UI::Xml::PluginPackage
 			const std::string api = textField(manifest, "ui_api");
 			if (!Bundles::isSupportedApi(api) || Bundles::isNewerApi(api))
 			{
-				error = fmt::format("it needs UI API {:s}, which this firmware doesn't provide", api.empty() ? "?" : api);
+				error =
+					fmt::format("it needs UI API {:s}, which this firmware doesn't provide", api.empty() ? "?" : api);
 				return std::nullopt;
 			}
 			info.name = textField(manifest, "name", info.id);
@@ -193,9 +210,8 @@ namespace UI::Xml::PluginPackage
 			}
 			found.push_back({std::move(*info), fs::exists(it->path() / DISABLED_FILE, lookError)});
 		}
-		std::sort(found.begin(),
-				  found.end(),
-				  [](const Installed& a, const Installed& b) { return a.info.id < b.info.id; });
+		std::sort(
+			found.begin(), found.end(), [](const Installed& a, const Installed& b) { return a.info.id < b.info.id; });
 		return found;
 	}
 
@@ -343,7 +359,8 @@ namespace UI::Xml::PluginPackage
 		{
 			return;
 		}
-		for (auto it = fs::directory_iterator(plugins / OLD, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+		for (auto it = fs::directory_iterator(plugins / OLD, ec); !ec && it != fs::directory_iterator();
+			 it.increment(ec))
 		{
 			const fs::path current = plugins / it->path().filename();
 			std::error_code moveError;

@@ -27,25 +27,23 @@
 #include "UI/Widgets/Layout/DsPages.h"
 #include "UI/Widgets/Layout/TabView.h"
 #include "UI/Xml/Data/AxesSource.h"
+#include "UI/Xml/Data/BackupSource.h"
 #include "UI/Xml/Data/CustomiseSource.h"
 #include "UI/Xml/Data/DataSources.h"
+#include "UI/Xml/Data/PluginMacros.h"
+#include "UI/Xml/Data/PluginsSource.h"
 #include "UI/Xml/Data/PrinterModel.h"
 #include "UI/Xml/Data/SettingsSource.h"
 #include "UI/Xml/Data/TemperatureSource.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Runtime/Services.h"
-#include "UI/Xml/Data/DataSources.h"
-#include "Comm/Connection.h"
-#include "UI/Xml/Data/PluginMacros.h"
-#include "UI/Xml/Data/BackupSource.h"
-#include "UI/Xml/Data/PluginsSource.h"
-#include "test_utils/LocalServer.h"
-#include <hv/HttpServer.h>
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/Actions.h"
 #include "UI/Xml/View/XmlView.h"
 #include "helix_xml.h"
+#include "test_utils/LocalServer.h"
+#include <hv/HttpServer.h>
 #if DUET_SIMULATOR
 #  include "Simulator/Simulator.h"
 #endif
@@ -1403,8 +1401,8 @@ TEST_F(TestHomeView, EachPluginOnADriveOrInstalledIsListedOnce)
 	std::filesystem::create_directories(drive / "a" / "b" / "c");
 	const auto pack = [](const std::filesystem::path& file, std::string_view version)
 	{
-		writeArchive(file,
-					 {{"manifest.json", fmt::format(R"({{"id": "demo", "version": "{:s}", "ui_api": "1.0"}})", version)}});
+		writeArchive(
+			file, {{"manifest.json", fmt::format(R"({{"id": "demo", "version": "{:s}", "ui_api": "1.0"}})", version)}});
 	};
 	pack(drive / "a" / "b" / "c" / "deep.dsplugin", "1.2");
 	pack(drive / "old.dsplugin", "0.9");
@@ -1423,6 +1421,25 @@ TEST_F(TestHomeView, EachPluginOnADriveOrInstalledIsListedOnce)
 	EXPECT_FALSE(shows(lv_screen_active(), "Ready to install"));
 	EXPECT_FALSE(shows(lv_screen_active(), "Version 0.9"));
 	EXPECT_EQUAL_SCREENSHOT("home_view/plugin_update.png")
+}
+
+TEST_F(TestHomeView, ThereAreNoMorePluginsOnADriveOnceItIsOut)
+{
+	const std::filesystem::path drive = plugInUsbDrive();
+	for (int i = 0; i < 101; i++)
+	{
+		std::ofstream(drive / fmt::format("{:d}.dsplugin", i)) << "x";
+	}
+	UI::openScreen(std::string_view("settings"), false);
+	settingsPage().setActiveTab(SETTINGS_PLUGINS);
+	lv_obj_t* settings = page<UI::LvObj>("settings").getRootPtr();
+	auto* source = UI::Xml::DataSources::find<UI::Xml::PluginsSource>();
+	source->update();
+	ASSERT_TRUE(waitFor([&] { return !isHidden(settings, "more"); }));
+	takeOutUsbDrive();
+	source->update();
+	runTimers();
+	EXPECT_TRUE(isHidden(settings, "more"));
 }
 
 TEST_F(TestHomeView, TheExamplePluginsLoadWithoutProblems)
@@ -1846,10 +1863,32 @@ TEST_F(TestHomeViewWithSimulator, FilesLeftByAPluginAreKeptTrackOfAndCanBeDelete
 	EXPECT_NE(said.find("Mine.g"), std::string::npos) << said;
 	EXPECT_TRUE(Sim::Simulator::get().withMachine(
 		[](Sim::Machine& machine)
-		{
-			return !machine.writtenFile("0:/macros/demo/Park.g") && machine.writtenFile("0:/macros/demo/Mine.g");
-		}));
+		{ return !machine.writtenFile("0:/macros/demo/Park.g") && machine.writtenFile("0:/macros/demo/Mine.g"); }));
 	EXPECT_TRUE(UI::Xml::PluginMacros::recorded().empty()) << "nothing of the plugin's is left";
+}
+
+TEST_F(TestHomeViewWithSimulator, FilesOfAPluginCopiedByHandAreTrackedUntilTheyAreDeleted)
+{
+	const std::filesystem::path plugin = UI::Xml::pluginsFolder() / "demo";
+	std::filesystem::create_directories(plugin / "macros");
+	std::ofstream(plugin / "manifest.json") << R"({"id": "demo", "ui_api": "1.0"})";
+	std::ofstream(plugin / "macros" / "Park.g") << "G28\n";
+	ASSERT_TRUE(UI::Xml::PluginMacros::recorded().empty()) << "nothing installed it, so nothing was noted";
+
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.plugins.remove", "demo");
+	runTimers();
+	TestDialogs::tap("yes");
+	runTimers();
+	TestDialogs::tap("yes");
+	EXPECT_FALSE(std::filesystem::exists(plugin));
+	// The printer hasn't answered, and may never: what it was asked to delete is still known
+	EXPECT_EQ(UI::Xml::PluginMacros::recorded(), std::vector<std::string>{"demo"});
+	EXPECT_TRUE(waitFor(
+		[]
+		{
+			pollSimulator();
+			return UI::Xml::PluginMacros::recorded().empty();
+		}));
 }
 
 TEST_F(TestHomeViewWithSimulator, TheFirstStartCardAndHoldingTheDashboardStartCustomising)
@@ -1913,8 +1952,8 @@ TEST_F(TestHomeViewWithSimulator, TheCncAndControlWidgetsAreShownAsTheyAreAdded)
 			lv_obj_t* box = lv_obj_create(board);
 			lv_obj_remove_style_all(box);
 			lv_obj_set_size(box, widget->defaultSize.width, widget->defaultSize.height);
-			views.push_back(std::make_unique<UI::Xml::XmlView>(
-				id, box, widget->component, nullptr, widget->propsFor({})));
+			views.push_back(
+				std::make_unique<UI::Xml::XmlView>(id, box, widget->component, nullptr, widget->propsFor({})));
 			lv_obj_set_size(views.back()->getRootPtr(), LV_PCT(100), LV_PCT(100));
 			views.back()->show();
 		}
@@ -4434,12 +4473,13 @@ TEST_F(TestHomeView, AReplyPutsADotOnTheConsoleButtonUntilTheConsoleIsOpened)
 
 TEST_F(TestHomeView, TheWorkplaceOffsetsTableShowsAndSetsEachOffset)
 {
-	load_model_data(R"json({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC","status":"idle"},)json"
-					R"json("move":{"workplaceNumber":1,"axes":[{"letter":"X","visible":true,"homed":true,)json"
-					R"json("workplaceOffsets":[0,12.5,0,0,0,0,0,0,-3.25]},)json"
-					R"json({"letter":"Y","visible":true,"homed":true,"workplaceOffsets":[0,-40,0,0,0,0,0,0,0]},)json"
-					R"json({"letter":"Z","visible":true,"homed":true,"workplaceOffsets":[0,2.125,0,0,0,0,0,0,0]}]}}})json"
-					"\n");
+	load_model_data(
+		R"json({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC","status":"idle"},)json"
+		R"json("move":{"workplaceNumber":1,"axes":[{"letter":"X","visible":true,"homed":true,)json"
+		R"json("workplaceOffsets":[0,12.5,0,0,0,0,0,0,-3.25]},)json"
+		R"json({"letter":"Y","visible":true,"homed":true,"workplaceOffsets":[0,-40,0,0,0,0,0,0,0]},)json"
+		R"json({"letter":"Z","visible":true,"homed":true,"workplaceOffsets":[0,2.125,0,0,0,0,0,0,0]}]}}})json"
+		"\n");
 	deliverModelEvents();
 	std::vector<std::string> sent;
 	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
@@ -4473,6 +4513,37 @@ TEST_F(TestHomeView, TheWorkplaceOffsetsTableShowsAndSetsEachOffset)
 	lv_obj_send_event(use, LV_EVENT_CLICKED, nullptr);
 	runTimers();
 	EXPECT_EQ(sent.back(), "G56\n");
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
+TEST_F(TestHomeView, AnOffsetIsSentWithEveryDigitAndNoExponent)
+{
+	// {:g} would round the first to 1234.57 and write the second as 2e-05, whose E is an axis to the printer
+	load_model_data(R"json({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC","status":"idle"},)json"
+					R"json("move":{"workplaceNumber":0,"axes":[{"letter":"X","visible":true,"homed":true,)json"
+					R"json("workplaceOffsets":[1234.567,0.00002,0,0,0,0,0,0,0]}]}}})json"
+					"\n");
+	deliverModelEvents();
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.move.open_offsets", "");
+	runTimers();
+	const auto confirm = [](const char* cell)
+	{
+		lv_obj_t* table = lv_obj_find_by_name(lv_layer_top(), "offsets_table");
+		table = table != nullptr ? table : lv_obj_find_by_name(lv_screen_active(), "offsets_table");
+		ASSERT_NE(table, nullptr);
+		lv_obj_send_event(lv_obj_find_by_name(table, cell), LV_EVENT_CLICKED, nullptr);
+		runTimers();
+		TestDialogs::tap("ok");
+		runTimers();
+	};
+	confirm("offset_1");
+	ASSERT_EQ(sent.size(), 1u);
+	EXPECT_EQ(sent.back(), "G10 L2 P1 X1234.567\n");
+	confirm("offset_2");
+	ASSERT_EQ(sent.size(), 2u);
+	EXPECT_EQ(sent.back(), "G10 L2 P2 X0\n");
 	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
@@ -4542,6 +4613,47 @@ TEST_F(TestHomeView, SettingsBackupSignsInBacksUpAndRestores)
 
 	lv_obj_send_event(find("sign_out"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_TRUE(StorageHelper::getData(ID_BACKUP_TOKEN).empty());
+	server.stop();
+	UI::Xml::BackupSource::setService(std::string(Backup::DuetBackupClient::SERVICE), {});
+}
+
+TEST_F(TestHomeView, SigningOutDropsWhatABackupRequestStillBrings)
+{
+	const int port = LocalServer::freePort();
+	hv::HttpService http;
+	std::atomic_bool asked = false;
+	std::atomic_bool answer = false;
+	http.GET("/api/get-backup-list",
+			 [&](HttpRequest*, HttpResponse* response)
+			 {
+				 asked = true;
+				 for (int i = 0; i < 500 && !answer; i++)
+				 {
+					 usleep(10'000);
+				 }
+				 response->body = R"([{"incr_id":3,"timestamp":"2026-12-03T10:00:00.000Z",)"
+								  R"("machine_hostname":"Mill","board_guid":"Y-screen"}])";
+				 return 200;
+			 });
+	hv::HttpServer server;
+	server.registerHttpService(&http);
+	server.setHost("127.0.0.1");
+	server.setPort(port);
+	server.start();
+	UI::Xml::BackupSource::setService(fmt::format("http://127.0.0.1:{:d}", port), {});
+	StorageHelper::setData(ID_BACKUP_TOKEN, std::string_view("T"));
+	auto* source = UI::Xml::DataSources::find<UI::Xml::BackupSource>();
+	ASSERT_NE(source, nullptr);
+	source->update();
+	const auto value = [](const char* name) { return lv_subject_get_int(lv_xml_get_subject(nullptr, name)); };
+
+	source->refresh();
+	ASSERT_TRUE(waitFor([&] { return asked.load(); }));
+	source->signOut();
+	answer = true;
+	ASSERT_TRUE(waitFor([&] { return value("source.backup.busy") == 0; }));
+	EXPECT_EQ(value("source.backup.count"), 0) << "the backups of who has signed out aren't shown";
+	EXPECT_EQ(value("source.backup.signed_in"), 0);
 	server.stop();
 	UI::Xml::BackupSource::setService(std::string(Backup::DuetBackupClient::SERVICE), {});
 }

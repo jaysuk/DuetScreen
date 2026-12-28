@@ -70,7 +70,10 @@ namespace UI::Xml
 		/** What a request's thread leaves to be done with the source, on success or not */
 		using Result = std::function<void(BackupSource&)>;
 
-		/** Run `request` on a thread of its own, then what it returns under the UI lock; nothing while busy */
+		/**
+		 * Run `request` on a thread of its own, then what it returns under the UI lock, unless the user has signed out
+		 * meanwhile; nothing while busy
+		 */
 		void start(std::function<Result(const Backup::DuetBackupClient&)> request);
 
 		/** Say why a request failed, signing out if the sign-in is no longer good */
@@ -85,6 +88,7 @@ namespace UI::Xml
 		StringSubject<128> m_message;	  // `message`
 		StringSubject<128> m_email;		  // `email`
 		StringSubject<128> m_password;	  // `password`
+		uint64_t m_signOuts = 0;		  // How often the user has signed out: a request from before is dropped
 		List<BackupRow> m_list;			  // `list`
 		IntSubject m_count;				  // `count`
 	};

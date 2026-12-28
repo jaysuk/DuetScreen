@@ -14,8 +14,13 @@ namespace UI::Xml::PageButtons
 		/** The slot of the page `item` opens, if it is a page button */
 		std::string pageOf(const LayoutItem& item)
 		{
-			// "user_1" is the widget's default
-			return item.widget == WIDGET ? item.settings.value("page", std::string("user_1")) : std::string();
+			if (item.widget != WIDGET)
+			{
+				return {};
+			}
+			// "user_1" is the widget's default, also used for what isn't text: a layout just loaded isn't repaired yet
+			const auto page = item.settings.find("page");
+			return page != item.settings.end() && page->is_string() ? page->get<std::string>() : "user_1";
 		}
 
 		/** Save `sidebar`, logging why it couldn't be */
