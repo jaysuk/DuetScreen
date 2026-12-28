@@ -4616,3 +4616,44 @@ TEST_F(TestHomeView, SettingsBackupSignsInBacksUpAndRestores)
 	server.stop();
 	UI::Xml::BackupSource::setService(std::string(Backup::DuetBackupClient::SERVICE), {});
 }
+
+TEST_F(TestHomeView, SigningOutDropsWhatABackupRequestStillBrings)
+{
+	const int port = LocalServer::freePort();
+	hv::HttpService http;
+	std::atomic_bool asked = false;
+	std::atomic_bool answer = false;
+	http.GET("/api/get-backup-list",
+			 [&](HttpRequest*, HttpResponse* response)
+			 {
+				 asked = true;
+				 for (int i = 0; i < 500 && !answer; i++)
+				 {
+					 usleep(10'000);
+				 }
+				 response->body = R"([{"incr_id":3,"timestamp":"2026-12-03T10:00:00.000Z",)"
+								  R"("machine_hostname":"Mill","board_guid":"Y-screen"}])";
+				 return 200;
+			 });
+	hv::HttpServer server;
+	server.registerHttpService(&http);
+	server.setHost("127.0.0.1");
+	server.setPort(port);
+	server.start();
+	UI::Xml::BackupSource::setService(fmt::format("http://127.0.0.1:{:d}", port), {});
+	StorageHelper::setData(ID_BACKUP_TOKEN, std::string_view("T"));
+	auto* source = UI::Xml::DataSources::find<UI::Xml::BackupSource>();
+	ASSERT_NE(source, nullptr);
+	source->update();
+	const auto value = [](const char* name) { return lv_subject_get_int(lv_xml_get_subject(nullptr, name)); };
+
+	source->refresh();
+	ASSERT_TRUE(waitFor([&] { return asked.load(); }));
+	source->signOut();
+	answer = true;
+	ASSERT_TRUE(waitFor([&] { return value("source.backup.busy") == 0; }));
+	EXPECT_EQ(value("source.backup.count"), 0) << "the backups of who has signed out aren't shown";
+	EXPECT_EQ(value("source.backup.signed_in"), 0);
+	server.stop();
+	UI::Xml::BackupSource::setService(std::string(Backup::DuetBackupClient::SERVICE), {});
+}

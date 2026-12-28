@@ -92,7 +92,10 @@ namespace UI::Xml
 		m_message.set("");
 		std::weak_ptr<DataSource> self = weak_from_this();
 		std::thread(
-			[self, request = std::move(request), client = Backup::DuetBackupClient(s_url, s_caFile)]
+			[self,
+			 signOuts = m_signOuts,
+			 request = std::move(request),
+			 client = Backup::DuetBackupClient(s_url, s_caFile)]
 			{
 				tracy::SetThreadName("Backup");
 				const Result result = request(client);
@@ -100,7 +103,10 @@ namespace UI::Xml
 				if (const auto source = std::static_pointer_cast<BackupSource>(self.lock()))
 				{
 					source->m_busy.set(0);
-					result(*source);
+					if (signOuts == source->m_signOuts)
+					{
+						result(*source);
+					}
 				}
 			})
 			.detach();
@@ -178,6 +184,7 @@ namespace UI::Xml
 
 	void BackupSource::signOut()
 	{
+		++m_signOuts;
 		StorageHelper::setData(ID_BACKUP_TOKEN, std::string_view());
 		StorageHelper::setData(ID_BACKUP_USER, std::string_view());
 		m_password.set("");
