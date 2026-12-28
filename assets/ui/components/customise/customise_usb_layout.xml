@@ -1,0 +1,16 @@
+<!--
+  One layout file on a USB drive, in the list of saved layouts: its name, and a button to add it to them.
+
+  Fields:   a saved row: row.name (src/UI/Presenters/Customise/CustomisePresenter.h)
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="content" flex_flow="row" style_flex_cross_place="center"
+		  scrollable="false">
+		<style name="dialog_row"/>
+		<lv_label name="name" bind_text="row.name" flex_grow="1" long_mode="dots"/>
+		<ds_button name="import" translation_tag="tr.customise.import">
+			<style name="action_btn"/>
+			<action trigger="clicked" name="presenter.customise.import"/>
+		</ds_button>
+	</view>
+</component>

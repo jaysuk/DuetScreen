@@ -856,6 +856,37 @@ TEST_F(TestLayoutStore, SavedLayoutsAreListedLoadedAndDeletedByName)
 	Library::setFolder({});
 }
 
+TEST_F(TestLayoutStore, ASavedLayoutGoesToADriveAndComesBack)
+{
+	namespace Library = UI::Xml::LayoutLibrary;
+	const Layout layout = dashboard({{.id = "a", .widget = "graph", .w = 400, .h = 300}});
+	const fs::path drive = m_dir / "usb0";
+	fs::create_directories(drive);
+	Library::setFolder(m_dir / "saved");
+	std::string error;
+	ASSERT_TRUE(Library::save("Mine", {layout}, error)) << error;
+
+	ASSERT_TRUE(Library::exportTo("Mine", drive, error)) << error;
+	EXPECT_EQ(Library::exportsIn(drive), std::vector<fs::path>{drive / "Mine.dslayout"});
+	EXPECT_FALSE(Library::exportTo("Missing", drive, error));
+
+	// On another screen, or after it was deleted here
+	ASSERT_TRUE(Library::remove("Mine"));
+	EXPECT_EQ(Library::importFrom(drive / "Mine.dslayout", error), "Mine") << error;
+	EXPECT_EQ(Library::load("Mine", error), std::vector<Layout>{layout});
+
+	// The same again changes nothing; a different one of the same name is kept beside it
+	EXPECT_EQ(Library::importFrom(drive / "Mine.dslayout", error), "Mine") << error;
+	ASSERT_TRUE(Library::save("Mine", {}, error)) << error;
+	EXPECT_EQ(Library::importFrom(drive / "Mine.dslayout", error), "Mine 2") << error;
+	EXPECT_EQ(Library::load("Mine", error), std::vector<Layout>{});
+
+	std::ofstream(drive / "Broken.dslayout") << "{}";
+	EXPECT_FALSE(Library::importFrom(drive / "Broken.dslayout", error));
+	EXPECT_FALSE(error.empty());
+	Library::setFolder({});
+}
+
 TEST_F(TestLayoutStore, SavedLayoutsThatCantBeLookedAtArentListed)
 {
 	namespace Library = UI::Xml::LayoutLibrary;

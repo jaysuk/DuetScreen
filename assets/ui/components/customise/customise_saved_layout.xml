@@ -12,6 +12,10 @@
 			<style name="action_btn"/>
 			<action trigger="clicked" name="presenter.customise.load_saved"/>
 		</ds_button>
+		<ds_button name="export" translation_tag="tr.customise.export">
+			<bind_flag_if_eq subject="presenter.has_drive" flag="hidden" ref_value="0"/>
+			<action trigger="clicked" name="presenter.customise.export_saved"/>
+		</ds_button>
 		<ds_button name="delete" translation_tag="tr.customise.delete" icon="delete.png">
 			<action trigger="clicked" name="presenter.customise.ask_delete"/>
 		</ds_button>

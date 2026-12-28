@@ -61,4 +61,24 @@ namespace UI::Xml::LayoutLibrary
 
 	/** Delete the layout saved as `name`. @return whether there was one to delete */
 	bool remove(std::string_view name);
+
+	/** What a saved layout's file is called away from the screen, e.g. on a USB drive: `<name>.dslayout` */
+	inline constexpr std::string_view EXPORT_EXTENSION = ".dslayout";
+
+	/**
+	 * Copy the layout saved as `name` into `folder`, e.g. a USB drive, replacing any copy of it there
+	 * @param error Set to what went wrong if false is returned
+	 */
+	bool exportTo(std::string_view name, const std::filesystem::path& folder, std::string& error);
+
+	/** The exported layouts at the top of `folder`, in name order */
+	std::vector<std::filesystem::path> exportsIn(const std::filesystem::path& folder);
+
+	/**
+	 * Save the exported layout `file` under its file's name, or, if a different layout has that name, the name with a
+	 * number after it
+	 * @param error Set to what went wrong if nullopt is returned
+	 * @return the name it was saved as
+	 */
+	std::optional<std::string> importFrom(const std::filesystem::path& file, std::string& error);
 } // namespace UI::Xml::LayoutLibrary

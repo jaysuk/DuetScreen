@@ -168,6 +168,12 @@ namespace UI
 		/** List the saved layouts */
 		void showSaved();
 
+		/** Copy the layout saved as `name` to the first USB drive, and say so */
+		void exportSaved(const std::string& name);
+
+		/** Add the layout file called `fileName` on a USB drive to the saved layouts, and say so */
+		void importFile(const std::string& fileName);
+
 		/** Show the layout saved as `name`, as one change */
 		void loadSaved(const std::string& name);
 
@@ -200,6 +206,9 @@ namespace UI
 		Xml::IntSubject m_loadOpen;						 // 1 while the saved layouts are listed
 		Xml::List<SavedRow> m_saved;					 // The saved layouts, by name
 		Xml::IntSubject m_hasSaved;						 // 1 if there are any
+		Xml::List<SavedRow> m_usbLayouts;			 // The layout files on USB drives, by name
+		Xml::IntSubject m_hasUsbLayouts;			 // 1 if there are any
+		Xml::IntSubject m_hasDrive;					 // 1 while a USB drive is in
 		Xml::List<PageChoiceRow> m_pages;				 // The pages, the dashboard first
 		Xml::IntSubject m_pagesOpen;					 // 1 while the pages are listed
 		Xml::IntSubject m_onOwnPage;					 // 1 if a page of the user's own is on screen

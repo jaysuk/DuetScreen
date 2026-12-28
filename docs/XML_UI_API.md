@@ -1051,6 +1051,9 @@ Used by `customise`.
 | `presenter.load_open` | int | 1 while the saved layouts are listed |
 | `presenter.saved` | list | The saved layouts, by name |
 | `presenter.has_saved` | int | 1 if there are any saved layouts, else 0 |
+| `presenter.usb_layouts` | list | The layout files on USB drives, which customise.import adds |
+| `presenter.has_usb_layouts` | int | 1 if there are any |
+| `presenter.has_drive` | int | 1 while a USB drive is in |
 | `presenter.pages` | list | The pages, the dashboard first |
 | `presenter.pages_open` | int | 1 while the pages are listed |
 | `presenter.on_own_page` | int | 1 if a page of the user's own is on screen, else 0 |
@@ -1111,6 +1114,7 @@ Each row of `presenter.saved`:
 | `row.index` | int | Position in the list, from 0 |
 | `row.name` | text | The saved layout's name |
 
+Each row of `presenter.usb_layouts`:
 
 | Name | Type | Description |
 | --- | --- | --- |
@@ -1136,7 +1140,9 @@ Each row of `presenter.pages`:
 | `presenter.customise.delete_page` | Ask whether to delete the page on screen |
 | `presenter.customise.done` | Stop customising and keep the changes |
 | `presenter.customise.edit_setting` | Change the setting of the row: on a number pad or a choice of its values, the settings' next step |
+| `presenter.customise.export_saved` | Copy the saved layout of the row to the USB drive |
 | `presenter.customise.go_page` | Go to the page of the row, to customise it |
+| `presenter.customise.import` | Add the layout file of the row, from a USB drive, to the saved layouts |
 | `presenter.customise.load` | List the saved layouts, to load one |
 | `presenter.customise.load_saved` | Show the saved layout of the row, as one change, and close the list |
 | `presenter.customise.new_page` | Ask for a new page's name and icon |

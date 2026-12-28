@@ -6,6 +6,7 @@
 #include "ObjectModel/Tree/Tree.h"
 #include "Comm/Responses.h"
 #include "Debug.h"
+#include "Hardware/Usb.h"
 #include "UI/Core/Model.h"
 #include "UI/Core/Navigation.h"
 #include "UI/Xml/Dialogs/Prompts.h"
@@ -358,6 +359,24 @@ namespace UI
 					   loadSaved(std::string(row->name.get()));
 				   }
 			   });
+		action("customise.export_saved",
+			   "Copy the saved layout of the row to the USB drive",
+			   [this](const Xml::ActionArgs& args)
+			   {
+				   if (const auto* row = args.row<SavedRow>())
+				   {
+					   exportSaved(std::string(row->name.get()));
+				   }
+			   });
+		action("customise.import",
+			   "Add the layout file of the row, from a USB drive, to the saved layouts",
+			   [this](const Xml::ActionArgs& args)
+			   {
+				   if (const auto* row = args.row<SavedRow>())
+				   {
+					   importFile(std::string(row->name.get()));
+				   }
+			   });
 		action("customise.ask_delete",
 			   "Ask whether to delete the saved layout of the row",
 			   [this](const Xml::ActionArgs& args)
@@ -460,6 +479,9 @@ namespace UI
 		f.field("load_open", m_loadOpen, "1 while the saved layouts are listed");
 		f.list("saved", m_saved, "The saved layouts, by name");
 		f.field("has_saved", m_hasSaved, "1 if there are any saved layouts, else 0");
+		f.list("usb_layouts", m_usbLayouts, "The layout files on USB drives, which customise.import adds");
+		f.field("has_usb_layouts", m_hasUsbLayouts, "1 if there are any");
+		f.field("has_drive", m_hasDrive, "1 while a USB drive is in");
 		f.list("pages", m_pages, "The pages, the dashboard first");
 		f.field("pages_open", m_pagesOpen, "1 while the pages are listed");
 		f.field("on_own_page", m_onOwnPage, "1 if a page of the user's own is on screen, else 0");
@@ -925,7 +947,59 @@ namespace UI
 		const std::vector<std::string> names = Xml::LayoutLibrary::names();
 		m_saved.sync(names.size(), [&names](SavedRow& row, size_t index) { row.name.set(names[index]); });
 		m_hasSaved.set(names.empty() ? 0 : 1);
+
+		const std::vector<std::string> drives = USB::UsbMonitor::getInstance().getMountedDrives();
+		std::vector<std::string> files;
+		for (const std::string& drive : drives)
+		{
+			for (const auto& file : Xml::LayoutLibrary::exportsIn(drive))
+			{
+				files.push_back(file.stem().string());
+			}
+		}
+		m_usbLayouts.sync(files.size(), [&files](SavedRow& row, size_t index) { row.name.set(files[index]); });
+		m_hasDrive.set(drives.empty() ? 0 : 1);
+		m_hasUsbLayouts.set(files.empty() ? 0 : 1);
 		m_canSave.set(Xml::LayoutLibrary::canSave() ? 1 : 0);
+	}
+
+	void CustomisePresenter::exportSaved(const std::string& name)
+	{
+		const std::vector<std::string> drives = USB::UsbMonitor::getInstance().getMountedDrives();
+		if (drives.empty())
+		{
+			return;
+		}
+		std::string error;
+		if (!Xml::LayoutLibrary::exportTo(name, drives.front(), error))
+		{
+			warn(fmt::format("{:s}: {:s}", _("customise.not_exported"), error));
+			return;
+		}
+		Model::get().post<EventType::Response>(ResponseType::SUCCESS, _("customise.exported", name));
+		showSaved();
+	}
+
+	void CustomisePresenter::importFile(const std::string& fileName)
+	{
+		std::string error = _("customise.not_loaded");
+		for (const std::string& drive : USB::UsbMonitor::getInstance().getMountedDrives())
+		{
+			for (const auto& file : Xml::LayoutLibrary::exportsIn(drive))
+			{
+				if (file.stem() != fileName)
+				{
+					continue;
+				}
+				if (const auto name = Xml::LayoutLibrary::importFrom(file, error))
+				{
+					Model::get().post<EventType::Response>(ResponseType::SUCCESS, _("customise.imported", *name));
+					showSaved();
+					return;
+				}
+			}
+		}
+		warn(fmt::format("{:s}: {:s}", _("customise.not_loaded"), error));
 	}
 
 	void CustomisePresenter::loadSaved(const std::string& name)
