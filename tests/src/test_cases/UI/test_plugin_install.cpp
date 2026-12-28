@@ -110,6 +110,21 @@ TEST_F(TestPluginInstall, PathsThatLeaveTheFolderAreRefused)
 	}
 }
 
+TEST_F(TestPluginInstall, NamesThatArentTextAreRefused)
+{
+	// Noted in a JSON file once copied to the printer, which holds nothing but UTF-8
+	for (const char* name : {"macros/caf\xe9.g", "macros/cut\xc3", "macros/line\nbreak.g"})
+	{
+		Files files = demo();
+		files.emplace_back(name, "G28");
+		EXPECT_NE(refusal(package(files)).find("name"), std::string::npos) << name;
+	}
+	Files files = demo();
+	files.emplace_back("macros/caf\u00e9.g", "G28");
+	std::string error;
+	EXPECT_TRUE(PluginPackage::inspect(package(files), error).has_value()) << error;
+}
+
 TEST_F(TestPluginInstall, LinksDuplicatesAndOversizeAreRefused)
 {
 	EXPECT_NE(refusal(package(demo(), {"components/demo_link.xml"})).find("link"), std::string::npos);
