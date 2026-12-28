@@ -518,7 +518,7 @@ namespace UI::Xml::Bundles
 				{
 					return fmt::format("plugin '{:s}' must be in a folder of that name", id);
 				}
-				for (const auto* patterns : {&themes, &components, &widgets, &layouts, &icons})
+				for (const auto* patterns : {&themes, &components, &widgets, &layouts, &fonts, &icons})
 				{
 					for (const auto& pattern : *patterns)
 					{

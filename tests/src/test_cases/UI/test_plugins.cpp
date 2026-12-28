@@ -265,6 +265,22 @@ TEST_F(TestPlugins, AFilePatternMayNotLeaveThePlugin)
 	expectRefused("outside the plugin");
 }
 
+TEST_F(TestPlugins, NoKindOfFileMayBeOutsideThePlugin)
+{
+	for (const char* kind : {"components", "themes", "widgets", "layouts", "fonts", "icons"})
+	{
+		for (const char* pattern : {"../outside.x", "/outside.x"})
+		{
+			manifest("demo", fmt::format(R"("{:s}": ["{:s}"])", kind, pattern));
+			restart();
+			const auto& issues = UI::Xml::getIssues();
+			ASSERT_EQ(issues.size(), 1u) << kind;
+			EXPECT_NE(issues[0].message.find("outside the plugin"), std::string::npos)
+				<< kind << ": " << issues[0].message;
+		}
+	}
+}
+
 TEST_F(TestPlugins, APluginsPagesGetSidebarButtonsWhichGoWhileItIsOff)
 {
 	using namespace UI::Xml;
