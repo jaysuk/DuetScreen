@@ -321,14 +321,16 @@ namespace UI
 	{
 		ZoneScoped;
 		UI_LOCK();
-		if (m_buf != nullptr)
-		{
-			lv_draw_buf_destroy(m_buf);
-		}
+		lv_draw_buf_t* old = m_buf;
 		width = std::max(width, 1u);
 		height = std::max(height, 1u);
 		m_buf = lv_draw_buf_create(width, height, lv_display_get_color_format(getDisplayPtr()), 0);
 		m_canvas.setDrawBuf(m_buf);
+		// Only now: the canvas reads the buffer it had as it takes the new one
+		if (old != nullptr)
+		{
+			lv_draw_buf_destroy(old);
+		}
 		clear();
 	}
 
