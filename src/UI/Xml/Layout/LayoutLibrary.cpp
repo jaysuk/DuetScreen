@@ -166,8 +166,7 @@ namespace UI::Xml::LayoutLibrary
 		std::ifstream file(fileOf(name), std::ios::binary);
 		std::stringstream text;
 		text << file.rdbuf();
-		return Layouts::writeSafely(
-			folder / (std::string(name) + std::string(EXPORT_EXTENSION)), text.str(), error);
+		return Layouts::writeSafely(folder / (std::string(name) + std::string(EXPORT_EXTENSION)), text.str(), error);
 	}
 
 	std::vector<std::filesystem::path> exportsIn(const std::filesystem::path& folder)

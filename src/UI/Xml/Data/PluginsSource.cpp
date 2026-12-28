@@ -3,9 +3,9 @@
  */
 
 #include "PluginsSource.h"
-#include "Hardware/Usb.h"
 #include "Comm/Responses.h"
 #include "Debug.h"
+#include "Hardware/Usb.h"
 #include "PluginMacros.h"
 #include "UI/Core/Model.h"
 #include "UI/Xml/Layout/PageButtons.h"
@@ -291,10 +291,9 @@ namespace UI::Xml
 					 [&ready](PluginFileRow& row, size_t i)
 					 {
 						 const FoundPlugin& file = *ready[i];
-						 std::string detail = file.id.empty() ? std::string(_("plugins.unusable"))
-											  : file.version.empty()
-												  ? std::string()
-												  : std::string(_("plugins.version", file.version));
+						 std::string detail = file.id.empty()		 ? std::string(_("plugins.unusable"))
+											  : file.version.empty() ? std::string()
+																	 : std::string(_("plugins.version", file.version));
 						 if (!file.folder.empty())
 						 {
 							 detail += (detail.empty() ? "" : " · ") + file.folder;
@@ -309,8 +308,8 @@ namespace UI::Xml
 	void PluginsSource::listLeft(const std::vector<std::string>& installed)
 	{
 		std::vector<std::string> left = PluginMacros::recorded();
-		std::erase_if(left, [&installed](const std::string& id)
-					  { return std::ranges::find(installed, id) != installed.end(); });
+		std::erase_if(
+			left, [&installed](const std::string& id) { return std::ranges::find(installed, id) != installed.end(); });
 		m_leftCount.set(static_cast<int32_t>(left.size()));
 		m_left.sync(left.size(),
 					[&left](PluginLeftRow& row, size_t i)

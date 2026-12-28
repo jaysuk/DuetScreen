@@ -271,21 +271,20 @@ namespace UI::MoveActions
 				offset = static_cast<float>(axis["workplaceOffsets"][static_cast<size_t>(workplace - 1)].number());
 			}
 			constexpr float LIMIT = 100000.0f; // Far beyond any machine: an offset has no limit of its own
-			Xml::Prompts::askNumber(
-				{.header = _("move.offset_header", letter, workplaceGcode(workplace)),
-				 .min = -LIMIT,
-				 .max = LIMIT,
-				 .value = rotary ? offset : Units::convertDistanceToCurrentDisplayedUnit(offset),
-				 .onConfirm =
-					 [letter, rotary, workplace](float value)
-				 {
-					 Xml::Services::sendGcode(
-						 fmt::format("G10 L2 P{:d} {:s}{:g}\n",
-									 workplace,
-									 Xml::PrinterModel::axisGcode(letter),
-									 rotary ? value : Units::convertDisplayedDistanceToDuetUnits(value)));
-				 },
-				 .asker = args.target});
+			Xml::Prompts::askNumber({.header = _("move.offset_header", letter, workplaceGcode(workplace)),
+									 .min = -LIMIT,
+									 .max = LIMIT,
+									 .value = rotary ? offset : Units::convertDistanceToCurrentDisplayedUnit(offset),
+									 .onConfirm =
+										 [letter, rotary, workplace](float value)
+									 {
+										 Xml::Services::sendGcode(fmt::format(
+											 "G10 L2 P{:d} {:s}{:g}\n",
+											 workplace,
+											 Xml::PrinterModel::axisGcode(letter),
+											 rotary ? value : Units::convertDisplayedDistanceToDuetUnits(value)));
+									 },
+									 .asker = args.target});
 		}
 
 		/** `actions.move.zero` */

@@ -8,9 +8,9 @@
 
 #include "Comm/Responses.h"
 #include "ObjectModel/Utils.h"
+#include "Storage.h"
 #include "UI/Core/Model.h"
 #include "UI/Core/Navigation.h"
-#include "Storage.h"
 #include "UI/Styles/Font.h"
 #include "UI/Styles/Styles.h"
 #include "UI/Styles/Theme.h"
@@ -793,8 +793,7 @@ TEST_F(TestXmlUi, ABundleIconReplacesTheBuiltInOne)
 	restartWithUserBundles();
 
 	ASSERT_EQ(UI::Xml::getIssues().size(), 0u);
-	EXPECT_EQ(UI::Themes::getFixedIconPath("material", "folder.png"),
-			  bundleFile("icons/material/folder.png").string());
+	EXPECT_EQ(UI::Themes::getFixedIconPath("material", "folder.png"), bundleFile("icons/material/folder.png").string());
 	EXPECT_EQ(UI::Themes::getFixedIconPath("material", "tools.png"), "assets/icons/material/tools.png");
 }
 

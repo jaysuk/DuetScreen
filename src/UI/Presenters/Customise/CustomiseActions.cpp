@@ -20,7 +20,8 @@ namespace UI::CustomiseActions
 								"added and removed, and their settings changed",
 								[](const Xml::ActionArgs&)
 								{
-									// A page of the user's is customised where it is; anything else from the home screen
+									// A page of the user's is customised where it is; anything else from the home
+									// screen
 									const Xml::Layout* layout = Xml::Layouts::find(getCurrentScreenName());
 									if (layout == nullptr || !layout->page)
 									{

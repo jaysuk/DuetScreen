@@ -71,23 +71,24 @@ namespace
 						{
 							const auto json = nlohmann::json::parse(request->body, nullptr, false);
 							const bool right = json.value("email", "") == "a@b.c" && json.value("password", "") == "pw";
-							response->body = right ? R"({"logged_in":true,"token":"T","username":"jay"})"
-												   : R"({"logged_in":false})";
+							response->body =
+								right ? R"({"logged_in":true,"token":"T","username":"jay"})" : R"({"logged_in":false})";
 							return right ? 200 : 401;
 						});
-			m_http.GET("/api/get-backup-list",
-					   [](HttpRequest* request, HttpResponse* response)
-					   {
-						   if (request->GetHeader("Authorization") != "Bearer T")
-						   {
-							   return 401;
-						   }
-						   response->body =
-							   R"([{"incr_id":1,"timestamp":"2026-12-01T08:00:00.000Z","machine_hostname":"Mill","board_guid":"X-screen"},)"
-							   R"({"incr_id":2,"timestamp":"2026-12-02T09:30:00.000Z","machine_hostname":"Mill","board_guid":"X"},)"
-							   R"({"incr_id":3,"timestamp":"2026-12-03T10:00:00.000Z","machine_hostname":"Printer","board_guid":"Y-screen"}])";
-						   return 200;
-					   });
+			m_http.GET(
+				"/api/get-backup-list",
+				[](HttpRequest* request, HttpResponse* response)
+				{
+					if (request->GetHeader("Authorization") != "Bearer T")
+					{
+						return 401;
+					}
+					response->body =
+						R"([{"incr_id":1,"timestamp":"2026-12-01T08:00:00.000Z","machine_hostname":"Mill","board_guid":"X-screen"},)"
+						R"({"incr_id":2,"timestamp":"2026-12-02T09:30:00.000Z","machine_hostname":"Mill","board_guid":"X"},)"
+						R"({"incr_id":3,"timestamp":"2026-12-03T10:00:00.000Z","machine_hostname":"Printer","board_guid":"Y-screen"}])";
+					return 200;
+				});
 			m_http.POST("/api/upload-backup-zip",
 						[this](HttpRequest* request, HttpResponse* response)
 						{
@@ -190,12 +191,12 @@ TEST_F(TestBackup, ABackupHoldsTheLayoutsAndTheScreensSettingsOnly)
 TEST_F(TestBackup, ABackupCanOnlyWriteLayoutsAndScreenSettings)
 {
 	const fs::path user = m_dir / "ui";
-	const std::string zip = Backup::ZipStore::write(
-		{{"manifest.json", R"({"kind":"duetscreen-screen-backup","format":1})"},
-		 {"settings.json", R"({"duet":{"password":"x"}})"},
-		 {"../outside.json", "{}"},
-		 {"local/../../outside.json", "{}"},
-		 {"plugins/a.json", "{}"}});
+	const std::string zip =
+		Backup::ZipStore::write({{"manifest.json", R"({"kind":"duetscreen-screen-backup","format":1})"},
+								 {"settings.json", R"({"duet":{"password":"x"}})"},
+								 {"../outside.json", "{}"},
+								 {"local/../../outside.json", "{}"},
+								 {"plugins/a.json", "{}"}});
 	ASSERT_TRUE(Backup::ScreenBackup::restore(zip, user));
 	EXPECT_FALSE(fs::exists(m_dir / "outside.json"));
 	EXPECT_FALSE(fs::exists(user / "plugins"));
@@ -224,8 +225,11 @@ TEST_F(TestBackup, TheServiceSignsInListsKeepsAndReturnsScreenBackups)
 	EXPECT_EQ(client.list("stale").error().kind, Kind::signedOut);
 
 	ASSERT_TRUE(client.upload("T", "PKzip", "Mill", "X"));
-	for (const char* part : {"name=\"file\"; filename=\"backup.zip\"", "Content-Type: application/zip", "PKzip",
-							 "name=\"guid\"\r\n\r\nX-screen", "name=\"hostname\"\r\n\r\nMill"})
+	for (const char* part : {"name=\"file\"; filename=\"backup.zip\"",
+							 "Content-Type: application/zip",
+							 "PKzip",
+							 "name=\"guid\"\r\n\r\nX-screen",
+							 "name=\"hostname\"\r\n\r\nMill"})
 	{
 		EXPECT_NE(service.uploaded.find(part), std::string::npos) << part;
 	}
@@ -244,7 +248,7 @@ TEST_F(TestBackup, NothingIsSentToAServerThatCantBeTrusted)
 									  "-addext subjectAltName=DNS:localhost -keyout {:s} -out {:s} 2>/dev/null",
 									  key.string(),
 									  certificate.string())
-								  .c_str()),
+							  .c_str()),
 			  0);
 	Service service(certificate, key);
 	const std::string named = fmt::format("https://localhost:{:d}", service.port);
@@ -257,8 +261,8 @@ TEST_F(TestBackup, NothingIsSentToAServerThatCantBeTrusted)
 	ASSERT_FALSE(unknown);
 	EXPECT_EQ(unknown.error().kind, Kind::unreachable);
 	// Another server's certificate
-	const auto other = DuetBackupClient(fmt::format("https://127.0.0.1:{:d}", service.port), certificate)
-						   .login("a@b.c", "pw");
+	const auto other =
+		DuetBackupClient(fmt::format("https://127.0.0.1:{:d}", service.port), certificate).login("a@b.c", "pw");
 	EXPECT_FALSE(other);
 	// No roots, or no encryption to anything but this machine
 	EXPECT_FALSE(DuetBackupClient(named, m_dir / "missing.pem").login("a@b.c", "pw"));

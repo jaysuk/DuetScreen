@@ -69,18 +69,17 @@ namespace UI::BackupActions
 					return;
 				}
 				const int64_t id = row->id;
-				Xml::Prompts::askQuestion(
-					{.title = _("backup.restore_title"),
-					 .text = _("backup.restore_text", std::string(row->time.get())),
-					 .onYes =
-						 [id]
-					 {
-						 if (auto* source = Xml::DataSources::find<Xml::BackupSource>())
-						 {
-							 source->restore(id);
-						 }
-					 },
-					 .asker = args.target});
+				Xml::Prompts::askQuestion({.title = _("backup.restore_title"),
+										   .text = _("backup.restore_text", std::string(row->time.get())),
+										   .onYes =
+											   [id]
+										   {
+											   if (auto* source = Xml::DataSources::find<Xml::BackupSource>())
+											   {
+												   source->restore(id);
+											   }
+										   },
+										   .asker = args.target});
 			});
 	}
 } // namespace UI::BackupActions

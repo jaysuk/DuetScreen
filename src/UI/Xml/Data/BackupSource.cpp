@@ -112,12 +112,16 @@ namespace UI::Xml
 		using Kind = Backup::ServiceError::Kind;
 		switch (error.kind)
 		{
-		case Kind::unreachable: m_message.set(_("backup.unreachable")); break;
+		case Kind::unreachable:
+			m_message.set(_("backup.unreachable"));
+			break;
 		case Kind::signedOut:
 			signOut();
 			m_message.set(_("backup.signed_out"));
 			break;
-		case Kind::refused: m_message.set(std::string(_("backup.refused")) + " " + error.detail); break;
+		case Kind::refused:
+			m_message.set(std::string(_("backup.refused")) + " " + error.detail);
+			break;
 		}
 	}
 
@@ -217,7 +221,9 @@ namespace UI::Xml
 		// Read here, on the UI thread, where the layouts and settings are changed
 		const std::string zip = Backup::ScreenBackup::create(userFolder());
 		start(
-			[token, zip, hostname = hostname.empty() ? std::string("DuetScreen") : hostname,
+			[token,
+			 zip,
+			 hostname = hostname.empty() ? std::string("DuetScreen") : hostname,
 			 board = board.empty() ? std::string("unknown") : board](const Backup::DuetBackupClient& client) -> Result
 			{
 				const auto sent = client.upload(token, zip, hostname, board);

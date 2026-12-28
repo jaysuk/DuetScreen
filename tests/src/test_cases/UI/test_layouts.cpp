@@ -1102,11 +1102,12 @@ TEST_F(TestLayoutEditor, ResettingTheUsersOwnPageEmptiesIt)
 
 TEST_F(TestLayouts, APageTakesTheDashboardsWidgets)
 {
-	Layout page{.slot = "user_1",
-				.width = 920,
-				.height = 561,
-				.items = {{.id = "fan", .widget = "fan", .w = 200, .h = 100}, {.id = "b", .widget = "button", .x = 300}},
-				.page = {{.title = "Chamber"}}};
+	Layout page{
+		.slot = "user_1",
+		.width = 920,
+		.height = 561,
+		.items = {{.id = "fan", .widget = "fan", .w = 200, .h = 100}, {.id = "b", .widget = "button", .x = 300}},
+		.page = {{.title = "Chamber"}}};
 	Layouts::repair(page);
 	ASSERT_EQ(page.items.size(), 1u);
 	EXPECT_EQ(page.items[0].id, "fan");

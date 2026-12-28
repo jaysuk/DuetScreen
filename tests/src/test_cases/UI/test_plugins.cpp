@@ -5,11 +5,11 @@
  * built-in bundle and before the user's, and one that breaks a rule isn't loaded at all.
  */
 
+#include "UI/Styles/Theme.h"
+#include "UI/Xml/Data/DataSources.h"
+#include "UI/Xml/Data/PluginsSource.h"
 #include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/Layout/PageButtons.h"
-#include "UI/Xml/Data/PluginsSource.h"
-#include "UI/Xml/Data/DataSources.h"
-#include "UI/Styles/Theme.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "test_utils/UiTestSuite.h"
 #include <filesystem>
@@ -166,8 +166,9 @@ TEST_F(TestPlugins, SystemActionsAreRefused)
 	{
 		manifest();
 		write(plugin("components/demo_card.xml"),
-			  fmt::format(R"(<component><view extends="lv_obj"><action trigger="clicked" name="{:s}"/></view></component>)",
-						  action));
+			  fmt::format(
+				  R"(<component><view extends="lv_obj"><action trigger="clicked" name="{:s}"/></view></component>)",
+				  action));
 		restart();
 
 		expectRefused("actions.system");

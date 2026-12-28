@@ -3,9 +3,9 @@
  */
 
 #include "LayoutEditor.h"
-#include "UI/Core/Navigation.h"
 #include "LayoutStore.h"
 #include "PageButtons.h"
+#include "UI/Core/Navigation.h"
 #include "WidgetCatalogue.h"
 #include <algorithm>
 
@@ -86,7 +86,8 @@ namespace UI::Xml
 		{
 			const Layout* kept = Layouts::saved(slot);
 			std::string problem;
-			if (!m_drafts.contains(slot) && kept != nullptr && kept->page && !Layouts::removePage(slot, problem) && saved)
+			if (!m_drafts.contains(slot) && kept != nullptr && kept->page && !Layouts::removePage(slot, problem) &&
+				saved)
 			{
 				error = problem;
 				saved = false;
@@ -575,8 +576,8 @@ namespace UI::Xml
 	bool LayoutEditor::canAddPage() const
 	{
 		const std::vector<std::string> names = pages();
-		const auto own = std::count_if(
-			names.begin(), names.end(), [this](const std::string& slot) { return isUserPage(slot); });
+		const auto own =
+			std::count_if(names.begin(), names.end(), [this](const std::string& slot) { return isUserPage(slot); });
 		return m_editing && m_drafts.contains(DASHBOARD) && static_cast<size_t>(own) < MAX_USER_PAGES;
 	}
 

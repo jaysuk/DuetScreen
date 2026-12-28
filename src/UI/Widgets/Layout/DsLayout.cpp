@@ -368,7 +368,8 @@ namespace UI::Xml
 									 old.end(),
 									 [&](const Placement& placement)
 									 { return placement.item.id == item.id && placement.root != nullptr; });
-			if (same != old.end() && same->component == component && same->props == props && same->item.rules == item.rules)
+			if (same != old.end() && same->component == component && same->props == props &&
+				same->item.rules == item.rules)
 			{
 				Placement kept = std::move(*same);
 				old.erase(same);

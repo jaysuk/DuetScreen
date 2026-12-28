@@ -78,7 +78,8 @@ namespace UI::Xml::PluginPackage
 			const std::string api = textField(manifest, "ui_api");
 			if (!Bundles::isSupportedApi(api) || Bundles::isNewerApi(api))
 			{
-				error = fmt::format("it needs UI API {:s}, which this firmware doesn't provide", api.empty() ? "?" : api);
+				error =
+					fmt::format("it needs UI API {:s}, which this firmware doesn't provide", api.empty() ? "?" : api);
 				return std::nullopt;
 			}
 			info.name = textField(manifest, "name", info.id);
@@ -193,9 +194,8 @@ namespace UI::Xml::PluginPackage
 			}
 			found.push_back({std::move(*info), fs::exists(it->path() / DISABLED_FILE, lookError)});
 		}
-		std::sort(found.begin(),
-				  found.end(),
-				  [](const Installed& a, const Installed& b) { return a.info.id < b.info.id; });
+		std::sort(
+			found.begin(), found.end(), [](const Installed& a, const Installed& b) { return a.info.id < b.info.id; });
 		return found;
 	}
 
@@ -343,7 +343,8 @@ namespace UI::Xml::PluginPackage
 		{
 			return;
 		}
-		for (auto it = fs::directory_iterator(plugins / OLD, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+		for (auto it = fs::directory_iterator(plugins / OLD, ec); !ec && it != fs::directory_iterator();
+			 it.increment(ec))
 		{
 			const fs::path current = plugins / it->path().filename();
 			std::error_code moveError;

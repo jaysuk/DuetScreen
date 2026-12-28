@@ -6,9 +6,9 @@
 #include "Comm/Connection.h"
 #include "Comm/Replies.h"
 #include "Debug.h"
-#include "UI/Xml/Layout/LayoutStore.h"
 #include "ObjectModel/Directories.h"
 #include "ObjectModel/PrinterStatus.h"
+#include "UI/Xml/Layout/LayoutStore.h"
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "i18n/i18n.h"
 #include <algorithm>
@@ -120,15 +120,16 @@ namespace UI::Xml::PluginMacros
 				then();
 				return;
 			}
-			Comm::Connection::get().deleteFile((*paths)[next],
-											   [paths, next, failed, then](std::expected<void, Comm::ReplyError> deleted)
-											   {
-												   if (!deleted)
-												   {
-													   failed->emplace((*paths)[next], deleted.error().message);
-												   }
-												   eraseEach(paths, next + 1, failed, then);
-											   });
+			Comm::Connection::get().deleteFile(
+				(*paths)[next],
+				[paths, next, failed, then](std::expected<void, Comm::ReplyError> deleted)
+				{
+					if (!deleted)
+					{
+						failed->emplace((*paths)[next], deleted.error().message);
+					}
+					eraseEach(paths, next + 1, failed, then);
+				});
 		}
 
 		/** Take what was deleted of `files` out of the record of plugin `id`, and `kept` of them not */
@@ -166,7 +167,8 @@ namespace UI::Xml::PluginMacros
 				return;
 			}
 			const std::string name = (*macros)[next];
-			auto contents = Comm::FileContents::file((source / name).string(), std::make_shared<std::atomic_bool>(false));
+			auto contents =
+				Comm::FileContents::file((source / name).string(), std::make_shared<std::atomic_bool>(false));
 			if (!contents)
 			{
 				done(contents.error().message);
@@ -356,48 +358,47 @@ namespace UI::Xml::PluginMacros
 		auto paths = std::make_shared<std::vector<std::string>>(files);
 		paths->insert(paths->end(), folders.rbegin(), folders.rend());
 		auto failed = std::make_shared<std::map<std::string, std::string>>();
-		eraseEach(
-			paths,
-			0,
-			failed,
-			[id, files, own, failed, done]
-			{
-				const auto ownFailed = failed->find(own);
-				if (ownFailed == failed->end())
-				{
-					noteErased(id, files, {});
-					done({});
-					return;
-				}
-				// Deleting fails for what isn't there too, so see what is
-				Comm::Connection::get().listFiles(
-					own,
-					0,
-					[id, files, own, failed, done, reason = ownFailed->second](
-						std::expected<Comm::FileList, Comm::ReplyError> listed)
-					{
-						if (!listed && !listed.error().unanswered)
-						{
-							noteErased(id, files, {});
-							done({});
-							return;
-						}
-						std::set<std::string> kept;
-						for (const std::string& file : files)
-						{
-							if (failed->contains(file))
-							{
-								kept.insert(file);
-							}
-						}
-						std::string left;
-						for (const auto& entry : listed ? listed->files : decltype(listed->files){})
-						{
-							left += (left.empty() ? "" : ", ") + entry.name;
-						}
-						noteErased(id, files, kept);
-						done(left.empty() ? reason : fmt::format("{:s}/: {:s}", own, left));
-					});
-			});
+		eraseEach(paths,
+				  0,
+				  failed,
+				  [id, files, own, failed, done]
+				  {
+					  const auto ownFailed = failed->find(own);
+					  if (ownFailed == failed->end())
+					  {
+						  noteErased(id, files, {});
+						  done({});
+						  return;
+					  }
+					  // Deleting fails for what isn't there too, so see what is
+					  Comm::Connection::get().listFiles(
+						  own,
+						  0,
+						  [id, files, own, failed, done, reason = ownFailed->second](
+							  std::expected<Comm::FileList, Comm::ReplyError> listed)
+						  {
+							  if (!listed && !listed.error().unanswered)
+							  {
+								  noteErased(id, files, {});
+								  done({});
+								  return;
+							  }
+							  std::set<std::string> kept;
+							  for (const std::string& file : files)
+							  {
+								  if (failed->contains(file))
+								  {
+									  kept.insert(file);
+								  }
+							  }
+							  std::string left;
+							  for (const auto& entry : listed ? listed->files : decltype(listed->files){})
+							  {
+								  left += (left.empty() ? "" : ", ") + entry.name;
+							  }
+							  noteErased(id, files, kept);
+							  done(left.empty() ? reason : fmt::format("{:s}/: {:s}", own, left));
+						  });
+				  });
 	}
 } // namespace UI::Xml::PluginMacros

@@ -27,25 +27,23 @@
 #include "UI/Widgets/Layout/DsPages.h"
 #include "UI/Widgets/Layout/TabView.h"
 #include "UI/Xml/Data/AxesSource.h"
+#include "UI/Xml/Data/BackupSource.h"
 #include "UI/Xml/Data/CustomiseSource.h"
 #include "UI/Xml/Data/DataSources.h"
+#include "UI/Xml/Data/PluginMacros.h"
+#include "UI/Xml/Data/PluginsSource.h"
 #include "UI/Xml/Data/PrinterModel.h"
 #include "UI/Xml/Data/SettingsSource.h"
 #include "UI/Xml/Data/TemperatureSource.h"
 #include "UI/Xml/Layout/LayoutEditor.h"
 #include "UI/Xml/Layout/WidgetCatalogue.h"
 #include "UI/Xml/Runtime/Services.h"
-#include "UI/Xml/Data/DataSources.h"
-#include "Comm/Connection.h"
-#include "UI/Xml/Data/PluginMacros.h"
-#include "UI/Xml/Data/BackupSource.h"
-#include "UI/Xml/Data/PluginsSource.h"
-#include "test_utils/LocalServer.h"
-#include <hv/HttpServer.h>
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/Actions.h"
 #include "UI/Xml/View/XmlView.h"
 #include "helix_xml.h"
+#include "test_utils/LocalServer.h"
+#include <hv/HttpServer.h>
 #if DUET_SIMULATOR
 #  include "Simulator/Simulator.h"
 #endif
@@ -1403,8 +1401,8 @@ TEST_F(TestHomeView, EachPluginOnADriveOrInstalledIsListedOnce)
 	std::filesystem::create_directories(drive / "a" / "b" / "c");
 	const auto pack = [](const std::filesystem::path& file, std::string_view version)
 	{
-		writeArchive(file,
-					 {{"manifest.json", fmt::format(R"({{"id": "demo", "version": "{:s}", "ui_api": "1.0"}})", version)}});
+		writeArchive(
+			file, {{"manifest.json", fmt::format(R"({{"id": "demo", "version": "{:s}", "ui_api": "1.0"}})", version)}});
 	};
 	pack(drive / "a" / "b" / "c" / "deep.dsplugin", "1.2");
 	pack(drive / "old.dsplugin", "0.9");
@@ -1846,9 +1844,7 @@ TEST_F(TestHomeViewWithSimulator, FilesLeftByAPluginAreKeptTrackOfAndCanBeDelete
 	EXPECT_NE(said.find("Mine.g"), std::string::npos) << said;
 	EXPECT_TRUE(Sim::Simulator::get().withMachine(
 		[](Sim::Machine& machine)
-		{
-			return !machine.writtenFile("0:/macros/demo/Park.g") && machine.writtenFile("0:/macros/demo/Mine.g");
-		}));
+		{ return !machine.writtenFile("0:/macros/demo/Park.g") && machine.writtenFile("0:/macros/demo/Mine.g"); }));
 	EXPECT_TRUE(UI::Xml::PluginMacros::recorded().empty()) << "nothing of the plugin's is left";
 }
 
@@ -1913,8 +1909,8 @@ TEST_F(TestHomeViewWithSimulator, TheCncAndControlWidgetsAreShownAsTheyAreAdded)
 			lv_obj_t* box = lv_obj_create(board);
 			lv_obj_remove_style_all(box);
 			lv_obj_set_size(box, widget->defaultSize.width, widget->defaultSize.height);
-			views.push_back(std::make_unique<UI::Xml::XmlView>(
-				id, box, widget->component, nullptr, widget->propsFor({})));
+			views.push_back(
+				std::make_unique<UI::Xml::XmlView>(id, box, widget->component, nullptr, widget->propsFor({})));
 			lv_obj_set_size(views.back()->getRootPtr(), LV_PCT(100), LV_PCT(100));
 			views.back()->show();
 		}
@@ -4434,12 +4430,13 @@ TEST_F(TestHomeView, AReplyPutsADotOnTheConsoleButtonUntilTheConsoleIsOpened)
 
 TEST_F(TestHomeView, TheWorkplaceOffsetsTableShowsAndSetsEachOffset)
 {
-	load_model_data(R"json({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC","status":"idle"},)json"
-					R"json("move":{"workplaceNumber":1,"axes":[{"letter":"X","visible":true,"homed":true,)json"
-					R"json("workplaceOffsets":[0,12.5,0,0,0,0,0,0,-3.25]},)json"
-					R"json({"letter":"Y","visible":true,"homed":true,"workplaceOffsets":[0,-40,0,0,0,0,0,0,0]},)json"
-					R"json({"letter":"Z","visible":true,"homed":true,"workplaceOffsets":[0,2.125,0,0,0,0,0,0,0]}]}}})json"
-					"\n");
+	load_model_data(
+		R"json({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC","status":"idle"},)json"
+		R"json("move":{"workplaceNumber":1,"axes":[{"letter":"X","visible":true,"homed":true,)json"
+		R"json("workplaceOffsets":[0,12.5,0,0,0,0,0,0,-3.25]},)json"
+		R"json({"letter":"Y","visible":true,"homed":true,"workplaceOffsets":[0,-40,0,0,0,0,0,0,0]},)json"
+		R"json({"letter":"Z","visible":true,"homed":true,"workplaceOffsets":[0,2.125,0,0,0,0,0,0,0]}]}}})json"
+		"\n");
 	deliverModelEvents();
 	std::vector<std::string> sent;
 	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });

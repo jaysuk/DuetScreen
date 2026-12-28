@@ -29,10 +29,9 @@ namespace
 	Files demo(std::string_view version = "1.0")
 	{
 		return {{"manifest.json",
-				 fmt::format(
-					 R"({{"id": "demo", "name": "Demo", "version": "{:s}", "author": "Jay", "ui_api": "1.0",)"
-					 R"( "components": ["components/*.xml"]}})",
-					 version)},
+				 fmt::format(R"({{"id": "demo", "name": "Demo", "version": "{:s}", "author": "Jay", "ui_api": "1.0",)"
+							 R"( "components": ["components/*.xml"]}})",
+							 version)},
 				{"components/demo_card.xml", CARD}};
 	}
 } // namespace
