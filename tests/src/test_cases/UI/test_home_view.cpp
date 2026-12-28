@@ -4516,6 +4516,37 @@ TEST_F(TestHomeView, TheWorkplaceOffsetsTableShowsAndSetsEachOffset)
 	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
+TEST_F(TestHomeView, AnOffsetIsSentWithEveryDigitAndNoExponent)
+{
+	// {:g} would round the first to 1234.57 and write the second as 2e-05, whose E is an axis to the printer
+	load_model_data(R"json({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC","status":"idle"},)json"
+					R"json("move":{"workplaceNumber":0,"axes":[{"letter":"X","visible":true,"homed":true,)json"
+					R"json("workplaceOffsets":[1234.567,0.00002,0,0,0,0,0,0,0]}]}}})json"
+					"\n");
+	deliverModelEvents();
+	std::vector<std::string> sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent.emplace_back(gcode); });
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.move.open_offsets", "");
+	runTimers();
+	const auto confirm = [](const char* cell)
+	{
+		lv_obj_t* table = lv_obj_find_by_name(lv_layer_top(), "offsets_table");
+		table = table != nullptr ? table : lv_obj_find_by_name(lv_screen_active(), "offsets_table");
+		ASSERT_NE(table, nullptr);
+		lv_obj_send_event(lv_obj_find_by_name(table, cell), LV_EVENT_CLICKED, nullptr);
+		runTimers();
+		TestDialogs::tap("ok");
+		runTimers();
+	};
+	confirm("offset_1");
+	ASSERT_EQ(sent.size(), 1u);
+	EXPECT_EQ(sent.back(), "G10 L2 P1 X1234.567\n");
+	confirm("offset_2");
+	ASSERT_EQ(sent.size(), 2u);
+	EXPECT_EQ(sent.back(), "G10 L2 P2 X0\n");
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
 TEST_F(TestHomeView, SettingsBackupSignsInBacksUpAndRestores)
 {
 	const int port = LocalServer::freePort();
