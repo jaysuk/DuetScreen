@@ -342,6 +342,13 @@ namespace UI::Xml::Bundles
 					for (const auto& file : expand(dir, pattern))
 					{
 						m_result.files.push_back(file);
+						// Used, it would hide the icon it replaces, or the default set's, and show nothing
+						std::error_code ec;
+						if (!std::filesystem::is_regular_file(file, ec))
+						{
+							addIssue(file, "can't be read");
+							continue;
+						}
 						m_result.icons.push_back({file});
 					}
 				}
