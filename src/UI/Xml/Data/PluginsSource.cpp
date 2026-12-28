@@ -336,6 +336,7 @@ namespace UI::Xml
 	void PluginsSource::update()
 	{
 		ZoneScoped;
+		UI_LOCK(); // A search of the drives publishes from its own thread
 		findOnDrives();
 		publish();
 	}
