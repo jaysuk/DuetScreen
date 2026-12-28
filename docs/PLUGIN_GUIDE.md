@@ -66,7 +66,7 @@ See [Writing XML](XML_UI.md#writing-xml) for the elements, and the [UI API refer
 
 ## A widget
 
-The widget file, named like the component, is what puts it in the list shown when customising.
+The widget file, named like the component, is what puts it in the list shown when customising. Tapping it there previews your component with the default settings and size, so give defaults that look right with nothing set up.
 
 ```json
 {

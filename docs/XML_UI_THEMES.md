@@ -80,6 +80,7 @@ In dark mode:
 | [`ds_tabs`](XML_UI_API.md#ds_tabs) | ![ds_tabs](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_tabs.png) |
 | [`ds_textarea`](XML_UI_API.md#ds_textarea) | ![ds_textarea](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_textarea.png) |
 | [`ds_toggle`](XML_UI_API.md#ds_toggle) | ![ds_toggle](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_toggle.png) |
+| [`ds_widget_preview`](XML_UI_API.md#ds_widget_preview) | ![ds_widget_preview](../tests/ref_imgs/xml_ui_api/themes/3d/widgets/ds_widget_preview.png) |
 
 ## duetscreen
 
@@ -128,6 +129,7 @@ In light mode:
 | [`ds_tabs`](XML_UI_API.md#ds_tabs) | ![ds_tabs](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_tabs.png) |
 | [`ds_textarea`](XML_UI_API.md#ds_textarea) | ![ds_textarea](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_textarea.png) |
 | [`ds_toggle`](XML_UI_API.md#ds_toggle) | ![ds_toggle](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_toggle.png) |
+| [`ds_widget_preview`](XML_UI_API.md#ds_widget_preview) | ![ds_widget_preview](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_widget_preview.png) |
 
 ## flat
 
@@ -180,6 +182,7 @@ In light mode:
 | [`ds_tabs`](XML_UI_API.md#ds_tabs) | ![ds_tabs](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_tabs.png) |
 | [`ds_textarea`](XML_UI_API.md#ds_textarea) | ![ds_textarea](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_textarea.png) |
 | [`ds_toggle`](XML_UI_API.md#ds_toggle) | ![ds_toggle](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_toggle.png) |
+| [`ds_widget_preview`](XML_UI_API.md#ds_widget_preview) | ![ds_widget_preview](../tests/ref_imgs/xml_ui_api/themes/flat/widgets/ds_widget_preview.png) |
 
 ## grey
 
@@ -228,6 +231,7 @@ Consts: `#data_colours=grey`
 | [`ds_tabs`](XML_UI_API.md#ds_tabs) | ![ds_tabs](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_tabs.png) |
 | [`ds_textarea`](XML_UI_API.md#ds_textarea) | ![ds_textarea](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_textarea.png) |
 | [`ds_toggle`](XML_UI_API.md#ds_toggle) | ![ds_toggle](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_toggle.png) |
+| [`ds_widget_preview`](XML_UI_API.md#ds_widget_preview) | ![ds_widget_preview](../tests/ref_imgs/xml_ui_api/themes/grey/widgets/ds_widget_preview.png) |
 
 ## industrial
 
@@ -284,6 +288,7 @@ In dark mode:
 | [`ds_tabs`](XML_UI_API.md#ds_tabs) | ![ds_tabs](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_tabs.png) |
 | [`ds_textarea`](XML_UI_API.md#ds_textarea) | ![ds_textarea](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_textarea.png) |
 | [`ds_toggle`](XML_UI_API.md#ds_toggle) | ![ds_toggle](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_toggle.png) |
+| [`ds_widget_preview`](XML_UI_API.md#ds_widget_preview) | ![ds_widget_preview](../tests/ref_imgs/xml_ui_api/themes/industrial/widgets/ds_widget_preview.png) |
 
 ## neon
 
@@ -336,6 +341,7 @@ In light mode:
 | [`ds_tabs`](XML_UI_API.md#ds_tabs) | ![ds_tabs](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_tabs.png) |
 | [`ds_textarea`](XML_UI_API.md#ds_textarea) | ![ds_textarea](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_textarea.png) |
 | [`ds_toggle`](XML_UI_API.md#ds_toggle) | ![ds_toggle](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_toggle.png) |
+| [`ds_widget_preview`](XML_UI_API.md#ds_widget_preview) | ![ds_widget_preview](../tests/ref_imgs/xml_ui_api/themes/neon/widgets/ds_widget_preview.png) |
 
 ## retro
 
@@ -392,6 +398,7 @@ In dark mode:
 | [`ds_tabs`](XML_UI_API.md#ds_tabs) | ![ds_tabs](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_tabs.png) |
 | [`ds_textarea`](XML_UI_API.md#ds_textarea) | ![ds_textarea](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_textarea.png) |
 | [`ds_toggle`](XML_UI_API.md#ds_toggle) | ![ds_toggle](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_toggle.png) |
+| [`ds_widget_preview`](XML_UI_API.md#ds_widget_preview) | ![ds_widget_preview](../tests/ref_imgs/xml_ui_api/themes/retro/widgets/ds_widget_preview.png) |
 
 ## soft
 
@@ -448,6 +455,7 @@ In dark mode:
 | [`ds_tabs`](XML_UI_API.md#ds_tabs) | ![ds_tabs](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_tabs.png) |
 | [`ds_textarea`](XML_UI_API.md#ds_textarea) | ![ds_textarea](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_textarea.png) |
 | [`ds_toggle`](XML_UI_API.md#ds_toggle) | ![ds_toggle](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_toggle.png) |
+| [`ds_widget_preview`](XML_UI_API.md#ds_widget_preview) | ![ds_widget_preview](../tests/ref_imgs/xml_ui_api/themes/soft/widgets/ds_widget_preview.png) |
 
 ## Styles
 

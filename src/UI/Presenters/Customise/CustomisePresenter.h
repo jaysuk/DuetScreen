@@ -38,6 +38,7 @@ namespace UI
 		Xml::StringSubject<64> title;		 // Its name, translated
 		Xml::StringSubject<160> description; // What it shows, translated
 		Xml::StringSubject<64> icon;		 // Its icon, or empty
+		Xml::IntSubject chosen;				 // 1 if it is the one previewed
 	};
 
 	/** A category of the widget pool, with its widgets */
@@ -110,6 +111,9 @@ namespace UI
 		void openCatalogue();
 
 	  private:
+		/** Preview the pool's widget `id` */
+		void pick(const std::string& id);
+
 		/** Fill the settings dialog with the selected widget's settings */
 		void showSettings();
 
@@ -176,6 +180,9 @@ namespace UI
 		Xml::LayoutEditor::Selection m_openedFor;		 // What was selected when the pool or settings opened
 		Xml::List<CategoryRow> m_catalogue;				 // The widgets that can be added, by category
 		Xml::IntSubject m_catalogueOpen;				 // 1 while the widget pool is open
+		Xml::StringSubject<64> m_picked;				 // The id of the widget previewed
+		Xml::StringSubject<64> m_pickedTitle;			 // Its name
+		Xml::StringSubject<160> m_pickedDescription;	 // What it shows
 		Xml::List<SettingRow> m_settings;				 // The selected widget's settings
 		Xml::IntSubject m_settingsOpen;					 // 1 while its settings are open
 		Xml::WidgetRule m_rule;							 // The rule being made

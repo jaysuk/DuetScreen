@@ -1,0 +1,36 @@
+{
+  "component": "dashboard_switch",
+  "title_tag": "tr.widget.switch",
+  "description_tag": "tr.widget.switch_desc",
+  "category_tag": "tr.widget.category_controls",
+  "icon": "send.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      272,
+      89
+    ],
+    "min": [
+      180,
+      60
+    ]
+  },
+  "settings": [
+    {
+      "name": "title",
+      "kind": "text",
+      "title_tag": "tr.widget.setting_title",
+      "default": "ATX power",
+      "max_length": 32
+    },
+    {
+      "name": "gcode",
+      "kind": "text",
+      "title_tag": "tr.widget.setting_gcode",
+      "default": "M42 P0 S{event.value}",
+      "max_length": 120
+    }
+  ]
+}

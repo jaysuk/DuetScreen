@@ -1,0 +1,43 @@
+{
+  "component": "dashboard_coolant",
+  "title_tag": "tr.widget.coolant",
+  "description_tag": "tr.widget.coolant_desc",
+  "category_tag": "tr.widget.category_cnc",
+  "icon": "fan.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      365,
+      120
+    ],
+    "min": [
+      272,
+      100
+    ]
+  },
+  "settings": [
+    {
+      "name": "mist",
+      "kind": "text",
+      "title_tag": "tr.widget.coolant_mist",
+      "default": "M7",
+      "max_length": 120
+    },
+    {
+      "name": "flood",
+      "kind": "text",
+      "title_tag": "tr.widget.coolant_flood",
+      "default": "M8",
+      "max_length": 120
+    },
+    {
+      "name": "off",
+      "kind": "text",
+      "title_tag": "tr.widget.coolant_off",
+      "default": "M9",
+      "max_length": 120
+    }
+  ]
+}

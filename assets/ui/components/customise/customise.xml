@@ -27,6 +27,9 @@
 		<!-- A group's width: what its buttons need, or, above the other group, the wider group's -->
 		<style name="own_width" width="content" height="content"/>
 		<style name="widest" width="100%" min_width="content"/>
+		<!-- The widget pool's parts on a portrait screen -->
+		<style name="list_above" width="100%" height="40%" flex_grow="0"/>
+		<style name="preview_below" width="100%" height="60%"/>
 	</styles>
 
 	<!-- The view itself is always shown (navigation owns its hidden flag); what is in it shows while customising -->
@@ -121,9 +124,35 @@
 
 		<!-- The widget pool: the widgets that can go where the user chose, by category -->
 		<ds_dialog name="catalogue_dialog" bind_open="presenter.catalogue_open" title_tag="tr.customise.add_title"
-				   width="70%" height="80%" flex_flow="column">
-			<ds_list name="list" list="presenter.catalogue" item="customise_catalogue_category" width="100%" flex_grow="1"
-					 flex_flow="column"/>
+				   width="96%" height="92%" flex_flow="column">
+			<!-- The widgets beside a preview of the one tapped, or above it on a portrait screen -->
+			<lv_obj name="body" width="100%" flex_grow="1" scrollable="false">
+				<style name="pad_zero"/>
+				<style name="pad_gap"/>
+				<style name="row"/>
+				<bind_style_if name="column" cond="size.portrait"/>
+				<ds_list name="list" list="presenter.catalogue" item="customise_catalogue_category" width="1"
+						 height="100%" flex_grow="1" flex_flow="column">
+					<bind_style_if name="list_above" cond="size.portrait"/>
+				</ds_list>
+				<lv_obj name="preview" width="50%" height="100%" flex_flow="column" scrollable="false">
+					<style name="card"/>
+					<bind_style_if name="preview_below" cond="size.portrait"/>
+					<lv_label name="title" bind_text="presenter.picked_title" width="100%">
+						<style name="text_header"/>
+					</lv_label>
+					<lv_label name="description" bind_text="presenter.picked_description" width="100%" long_mode="wrap">
+						<style name="text_muted"/>
+					</lv_label>
+					<ds_widget_preview name="picture" bind_widget="presenter.picked" width="100%" flex_grow="1"
+									   style_pad_all="0" style_border_width="0" style_bg_opa="0"/>
+					<ds_button name="add" translation_tag="tr.customise.add_picked" width="100%" height="56">
+						<style name="action_btn"/>
+						<bind_state_if_eq subject="presenter.picked" state="disabled" ref_value=""/>
+						<action trigger="clicked" name="presenter.customise.add"/>
+					</ds_button>
+				</lv_obj>
+			</lv_obj>
 		</ds_dialog>
 
 		<!-- The selected widget's settings. Text is typed in place; a number or a choice is the next step. -->

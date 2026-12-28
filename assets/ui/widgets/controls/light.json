@@ -1,0 +1,36 @@
+{
+  "component": "dashboard_light",
+  "title_tag": "tr.widget.light",
+  "description_tag": "tr.widget.light_desc",
+  "category_tag": "tr.widget.category_controls",
+  "icon": "data.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      272,
+      89
+    ],
+    "min": [
+      180,
+      60
+    ]
+  },
+  "settings": [
+    {
+      "name": "title",
+      "kind": "text",
+      "title_tag": "tr.widget.setting_title",
+      "default": "Output 0",
+      "max_length": 32
+    },
+    {
+      "name": "value",
+      "kind": "text",
+      "title_tag": "tr.widget.setting_value",
+      "default": "om.state.gpOut[0].pwm|int",
+      "max_length": 120
+    }
+  ]
+}

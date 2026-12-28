@@ -1,0 +1,20 @@
+{
+  "component": "dashboard_homing",
+  "title_tag": "tr.widget.homing",
+  "description_tag": "tr.widget.homing_desc",
+  "category_tag": "tr.widget.category_motion",
+  "icon": "home_axis.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      365,
+      278
+    ],
+    "min": [
+      272,
+      250
+    ]
+  }
+}

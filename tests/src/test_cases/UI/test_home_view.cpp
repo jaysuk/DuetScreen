@@ -1373,6 +1373,7 @@ static std::string lowered(std::string_view text)
 /** Whether a label shown under `root` says `text`, in either case */
 static bool shows(const lv_obj_t* root, std::string_view text)
 {
+	UI_LOCK(); // The plugin search changes the list from its own thread
 	if (lv_obj_has_flag(root, LV_OBJ_FLAG_HIDDEN))
 	{
 		return false;
@@ -1889,6 +1890,42 @@ TEST_F(TestHomeViewWithSimulator, TheFirstStartCardAndHoldingTheDashboardStartCu
 	runTimers();
 	EXPECT_TRUE(UI::Xml::LayoutEditor::get().isEditing());
 	UI::Xml::LayoutEditor::get().cancel();
+}
+
+TEST_F(TestHomeViewWithSimulator, TheCncAndControlWidgetsAreShownAsTheyAreAdded)
+{
+	lv_obj_t* board = lv_obj_create(lv_screen_active());
+	lv_obj_set_size(board, LV_PCT(100), LV_PCT(100));
+	lv_obj_set_style_bg_color(board, lv_color_black(), LV_PART_MAIN);
+	lv_obj_set_style_bg_opa(board, LV_OPA_COVER, LV_PART_MAIN);
+	lv_obj_set_flex_flow(board, LV_FLEX_FLOW_COLUMN_WRAP);
+	std::vector<std::unique_ptr<UI::Xml::XmlView>> views;
+	const auto add = [&](std::initializer_list<const char*> ids)
+	{
+		for (const char* id : ids)
+		{
+			const auto* widget = UI::Xml::WidgetCatalogue::find(id);
+			ASSERT_NE(widget, nullptr) << id;
+			lv_obj_t* box = lv_obj_create(board);
+			lv_obj_remove_style_all(box);
+			lv_obj_set_size(box, widget->defaultSize.width, widget->defaultSize.height);
+			views.push_back(std::make_unique<UI::Xml::XmlView>(
+				id, box, widget->component, nullptr, widget->propsFor({})));
+			lv_obj_set_size(views.back()->getRootPtr(), LV_PCT(100), LV_PCT(100));
+			views.back()->show();
+		}
+	};
+	add({"work_zero", "probe", "coolant", "homing", "coordinates"});
+	runTimers();
+	EXPECT_EQUAL_SCREENSHOT("home_view/widgets_cnc.png")
+	views.clear();
+	lv_obj_clean(board);
+	add({"spindle", "feed_override", "slider", "switch", "light", "board"});
+	runTimers();
+	EXPECT_EQUAL_SCREENSHOT("home_view/widgets_controls.png")
+	EXPECT_TRUE(UI::Xml::getIssues().empty());
+	views.clear();
+	lv_obj_delete(board);
 }
 
 TEST_F(TestHomeViewWithSimulator, AFileOnAUsbDriveIsUploadedWithItsProgressShown)

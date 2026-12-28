@@ -1013,6 +1013,9 @@ Used by `customise`.
 | --- | --- | --- |
 | `presenter.catalogue` | list | The widgets that can be added where the user chose, by category |
 | `presenter.catalogue_open` | int | 1 while the widget pool is open |
+| `presenter.picked` | text | The id of the widget previewed in the pool; empty for none |
+| `presenter.picked_title` | text | Its name, translated |
+| `presenter.picked_description` | text | What it shows, translated |
 | `presenter.settings` | list | The selected widget's settings |
 | `presenter.settings_open` | int | 1 while the selected widget's settings are open |
 | `presenter.rule` | list | The parts of the selected widget's rule, as rows of settings |
@@ -1054,6 +1057,7 @@ Each row of `presenter.catalogue` › `row.widgets`:
 | `row.title` | text | Its name, translated |
 | `row.description` | text | What it shows, translated |
 | `row.icon` | text | Its icon, e.g. "fan.png"; empty for none |
+| `row.chosen` | int | 1 if it is the one previewed, else 0 |
 
 Each row of `presenter.settings`:
 
@@ -1097,7 +1101,7 @@ Each row of `presenter.pages`:
 
 | Action | Description |
 | --- | --- |
-| `presenter.customise.add` | Add the widget of the widget pool's row where it was asked for, and close the pool |
+| `presenter.customise.add` | Add the widget previewed where it was asked for, and close the pool |
 | `presenter.customise.add_rule` | Start another rule for the selected widget |
 | `presenter.customise.ask_delete` | Ask whether to delete the saved layout of the row |
 | `presenter.customise.cancel` | Stop customising and throw the changes away |
@@ -1113,6 +1117,7 @@ Each row of `presenter.pages`:
 | `presenter.customise.page_name` | The page's name being typed changed (the text area's text) |
 | `presenter.customise.page_ok` | Add the page, or rename it, with the name and icon chosen |
 | `presenter.customise.pages` | List the pages, to go to one, or to add, rename or delete one |
+| `presenter.customise.pick` | Preview the widget of the widget pool's row |
 | `presenter.customise.remove` | Remove the selected widget |
 | `presenter.customise.remove_rule` | Take away the rule shown, and close the dialog if it was the last |
 | `presenter.customise.rename_page` | Ask for the new name and icon of the page on screen |
@@ -2422,6 +2427,22 @@ Also takes every `lv_obj` attribute.
 | `prop_<name>` | A value for the component's prop <name>, e.g. `prop_hide_title="true"`, as an attribute would be where the component is written |
 | `shown` | "true" to show it without taking part in navigation, for always-present parts such as a status bar or the page in a tab: shown, and its presenter active, whenever what it is in is shown (default false) |
 
+### ds_widget_preview
+
+A widget of the pool as it would look once added: built with its default settings at its default size, scaled down to fit. It can't be touched.
+
+Also takes every `lv_obj` attribute.
+
+```xml
+<ds_widget_preview bind_widget="presenter.picked" width="300" height="200"/>
+```
+
+![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_widget_preview.png)
+
+| Attribute | Description |
+| --- | --- |
+| `bind_widget` | Follow a text subject naming the widget to show; nothing while it is empty |
+
 ### lv_obj-action
 
 Written `<action>` inside any widget: run the named action when the widget raises the trigger event. `presenter.<action>` is looked for in the presenters of the views the widget is in, innermost first; `actions.<group>.<action>` is a global action.
@@ -2533,6 +2554,18 @@ At its smallest, 134×89 px:
 | Setting | Shown as | Takes | Default |
 | --- | --- | --- | --- |
 | `match` | Bed | a row of `om.heat.bedHeaters`, by its `index`, shown by its `value\|numbered:tr.temperature.bed_number` | `0` |
+
+#### board
+
+**Board health**: The main board’s temperature and voltages
+
+In Machine; placed in `dashboard`; component `dashboard_board` ([board.json](../assets/ui/widgets/machine/board.json)). In a free layout it is 365×150 px, and at least 272×130 px.
+
+![board](../tests/ref_imgs/xml_ui_api/widgets/board.png)
+
+At its smallest, 272×130 px:
+
+![board at its smallest](../tests/ref_imgs/xml_ui_api/widgets/board_smallest.png)
 
 #### button
 
@@ -2649,6 +2682,36 @@ In Console; placed in `dashboard`; component `console_log` ([console_log.json](.
 At its smallest, 200×136 px:
 
 ![console_log at its smallest](../tests/ref_imgs/xml_ui_api/widgets/console_log_smallest.png)
+
+#### coolant
+
+**Coolant**: Mist, flood and off
+
+In CNC; placed in `dashboard`; component `dashboard_coolant` ([coolant.json](../assets/ui/widgets/cnc/coolant.json)). In a free layout it is 365×120 px, and at least 272×100 px.
+
+![coolant](../tests/ref_imgs/xml_ui_api/widgets/coolant.png)
+
+At its smallest, 272×100 px:
+
+![coolant at its smallest](../tests/ref_imgs/xml_ui_api/widgets/coolant_smallest.png)
+
+| Setting | Shown as | Takes | Default |
+| --- | --- | --- | --- |
+| `mist` | Mist | text, up to 120 bytes | `M7` |
+| `flood` | Flood | text, up to 120 bytes | `M8` |
+| `off` | Off | text, up to 120 bytes | `M9` |
+
+#### coordinates
+
+**Coordinates**: Show positions in work or machine coordinates
+
+In CNC; placed in `dashboard`; component `dashboard_coordinates` ([coordinates.json](../assets/ui/widgets/cnc/coordinates.json)). In a free layout it is 365×160 px, and at least 364×160 px.
+
+![coordinates](../tests/ref_imgs/xml_ui_api/widgets/coordinates.png)
+
+At its smallest, 364×160 px:
+
+![coordinates at its smallest](../tests/ref_imgs/xml_ui_api/widgets/coordinates_smallest.png)
 
 #### current_tool
 
@@ -2918,6 +2981,18 @@ At its smallest, 365×184 px:
 
 ![fans at its smallest](../tests/ref_imgs/xml_ui_api/widgets/fans_smallest.png)
 
+#### feed_override
+
+**Feed override**: The feed or speed factor, and changing it
+
+In CNC; placed in `dashboard`; component `dashboard_overrides` ([feed_override.json](../assets/ui/widgets/cnc/feed_override.json)). In a free layout it is 365×120 px, and at least 272×110 px.
+
+![feed_override](../tests/ref_imgs/xml_ui_api/widgets/feed_override.png)
+
+At its smallest, 272×110 px:
+
+![feed_override at its smallest](../tests/ref_imgs/xml_ui_api/widgets/feed_override_smallest.png)
+
 #### files
 
 **Jobs, macros and status**: The jobs, macros and the job's status, as tabs
@@ -2975,6 +3050,18 @@ In Motion; placed in `dashboard`; component `heightmap` ([heightmap.json](../ass
 At its smallest, 550×372 px:
 
 ![heightmap at its smallest](../tests/ref_imgs/xml_ui_api/widgets/heightmap_smallest.png)
+
+#### homing
+
+**Homing**: Home all or one axis, or turn the motors off
+
+In Motion; placed in `dashboard`; component `dashboard_homing` ([homing.json](../assets/ui/widgets/motion/homing.json)). In a free layout it is 365×278 px, and at least 272×250 px.
+
+![homing](../tests/ref_imgs/xml_ui_api/widgets/homing.png)
+
+At its smallest, 272×250 px:
+
+![homing at its smallest](../tests/ref_imgs/xml_ui_api/widgets/homing_smallest.png)
 
 #### job
 
@@ -3064,6 +3151,23 @@ At its smallest, 88×184 px:
 
 ![jog_z at its smallest](../tests/ref_imgs/xml_ui_api/widgets/jog_z_smallest.png)
 
+#### light
+
+**Status light**: Lit while a value isn’t zero
+
+In Controls; placed in `dashboard`; component `dashboard_light` ([light.json](../assets/ui/widgets/controls/light.json)). In a free layout it is 272×89 px, and at least 180×60 px.
+
+![light](../tests/ref_imgs/xml_ui_api/widgets/light.png)
+
+At its smallest, 180×60 px:
+
+![light at its smallest](../tests/ref_imgs/xml_ui_api/widgets/light_smallest.png)
+
+| Setting | Shown as | Takes | Default |
+| --- | --- | --- | --- |
+| `title` | Title | text, up to 32 bytes | `Output 0` |
+| `value` | Value (a name) | text, up to 120 bytes | `om.state.gpOut[0].pwm|int` |
+
 #### macros
 
 **Macros**: The printer's macros, to run one
@@ -3151,6 +3255,26 @@ In Navigation; placed in `sidebar`; component `sidebar_page_button` ([page_home.
 In Navigation; placed in `sidebar`; component `sidebar_page_button` ([page_settings.json](../assets/ui/widgets/navigation/page_settings.json)).
 
 ![page_settings](../tests/ref_imgs/xml_ui_api/widgets/page_settings.png)
+
+#### probe
+
+**Touch probe**: Probe Z, X, Y, a corner or a centre with your macros
+
+In CNC; placed in `dashboard`; component `dashboard_probe` ([probe.json](../assets/ui/widgets/cnc/probe.json)). In a free layout it is 365×184 px, and at least 272×150 px.
+
+![probe](../tests/ref_imgs/xml_ui_api/widgets/probe.png)
+
+At its smallest, 272×150 px:
+
+![probe at its smallest](../tests/ref_imgs/xml_ui_api/widgets/probe_smallest.png)
+
+| Setting | Shown as | Takes | Default |
+| --- | --- | --- | --- |
+| `z` | Z | text, up to 120 bytes | `M98 P"0:/macros/Probe/z.g"` |
+| `x` | X | text, up to 120 bytes | `M98 P"0:/macros/Probe/x.g"` |
+| `y` | Y | text, up to 120 bytes | `M98 P"0:/macros/Probe/y.g"` |
+| `corner` | Corner | text, up to 120 bytes | `M98 P"0:/macros/Probe/corner.g"` |
+| `centre` | Centre | text, up to 120 bytes | `M98 P"0:/macros/Probe/centre.g"` |
 
 #### progress_arc
 
@@ -3284,6 +3408,26 @@ In Commands; placed in `sidebar`; component `sidebar_button` ([sidebar_gcode.jso
 | `icon` | Icon | one of `send.png`, `home_axis.png`, `macros.png`, `move.png`, `extrude.png`, `retract.png`, `temperature.png`, `bed.png`, `tools.png`, `fan.png`, `heightmap.png`, `babystep.png`, `disable_motors.png`, `pause.png`, `resume.png`, `cancel.png`, `print_again.png`, `info.png` | `send.png` |
 | `tap_arg` | G-code | text, up to 120 bytes | `G28` |
 
+#### slider
+
+**Slider**: Send G-code with a value you drag to
+
+In Controls; placed in `dashboard`; component `dashboard_slider` ([slider.json](../assets/ui/widgets/controls/slider.json)). In a free layout it is 365×120 px, and at least 272×110 px.
+
+![slider](../tests/ref_imgs/xml_ui_api/widgets/slider.png)
+
+At its smallest, 272×110 px:
+
+![slider at its smallest](../tests/ref_imgs/xml_ui_api/widgets/slider_smallest.png)
+
+| Setting | Shown as | Takes | Default |
+| --- | --- | --- | --- |
+| `title` | Title | text, up to 32 bytes | `Output 0` |
+| `min` | Minimum | text, up to 8 bytes | `0` |
+| `max` | Maximum | text, up to 8 bytes | `255` |
+| `step` | Step | text, up to 8 bytes | `5` |
+| `gcode` | G-code | text, up to 120 bytes | `M42 P0 S{event.value}` |
+
 #### speed_arc
 
 **Speed factor arc**: The speed factor; tap to change it
@@ -3319,6 +3463,18 @@ In Motion; placed in `dashboard`; component `gauge_value` ([speed_value.json](..
 At its smallest, 134×89 px:
 
 ![speed_value at its smallest](../tests/ref_imgs/xml_ui_api/widgets/speed_value_smallest.png)
+
+#### spindle
+
+**Spindle**: The speed and direction of the spindle, and starting and stopping it
+
+In CNC; placed in `dashboard`; component `dashboard_spindle` ([spindle.json](../assets/ui/widgets/cnc/spindle.json)). In a free layout it is 365×420 px, and at least 319×300 px.
+
+![spindle](../tests/ref_imgs/xml_ui_api/widgets/spindle.png)
+
+At its smallest, 319×300 px:
+
+![spindle at its smallest](../tests/ref_imgs/xml_ui_api/widgets/spindle_smallest.png)
 
 #### status_button
 
@@ -3364,6 +3520,23 @@ In Commands; placed in `status_bar`; component `status_bar_button` ([status_gcod
 In Motion; placed in `status_bar`; component `status_bar_factor_button` ([status_speed.json](../assets/ui/widgets/motion/status_speed.json)).
 
 ![status_speed](../tests/ref_imgs/xml_ui_api/widgets/status_speed.png)
+
+#### switch
+
+**Switch**: Send G-code as you turn it on and off
+
+In Controls; placed in `dashboard`; component `dashboard_switch` ([switch.json](../assets/ui/widgets/controls/switch.json)). In a free layout it is 272×89 px, and at least 180×60 px.
+
+![switch](../tests/ref_imgs/xml_ui_api/widgets/switch.png)
+
+At its smallest, 180×60 px:
+
+![switch at its smallest](../tests/ref_imgs/xml_ui_api/widgets/switch_smallest.png)
+
+| Setting | Shown as | Takes | Default |
+| --- | --- | --- | --- |
+| `title` | Title | text, up to 32 bytes | `ATX power` |
+| `gcode` | G-code | text, up to 120 bytes | `M42 P0 S{event.value}` |
 
 #### temperature_graph
 
@@ -3493,6 +3666,18 @@ At its smallest, 240×130 px:
 
 ![tools at its smallest](../tests/ref_imgs/xml_ui_api/widgets/tools_smallest.png)
 
+#### work_zero
+
+**Work zero**: The workplace in use, and zeroing its axes
+
+In CNC; placed in `dashboard`; component `dashboard_work_zero` ([work_zero.json](../assets/ui/widgets/cnc/work_zero.json)). In a free layout it is 456×278 px, and at least 364×240 px.
+
+![work_zero](../tests/ref_imgs/xml_ui_api/widgets/work_zero.png)
+
+At its smallest, 364×240 px:
+
+![work_zero at its smallest](../tests/ref_imgs/xml_ui_api/widgets/work_zero_smallest.png)
+
 ## Components
 
 The components of the built-in bundle. A user bundle replaces one by giving its own the same name; a component is used as an element (`<fan_row/>`) or as a list's `item`.
@@ -3502,7 +3687,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`babystep`](#babystep) |  | `hide_title` | `babystep_dialog`, `move` | [babystep.xml](../assets/ui/components/common/babystep.xml) |
 | `babystep_dialog` |  |  | `home` | [babystep_dialog.xml](../assets/ui/components/modals/babystep_dialog.xml) |
 | `card_view` |  | `view`, `presenter` | `babystep`, `extrude`, `job_status`, `jobs`, `macros` | [card_view.xml](../assets/ui/components/common/card_view.xml) |
-| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_current`, `tools_tile` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
+| `chevron` |  |  | `customise_setting`, `file_browser_crumb`, `file_browser_row`, `heightmap`, `job_ready`, `job_recent_row`, `move`, `tools_spindle`, `tools_tile` | [chevron.xml](../assets/ui/components/common/chevron.xml) |
 | `chevron_button` |  |  | `settings_connection`, `settings_display`, `settings_wifi_network` | [chevron_button.xml](../assets/ui/components/common/chevron_button.xml) |
 | [`console`](#console) | `gcode_reference` |  | `home`, `console` | [console.xml](../assets/ui/components/console/console.xml) |
 | `console_command_list` | `gcode_reference` |  | `console_command_list` | [console_command_list.xml](../assets/ui/components/console/console_command_list.xml) |
@@ -3530,23 +3715,34 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `customise_saved_layout` |  |  | `customise` | [customise_saved_layout.xml](../assets/ui/components/customise/customise_saved_layout.xml) |
 | `customise_setting` |  |  | `customise` | [customise_setting.xml](../assets/ui/components/customise/customise_setting.xml) |
 | [`dashboard`](#home) |  |  | `home` | [dashboard.xml](../assets/ui/components/dashboard/dashboard.xml) |
+| `dashboard_board` |  |  | `board` | [dashboard_board.xml](../assets/ui/components/dashboard/dashboard_board.xml) |
 | `dashboard_button` |  | `label`, `tap_action`, `tap_arg`, `hold_action`, `hold_arg` | `button`, `gcode_button` | [dashboard_button.xml](../assets/ui/components/dashboard/dashboard_button.xml) |
+| `dashboard_coolant` |  | `mist`, `flood`, `off` | `coolant` | [dashboard_coolant.xml](../assets/ui/components/dashboard/dashboard_coolant.xml) |
+| `dashboard_coordinates` |  |  | `coordinates` | [dashboard_coordinates.xml](../assets/ui/components/dashboard/dashboard_coordinates.xml) |
 | `dashboard_fan` |  | `fan` | `fan` | [dashboard_fan.xml](../assets/ui/components/dashboard/dashboard_fan.xml) |
 | `dashboard_files` |  |  | `files` | [dashboard_files.xml](../assets/ui/components/dashboard/dashboard_files.xml) |
+| `dashboard_homing` |  |  | `homing` | [dashboard_homing.xml](../assets/ui/components/dashboard/dashboard_homing.xml) |
 | `dashboard_job` |  | `macros` | `job` | [dashboard_job.xml](../assets/ui/components/dashboard/dashboard_job.xml) |
 | `dashboard_job_progress` |  |  | `job_progress` | [dashboard_job_progress.xml](../assets/ui/components/dashboard/dashboard_job_progress.xml) |
 | [`dashboard_job_status`](#home) | `job_status` |  | `dashboard_files`, `dashboard_job` | [dashboard_job_status.xml](../assets/ui/components/dashboard/dashboard_job_status.xml) |
+| `dashboard_light` |  | `title`, `value` | `light` | [dashboard_light.xml](../assets/ui/components/dashboard/dashboard_light.xml) |
+| `dashboard_overrides` |  |  | `feed_override` | [dashboard_overrides.xml](../assets/ui/components/dashboard/dashboard_overrides.xml) |
+| `dashboard_probe` |  | `z`, `x`, `y`, `corner`, `centre` | `probe` | [dashboard_probe.xml](../assets/ui/components/dashboard/dashboard_probe.xml) |
+| `dashboard_slider` |  | `title`, `min`, `max`, `step`, `gcode` | `slider` | [dashboard_slider.xml](../assets/ui/components/dashboard/dashboard_slider.xml) |
+| `dashboard_spindle` |  |  | `spindle` | [dashboard_spindle.xml](../assets/ui/components/dashboard/dashboard_spindle.xml) |
+| `dashboard_switch` |  | `title`, `gcode` | `switch` | [dashboard_switch.xml](../assets/ui/components/dashboard/dashboard_switch.xml) |
 | `dashboard_temperature_graph` |  | `seconds`, `legend` | `temperature_graph` | [dashboard_temperature_graph.xml](../assets/ui/components/dashboard/dashboard_temperature_graph.xml) |
 | `dashboard_text` |  | `text`, `size`, `colour`, `align`, `background` | `text` | [dashboard_text.xml](../assets/ui/components/dashboard/dashboard_text.xml) |
 | `dashboard_tool_card` |  | `tool`, `follow`, `missing` | `current_tool`, `tool` | [dashboard_tool_card.xml](../assets/ui/components/dashboard/dashboard_tool_card.xml) |
 | `dashboard_tools` |  |  | `tools` | [dashboard_tools.xml](../assets/ui/components/dashboard/dashboard_tools.xml) |
+| `dashboard_work_zero` |  |  | `work_zero` | [dashboard_work_zero.xml](../assets/ui/components/dashboard/dashboard_work_zero.xml) |
 | `dialog_choice` | `dialog_choice` |  |  | [dialog_choice.xml](../assets/ui/components/dialogs/dialog_choice.xml) |
 | `dialog_choice_row` |  |  | `dialog_choice` | [dialog_choice_row.xml](../assets/ui/components/dialogs/dialog_choice_row.xml) |
 | [`dialog_host`](#dialog_host) | `dialog_host` |  |  | [dialog_host.xml](../assets/ui/components/dialogs/dialog_host.xml) |
 | [`dialog_number`](#dialog_number) | `dialog_number` |  |  | [dialog_number.xml](../assets/ui/components/dialogs/dialog_number.xml) |
 | `dialog_number_preset` |  |  | `dialog_number` | [dialog_number_preset.xml](../assets/ui/components/dialogs/dialog_number_preset.xml) |
 | [`dialog_question`](#dialog_question) | `dialog_question` |  |  | [dialog_question.xml](../assets/ui/components/dialogs/dialog_question.xml) |
-| `fact_row` |  | `title_tag`, `value` | `file_dialog`, `heightmap_statistics`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
+| `fact_row` |  | `title_tag`, `value` | `dashboard_board`, `file_dialog`, `heightmap_statistics`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
 | `factors` |  |  | `home` | [factors.xml](../assets/ui/components/modals/factors.xml) |
 | `factors_dialog` |  | `open`, `title`, `factors`, `all`, `all_shown` | `factors` | [factors_dialog.xml](../assets/ui/components/modals/factors_dialog.xml) |
 | `factors_preset` |  |  | `factors_row` | [factors_preset.xml](../assets/ui/components/modals/factors_preset.xml) |
@@ -3595,18 +3791,18 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`move`](#control) |  |  | `control`, `move` | [move.xml](../assets/ui/components/control/move/move.xml) |
 | `move_axis` |  | `letter`, `axis`, `jog`, `choosable`, `options`, `chosen` | `move`, `move_z_card` | [move_axis.xml](../assets/ui/components/control/move/move_axis.xml) |
 | `move_compact_settings` |  |  | `move` | [move_compact_settings.xml](../assets/ui/components/control/move/move_compact_settings.xml) |
-| `move_coordinates` |  |  | `move` | [move_coordinates.xml](../assets/ui/components/control/move/move_coordinates.xml) |
+| `move_coordinates` |  |  | `dashboard_coordinates`, `move` | [move_coordinates.xml](../assets/ui/components/control/move/move_coordinates.xml) |
 | `move_home_axis` |  |  | `move_homing` | [move_home_axis.xml](../assets/ui/components/control/move/move_home_axis.xml) |
-| `move_homing` |  |  | `homing_dialog`, `move` | [move_homing.xml](../assets/ui/components/control/move/move_homing.xml) |
+| `move_homing` |  |  | `dashboard_homing`, `homing_dialog`, `move` | [move_homing.xml](../assets/ui/components/control/move/move_homing.xml) |
 | `move_jog_button` |  | `axis`, `jog`, `arrow`, `letter` | `move_axis`, `move_xy` | [move_jog_button.xml](../assets/ui/components/control/move/move_jog_button.xml) |
 | `move_jog_choices` |  |  | `move`, `move_jog_choices_widget` | [move_jog_choices.xml](../assets/ui/components/control/move/move_jog_choices.xml) |
 | `move_jog_choices_widget` |  |  | `jog_choices` | [move_jog_choices_widget.xml](../assets/ui/components/control/move/move_jog_choices_widget.xml) |
-| `move_overrides` |  |  | `move` | [move_overrides.xml](../assets/ui/components/control/move/move_overrides.xml) |
+| `move_overrides` |  |  | `dashboard_overrides`, `move` | [move_overrides.xml](../assets/ui/components/control/move/move_overrides.xml) |
 | `move_position` |  |  | `move_positions` | [move_position.xml](../assets/ui/components/control/move/move_position.xml) |
 | [`move_position_dialog`](#move_position_dialog) | `move_position_dialog` |  |  | [move_position_dialog.xml](../assets/ui/components/control/move/move_position_dialog.xml) |
 | `move_positions` |  |  | `move`, `move_positions_card` | [move_positions.xml](../assets/ui/components/control/move/move_positions.xml) |
 | `move_positions_card` |  |  | `axes` | [move_positions_card.xml](../assets/ui/components/control/move/move_positions_card.xml) |
-| `move_work_zero` |  |  | `move`, `work_zero_dialog` | [move_work_zero.xml](../assets/ui/components/control/move/move_work_zero.xml) |
+| `move_work_zero` |  |  | `dashboard_work_zero`, `move`, `work_zero_dialog` | [move_work_zero.xml](../assets/ui/components/control/move/move_work_zero.xml) |
 | `move_workplace` |  | `number`, `column`, `row` | `move_work_zero` | [move_workplace.xml](../assets/ui/components/control/move/move_workplace.xml) |
 | `move_xy` |  |  | `move`, `move_xy_card` | [move_xy.xml](../assets/ui/components/control/move/move_xy.xml) |
 | `move_xy_card` |  |  | `jog_xy` | [move_xy_card.xml](../assets/ui/components/control/move/move_xy_card.xml) |
@@ -3680,8 +3876,9 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | `tools_list` |  | `compact`, `columns` | `tools_overview` | [tools_list.xml](../assets/ui/components/control/tools/tools_list.xml) |
 | `tools_overview` |  | `compact` | `dashboard_tools`, `tools` | [tools_overview.xml](../assets/ui/components/control/tools/tools_overview.xml) |
 | `tools_slot_heater` |  | `label_tag`, `compact` | `tool_dialogs`, `tools_beds` | [tools_slot_heater.xml](../assets/ui/components/control/tools/tools_slot_heater.xml) |
+| `tools_spindle` |  | `compact` | `dashboard_spindle`, `tools_current` | [tools_spindle.xml](../assets/ui/components/control/tools/tools_spindle.xml) |
 | `tools_spindle_preset` |  |  | `tools_spindle_setup` | [tools_spindle_preset.xml](../assets/ui/components/control/tools/tools_spindle_preset.xml) |
-| `tools_spindle_setup` |  |  | `tools`, `tools_current` | [tools_spindle_setup.xml](../assets/ui/components/control/tools/tools_spindle_setup.xml) |
+| `tools_spindle_setup` |  |  | `tools`, `tools_spindle` | [tools_spindle_setup.xml](../assets/ui/components/control/tools/tools_spindle_setup.xml) |
 | `tools_state_chip` |  | `state`, `text` | `tools_tile` | [tools_state_chip.xml](../assets/ui/components/control/tools/tools_state_chip.xml) |
 | `tools_summary` |  | `compact` | `tools_overview` | [tools_summary.xml](../assets/ui/components/control/tools/tools_summary.xml) |
 | `tools_tile` |  | `tap`, `tap_arg`, `shown`, `across` | `dashboard_tool_card`, `tools_summary`, `tools_tiles` | [tools_tile.xml](../assets/ui/components/control/tools/tools_tile.xml) |

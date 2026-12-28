@@ -34,6 +34,7 @@
 #include "UI/Widgets/Layout/DsTabs.h"
 #include "UI/Widgets/Layout/DsUserPages.h"
 #include "UI/Widgets/Layout/DsView.h"
+#include "Layout/DsWidgetPreview.h"
 #include "UI/Xml/Dialogs/DialogHost.h"
 
 #include <map>
@@ -98,5 +99,6 @@ namespace UI::Xml::Widgets
 		DsToggle::registerXml();
 		DsView::registerXml();
 		DsUserPages::registerXml();
+		DsWidgetPreview::registerXml();
 	}
 } // namespace UI::Xml::Widgets

@@ -1,0 +1,20 @@
+{
+  "component": "dashboard_overrides",
+  "title_tag": "tr.widget.overrides",
+  "description_tag": "tr.widget.overrides_desc",
+  "category_tag": "tr.widget.category_cnc",
+  "icon": "move.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      365,
+      120
+    ],
+    "min": [
+      272,
+      110
+    ]
+  }
+}

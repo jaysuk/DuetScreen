@@ -1,0 +1,10 @@
+<!--
+  The feed or speed factor: move_overrides.xml as a placed widget, scrolling if it is made smaller than its parts. A placed widget's root can't
+  be a settings group, which move_overrides.xml is.
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%">
+		<style name="pad_zero"/>
+		<move_overrides name="group"/>
+	</view>
+</component>

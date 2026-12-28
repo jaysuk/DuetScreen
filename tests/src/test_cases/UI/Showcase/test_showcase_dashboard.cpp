@@ -94,6 +94,7 @@ TEST_F(TestShowcaseDashboard, CustomiseTheDashboard)
 	ASSERT_NE(gauges, nullptr);
 	scrollTo(gauges);
 	tap(lv_obj_get_parent(gauges));
+	tap(lv_obj_find_by_name(lv_obj_find_by_name(lv_screen_active(), "catalogue_dialog"), "add"));
 	const std::string added = UI::Xml::LayoutEditor::get().selection().item;
 	ASSERT_NE(placed("dashboard", added.c_str()), nullptr);
 	drag(middleOf(placed("dashboard", added.c_str())), {area.x1 + 275 + 136, area.y1 + 138});
@@ -233,6 +234,7 @@ TEST_F(TestShowcaseDashboard, AddAButton)
 	tap(UI::Xml::DsLayout::find("status_bar")->getContainer());
 	tap(toolbarButton("add"));
 	tap(labelled(lv_obj_find_by_name(lv_screen_active(), "catalogue_dialog"), "G-code button"));
+	tap(lv_obj_find_by_name(lv_obj_find_by_name(lv_screen_active(), "catalogue_dialog"), "add"));
 	const std::string added = UI::Xml::LayoutEditor::get().selection().item;
 
 	// Its label, typed in its settings over the G-code it sends

@@ -1,0 +1,20 @@
+{
+  "component": "dashboard_spindle",
+  "title_tag": "tr.widget.spindle",
+  "description_tag": "tr.widget.spindle_desc",
+  "category_tag": "tr.widget.category_cnc",
+  "icon": "tools.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      365,
+      420
+    ],
+    "min": [
+      319,
+      300
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+<!--
+  Work zero: move_work_zero.xml as a placed widget, scrolling if it is made smaller than its parts. A placed widget's root can't
+  be a settings group, which move_work_zero.xml is.
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%">
+		<style name="pad_zero"/>
+		<move_work_zero name="group"/>
+	</view>
+</component>

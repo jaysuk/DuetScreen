@@ -1,0 +1,20 @@
+{
+  "component": "dashboard_coordinates",
+  "title_tag": "tr.widget.coordinates",
+  "description_tag": "tr.widget.coordinates_desc",
+  "category_tag": "tr.widget.category_cnc",
+  "icon": "move.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      365,
+      160
+    ],
+    "min": [
+      364,
+      160
+    ]
+  }
+}

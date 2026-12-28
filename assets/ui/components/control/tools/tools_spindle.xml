@@ -1,0 +1,61 @@
+<!--
+  The spindle of the tool in use: how fast it turns and whether it does, how it starts (its speed, quick speeds,
+  direction), and one button to start or stop it. Hidden while the tool has no spindle. The Tools tab shows it
+  (tools_current.xml), and so does the `spindle` widget (widgets/cnc/spindle.json).
+
+  Props:    compact  an expression: while it is true, the quick speeds and direction are a row opening their dialog
+  Data:     source.spindle.* (src/UI/Xml/Data/SpindleSource.h); om.state.currentTool
+  Actions:  actions.spindle.*
+-->
+<component>
+	<api>
+		<prop name="compact" type="string" default="0"/>
+	</api>
+	<view extends="ds_setting_group" title_tag="tr.tools.spindle" width="100%">
+		<bind_flag_if_eq subject="source.spindle.shown" flag="hidden" ref_value="0"/>
+		<bind_flag_if_eq subject="source.spindle.shown" flag="hidden" ref_value="0"/>
+		<lv_obj name="reading" height="content" flex_flow="column" scrollable="false" style_pad_row="4">
+			<style name="setting_row"/>
+			<lv_obj name="line" width="100%" height="content" flex_flow="row" scrollable="false"
+					style_flex_cross_place="center" style_flex_track_place="center" style_pad_all="0"
+					style_pad_column="8">
+				<lv_label name="current" bind_text="source.spindle.current">
+					<style name="reading_large"/>
+				</lv_label>
+				<lv_label name="unit" translation_tag="tr.spindle.rpm" flex_grow="1">
+					<style name="text_muted"/>
+				</lv_label>
+				<lv_label name="state" bind_text="source.spindle.state">
+					<style name="chip"/>
+					<bind_style name="chip_accent" subject="source.spindle.running" ref_value="1"/>
+				</lv_label>
+			</lv_obj>
+			<lv_label name="summary" bind_text="source.spindle.summary" width="100%">
+				<style name="setting_hint"/>
+				<bind_flag_if cond="${compact}" flag="hidden"/>
+			</lv_label>
+		</lv_obj>
+		<!-- With room, its quick speeds and direction; else a row saying how it starts, opening their dialog -->
+		<tools_spindle_setup name="setup">
+			<bind_flag_if cond="${compact}" flag="hidden"/>
+		</tools_spindle_setup>
+		<ds_setting name="setup_row" title_tag="tr.spindle.setup" bind_hint="source.spindle.summary">
+			<bind_flag_if cond="not (${compact})" flag="hidden"/>
+			<chevron/>
+			<action trigger="clicked" name="actions.spindle.open"/>
+		</ds_setting>
+		<lv_obj name="buttons" height="content" scrollable="false">
+			<style name="setting_row"/>
+			<ds_button name="start" translation_tag="tr.spindle.start" width="100%" height="64">
+				<style name="action_btn"/>
+				<bind_flag_if_eq subject="source.spindle.running" flag="hidden" ref_value="1"/>
+				<action trigger="clicked" name="actions.spindle.start"/>
+			</ds_button>
+			<ds_button name="stop" translation_tag="tr.spindle.stop" width="100%" height="64">
+				<style name="danger_btn"/>
+				<bind_flag_if_eq subject="source.spindle.running" flag="hidden" ref_value="0"/>
+				<action trigger="clicked" name="actions.spindle.stop" arg="{om.state.currentTool}"/>
+			</ds_button>
+		</lv_obj>
+	</view>
+</component>

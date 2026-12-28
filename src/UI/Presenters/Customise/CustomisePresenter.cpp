@@ -208,6 +208,7 @@ namespace UI
 		f.field("title", title, "Its name, translated");
 		f.field("description", description, "What it shows, translated");
 		f.field("icon", icon, "Its icon, e.g. \"fan.png\"; empty for none");
+		f.field("chosen", chosen, "1 if it is the one previewed, else 0");
 	}
 
 	void PageChoiceRow::fields(Xml::FieldVisitor& f)
@@ -246,14 +247,25 @@ namespace UI
 	{
 		editor().addListener(this);
 
-		action("customise.add",
-			   "Add the widget of the widget pool's row where it was asked for, and close the pool",
+		action("customise.pick",
+			   "Preview the widget of the widget pool's row",
 			   [this](const Xml::ActionArgs& args)
 			   {
-				   m_catalogueOpen.set(0);
 				   if (const auto* row = args.row<CatalogueRow>())
 				   {
-					   editor().add(std::string(row->id.get()));
+					   pick(std::string(row->id.get()));
+				   }
+			   });
+		action("customise.add",
+			   "Add the widget previewed where it was asked for, and close the pool",
+			   [this](const Xml::ActionArgs&)
+			   {
+				   const std::string id(m_picked.get());
+				   m_catalogueOpen.set(0);
+				   m_picked.set(""); // So that the preview doesn't outlast the pool
+				   if (!id.empty())
+				   {
+					   editor().add(id);
 				   }
 			   });
 		action("customise.configure",
@@ -431,6 +443,9 @@ namespace UI
 	{
 		f.list("catalogue", m_catalogue, "The widgets that can be added where the user chose, by category");
 		f.field("catalogue_open", m_catalogueOpen, "1 while the widget pool is open");
+		f.field("picked", m_picked, "The id of the widget previewed in the pool; empty for none");
+		f.field("picked_title", m_pickedTitle, "Its name, translated");
+		f.field("picked_description", m_pickedDescription, "What it shows, translated");
 		f.list("settings", m_settings, "The selected widget's settings");
 		f.field("settings_open", m_settingsOpen, "1 while the selected widget's settings are open");
 		f.list("rule", m_ruleRows, "The parts of the selected widget's rule, as rows of settings");
@@ -516,6 +531,24 @@ namespace UI
 						 });
 		m_openedFor = editor().selection();
 		m_catalogueOpen.set(1);
+		pick(categories.empty() ? std::string() : categories.front().second.front()->id);
+	}
+
+	void CustomisePresenter::pick(const std::string& id)
+	{
+		const Xml::WidgetDef* widget = Xml::WidgetCatalogue::find(id);
+		m_pickedTitle.set(widget != nullptr ? shown(widget->titleTag, widget->title) : std::string());
+		m_pickedDescription.set(widget != nullptr ? shown(widget->descriptionTag, widget->description)
+												  : std::string());
+		m_picked.set(widget != nullptr ? id : std::string());
+		for (size_t i = 0; i < m_catalogue.size(); i++)
+		{
+			auto& widgets = m_catalogue[i].widgets;
+			for (size_t j = 0; j < widgets.size(); j++)
+			{
+				widgets[j].chosen.set(widgets[j].id.get() == id ? 1 : 0);
+			}
+		}
 	}
 
 	void CustomisePresenter::showSettings()

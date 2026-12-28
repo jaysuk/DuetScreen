@@ -1,0 +1,20 @@
+{
+  "component": "dashboard_work_zero",
+  "title_tag": "tr.widget.work_zero",
+  "description_tag": "tr.widget.work_zero_desc",
+  "category_tag": "tr.widget.category_cnc",
+  "icon": "move.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      456,
+      278
+    ],
+    "min": [
+      364,
+      240
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "component": "dashboard_slider",
+  "title_tag": "tr.widget.slider",
+  "description_tag": "tr.widget.slider_desc",
+  "category_tag": "tr.widget.category_controls",
+  "icon": "fan.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      365,
+      120
+    ],
+    "min": [
+      272,
+      110
+    ]
+  },
+  "settings": [
+    {
+      "name": "title",
+      "kind": "text",
+      "title_tag": "tr.widget.setting_title",
+      "default": "Output 0",
+      "max_length": 32
+    },
+    {
+      "name": "min",
+      "kind": "text",
+      "title_tag": "tr.widget.setting_min",
+      "default": "0",
+      "max_length": 8
+    },
+    {
+      "name": "max",
+      "kind": "text",
+      "title_tag": "tr.widget.setting_max",
+      "default": "255",
+      "max_length": 8
+    },
+    {
+      "name": "step",
+      "kind": "text",
+      "title_tag": "tr.widget.setting_step",
+      "default": "5",
+      "max_length": 8
+    },
+    {
+      "name": "gcode",
+      "kind": "text",
+      "title_tag": "tr.widget.setting_gcode",
+      "default": "M42 P0 S{event.value}",
+      "max_length": 120
+    }
+  ]
+}

@@ -552,6 +552,12 @@ TEST_F(TestCustomiseHome, WidgetsAreAddedFromThePoolWhereTheUserTapped)
 	lv_obj_scroll_to_view_recursive(axes, LV_ANIM_OFF); // As the user scrolls to it
 	update();
 	tap(middleOf(axes));
+	// Tapping previews it; the button under the preview adds it
+	EXPECT_TRUE(shownOnScreen(pool));
+	lv_obj_t* preview = lv_obj_find_by_name(pool, "preview");
+	ASSERT_NE(lv_obj_find_by_name(preview, "preview_widget"), nullptr);
+	EXPECT_EQUAL_SCREENSHOT("customise/widget_preview.png")
+	tap(middleOf(lv_obj_find_by_name(preview, "add")));
 	EXPECT_FALSE(shownOnScreen(pool));
 	const auto* added = draftItem("dashboard", "axes");
 	ASSERT_NE(added, nullptr);

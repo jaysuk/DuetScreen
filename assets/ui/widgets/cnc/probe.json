@@ -1,0 +1,57 @@
+{
+  "component": "dashboard_probe",
+  "title_tag": "tr.widget.probe",
+  "description_tag": "tr.widget.probe_desc",
+  "category_tag": "tr.widget.category_cnc",
+  "icon": "move.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      365,
+      184
+    ],
+    "min": [
+      272,
+      150
+    ]
+  },
+  "settings": [
+    {
+      "name": "z",
+      "kind": "text",
+      "title": "Z",
+      "default": "M98 P\"0:/macros/Probe/z.g\"",
+      "max_length": 120
+    },
+    {
+      "name": "x",
+      "kind": "text",
+      "title": "X",
+      "default": "M98 P\"0:/macros/Probe/x.g\"",
+      "max_length": 120
+    },
+    {
+      "name": "y",
+      "kind": "text",
+      "title": "Y",
+      "default": "M98 P\"0:/macros/Probe/y.g\"",
+      "max_length": 120
+    },
+    {
+      "name": "corner",
+      "kind": "text",
+      "title_tag": "tr.widget.probe_corner",
+      "default": "M98 P\"0:/macros/Probe/corner.g\"",
+      "max_length": 120
+    },
+    {
+      "name": "centre",
+      "kind": "text",
+      "title_tag": "tr.widget.probe_centre",
+      "default": "M98 P\"0:/macros/Probe/centre.g\"",
+      "max_length": 120
+    }
+  ]
+}
