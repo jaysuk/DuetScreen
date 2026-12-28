@@ -209,7 +209,8 @@ namespace UI::Xml::LayoutLibrary
 			{
 				return name;
 			}
-			name = fmt::format("{:s} {:d}", stem, number);
+			const std::string suffix = fmt::format(" {:d}", number);
+			name = stem.substr(0, MAX_NAME - suffix.size()) + suffix;
 		}
 		error = fmt::format("\"{:s}\" can't name a layout: use letters, digits, spaces, - and _", name);
 		return std::nullopt;
