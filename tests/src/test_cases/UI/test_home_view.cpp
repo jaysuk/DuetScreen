@@ -1848,6 +1848,30 @@ TEST_F(TestHomeViewWithSimulator, FilesLeftByAPluginAreKeptTrackOfAndCanBeDelete
 	EXPECT_TRUE(UI::Xml::PluginMacros::recorded().empty()) << "nothing of the plugin's is left";
 }
 
+TEST_F(TestHomeViewWithSimulator, FilesOfAPluginCopiedByHandAreTrackedUntilTheyAreDeleted)
+{
+	const std::filesystem::path plugin = UI::Xml::pluginsFolder() / "demo";
+	std::filesystem::create_directories(plugin / "macros");
+	std::ofstream(plugin / "manifest.json") << R"({"id": "demo", "ui_api": "1.0"})";
+	std::ofstream(plugin / "macros" / "Park.g") << "G28\n";
+	ASSERT_TRUE(UI::Xml::PluginMacros::recorded().empty()) << "nothing installed it, so nothing was noted";
+
+	UI::Xml::Actions::dispatch(lv_screen_active(), "actions.plugins.remove", "demo");
+	runTimers();
+	TestDialogs::tap("yes");
+	runTimers();
+	TestDialogs::tap("yes");
+	EXPECT_FALSE(std::filesystem::exists(plugin));
+	// The printer hasn't answered, and may never: what it was asked to delete is still known
+	EXPECT_EQ(UI::Xml::PluginMacros::recorded(), std::vector<std::string>{"demo"});
+	EXPECT_TRUE(waitFor(
+		[]
+		{
+			pollSimulator();
+			return UI::Xml::PluginMacros::recorded().empty();
+		}));
+}
+
 TEST_F(TestHomeViewWithSimulator, TheFirstStartCardAndHoldingTheDashboardStartCustomising)
 {
 	auto* source = UI::Xml::DataSources::find<UI::Xml::CustomiseSource>();

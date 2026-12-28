@@ -83,6 +83,8 @@ namespace UI::PluginsActions
 									   .onYes =
 										   [id, files]
 									   {
+										   // Noted first: what the printer never deletes is still known
+										   Xml::PluginMacros::note(id, files);
 										   erase(id, files);
 										   removeFromScreen(id);
 									   },
