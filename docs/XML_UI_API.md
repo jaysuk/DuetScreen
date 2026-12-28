@@ -527,6 +527,29 @@ From [NavigationSource.cpp](../src/UI/Xml/Data/NavigationSource.cpp).
 | --- | --- | --- |
 | `source.navigation.screen` | text | Name of the open screen, or empty when the home screens are showing |
 
+### backup
+
+From [BackupSource.cpp](../src/UI/Xml/Data/BackupSource.cpp).
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `source.backup.signed_in` | int | 1 while signed in to the Duet backup service |
+| `source.backup.user` | text | Who is signed in |
+| `source.backup.busy` | int | 1 while a request is under way |
+| `source.backup.message` | text | How the last request went, or empty |
+| `source.backup.email` | text | The email typed to sign in (actions.backup.email) |
+| `source.backup.password` | text | The password typed to sign in (actions.backup.password) |
+| `source.backup.list` | list | The screen backups the service holds, newest first |
+| `source.backup.count` | int | How many there are |
+
+Each row of `source.backup.list`:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `row.index` | int | Position in the list, from 0 |
+| `row.time` | text | When the backup was made, UTC, e.g. "2026-12-28 10:15" |
+| `row.detail` | text | The name of the printer the screen was on |
+
 ### plugins
 
 From [PluginsSource.cpp](../src/UI/Xml/Data/PluginsSource.cpp).
@@ -925,6 +948,13 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.babystep.open` | Open the shared babystepping dialog. Offered to users for their widgets' action settings, as `tr.actions.babystep_open`. | [BabystepActions.cpp](../src/UI/Presenters/Common/BabystepActions.cpp) |
 | `actions.babystep.reset` | Undo all babystepping | [BabystepActions.cpp](../src/UI/Presenters/Common/BabystepActions.cpp) |
 | `actions.babystep.up` | Move Z up by the chosen step (M290). Offered to users for their widgets' action settings, as `tr.actions.babystep_up`. | [BabystepActions.cpp](../src/UI/Presenters/Common/BabystepActions.cpp) |
+| `actions.backup.email` | Store the text edited (`value_changed` on the email's text box) as the email to sign in with. Offered to users for their widgets' action settings, as `tr.actions.backup_email`. | [BackupActions.cpp](../src/UI/Presenters/Settings/BackupActions.cpp) |
+| `actions.backup.now` | Keep a backup of the screen's layouts and settings with the Duet backup service. Offered to users for their widgets' action settings, as `tr.actions.backup_now`. | [BackupActions.cpp](../src/UI/Presenters/Settings/BackupActions.cpp) |
+| `actions.backup.password` | Store the text edited (`value_changed` on the password's text box) as the password to sign in with. Offered to users for their widgets' action settings, as `tr.actions.backup_password`. | [BackupActions.cpp](../src/UI/Presenters/Settings/BackupActions.cpp) |
+| `actions.backup.refresh` | List the backups the Duet backup service holds. Offered to users for their widgets' action settings, as `tr.actions.backup_refresh`. | [BackupActions.cpp](../src/UI/Presenters/Settings/BackupActions.cpp) |
+| `actions.backup.restore` | Ask whether to restore the backup of the row, of `source.backup.list`, and do so. Offered to users for their widgets' action settings, as `tr.actions.backup_restore`. | [BackupActions.cpp](../src/UI/Presenters/Settings/BackupActions.cpp) |
+| `actions.backup.sign_in` | Sign in to the Duet backup service with the email and password typed. Offered to users for their widgets' action settings, as `tr.actions.backup_sign_in`. | [BackupActions.cpp](../src/UI/Presenters/Settings/BackupActions.cpp) |
+| `actions.backup.sign_out` | Sign out of the Duet backup service. Offered to users for their widgets' action settings, as `tr.actions.backup_sign_out`. | [BackupActions.cpp](../src/UI/Presenters/Settings/BackupActions.cpp) |
 | `actions.console.clear` | Empty the text box | [ConsoleActions.cpp](../src/UI/Presenters/Console/ConsoleActions.cpp) |
 | `actions.console.input` | What is typed changed to the text box's text (`value_changed` on it) | [ConsoleActions.cpp](../src/UI/Presenters/Console/ConsoleActions.cpp) |
 | `actions.console.recall` | Put a recent command in the text box, to send again. From a row of `source.console.recent`. | [ConsoleActions.cpp](../src/UI/Presenters/Console/ConsoleActions.cpp) |
@@ -3874,6 +3904,8 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`rule_frame_error`](#rule_frame_error) |  |  |  | [rule_frame_error.xml](../assets/ui/components/common/rule_frame_error.xml) |
 | [`rule_frame_warning`](#rule_frame_warning) |  |  |  | [rule_frame_warning.xml](../assets/ui/components/common/rule_frame_warning.xml) |
 | [`settings`](#settings) |  |  | `home` | [settings.xml](../assets/ui/components/settings/settings.xml) |
+| [`settings_backup`](#settings_backup) |  |  | `settings` | [settings_backup.xml](../assets/ui/components/settings/settings_backup.xml) |
+| `settings_backup_row` |  |  | `settings_backup` | [settings_backup_row.xml](../assets/ui/components/settings/settings_backup_row.xml) |
 | `settings_button` |  | `label_tag`, `action`, `arg`, `danger` | `settings_developer`, `settings_simulator`, `settings_system`, `settings_wifi` | [settings_button.xml](../assets/ui/components/settings/settings_button.xml) |
 | `settings_choice` |  | `title_tag`, `setting`, `side_by_side` | `move_coordinates`, `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
 | [`settings_connection`](#settings_connection) |  |  | `settings` | [settings_connection.xml](../assets/ui/components/settings/settings_connection.xml) |
@@ -4044,6 +4076,10 @@ Also shows `customise`, `dashboard`, `dashboard_job_status`, `home_main_window`,
 Also shows `settings_general`.
 
 ![settings](../tests/ref_imgs/xml_ui_api/views/settings.png)
+
+#### settings_backup
+
+![settings_backup](../tests/ref_imgs/xml_ui_api/views/settings_backup.png)
 
 #### settings_connection
 

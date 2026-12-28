@@ -312,6 +312,14 @@
 			<xs:enumeration value="source.babystep.step.unit"/>
 			<xs:enumeration value="source.babystep.step.value"/>
 			<xs:enumeration value="source.babystep.usable"/>
+			<xs:enumeration value="source.backup.busy"/>
+			<xs:enumeration value="source.backup.count"/>
+			<xs:enumeration value="source.backup.email"/>
+			<xs:enumeration value="source.backup.list"/>
+			<xs:enumeration value="source.backup.message"/>
+			<xs:enumeration value="source.backup.password"/>
+			<xs:enumeration value="source.backup.signed_in"/>
+			<xs:enumeration value="source.backup.user"/>
 			<xs:enumeration value="source.console.input"/>
 			<xs:enumeration value="source.console.lines"/>
 			<xs:enumeration value="source.console.recent"/>
@@ -601,6 +609,7 @@
 			<xs:enumeration value="source.axes.offsets"/>
 			<xs:enumeration value="source.axes.others"/>
 			<xs:enumeration value="source.babystep.step.choices"/>
+			<xs:enumeration value="source.backup.list"/>
 			<xs:enumeration value="source.console.lines"/>
 			<xs:enumeration value="source.console.recent"/>
 			<xs:enumeration value="source.extruder.distance.choices"/>
@@ -639,6 +648,13 @@
 			<xs:enumeration value="actions.babystep.open"/>
 			<xs:enumeration value="actions.babystep.reset"/>
 			<xs:enumeration value="actions.babystep.up"/>
+			<xs:enumeration value="actions.backup.email"/>
+			<xs:enumeration value="actions.backup.now"/>
+			<xs:enumeration value="actions.backup.password"/>
+			<xs:enumeration value="actions.backup.refresh"/>
+			<xs:enumeration value="actions.backup.restore"/>
+			<xs:enumeration value="actions.backup.sign_in"/>
+			<xs:enumeration value="actions.backup.sign_out"/>
 			<xs:enumeration value="actions.console.clear"/>
 			<xs:enumeration value="actions.console.input"/>
 			<xs:enumeration value="actions.console.recall"/>
@@ -1092,6 +1108,8 @@
 			<xs:enumeration value="rule_frame_error"/>
 			<xs:enumeration value="rule_frame_warning"/>
 			<xs:enumeration value="settings"/>
+			<xs:enumeration value="settings_backup"/>
+			<xs:enumeration value="settings_backup_row"/>
 			<xs:enumeration value="settings_button"/>
 			<xs:enumeration value="settings_choice"/>
 			<xs:enumeration value="settings_connection"/>
@@ -1318,6 +1336,8 @@
 			<xs:enumeration value="rule_frame_error"/>
 			<xs:enumeration value="rule_frame_warning"/>
 			<xs:enumeration value="settings"/>
+			<xs:enumeration value="settings_backup"/>
+			<xs:enumeration value="settings_backup_row"/>
 			<xs:enumeration value="settings_button"/>
 			<xs:enumeration value="settings_choice"/>
 			<xs:enumeration value="settings_connection"/>
@@ -1609,6 +1629,8 @@
 			<xs:enumeration value="rule_frame_error"/>
 			<xs:enumeration value="rule_frame_warning"/>
 			<xs:enumeration value="settings"/>
+			<xs:enumeration value="settings_backup"/>
+			<xs:enumeration value="settings_backup_row"/>
 			<xs:enumeration value="settings_button"/>
 			<xs:enumeration value="settings_choice"/>
 			<xs:enumeration value="settings_connection"/>
@@ -1943,6 +1965,13 @@
 			<xs:enumeration value="tr.actions.babystep_down"/>
 			<xs:enumeration value="tr.actions.babystep_open"/>
 			<xs:enumeration value="tr.actions.babystep_up"/>
+			<xs:enumeration value="tr.actions.backup_email"/>
+			<xs:enumeration value="tr.actions.backup_now"/>
+			<xs:enumeration value="tr.actions.backup_password"/>
+			<xs:enumeration value="tr.actions.backup_refresh"/>
+			<xs:enumeration value="tr.actions.backup_restore"/>
+			<xs:enumeration value="tr.actions.backup_sign_in"/>
+			<xs:enumeration value="tr.actions.backup_sign_out"/>
 			<xs:enumeration value="tr.actions.extruder_extrude"/>
 			<xs:enumeration value="tr.actions.extruder_retract"/>
 			<xs:enumeration value="tr.actions.factors_extrusion"/>
@@ -1983,6 +2012,32 @@
 			<xs:enumeration value="tr.babystep.increment"/>
 			<xs:enumeration value="tr.babystep.offset"/>
 			<xs:enumeration value="tr.babystep.reset"/>
+			<xs:enumeration value="tr.backup.email"/>
+			<xs:enumeration value="tr.backup.held"/>
+			<xs:enumeration value="tr.backup.held_hint"/>
+			<xs:enumeration value="tr.backup.need_both"/>
+			<xs:enumeration value="tr.backup.not_restored"/>
+			<xs:enumeration value="tr.backup.now"/>
+			<xs:enumeration value="tr.backup.password"/>
+			<xs:enumeration value="tr.backup.refresh"/>
+			<xs:enumeration value="tr.backup.refused"/>
+			<xs:enumeration value="tr.backup.restore"/>
+			<xs:enumeration value="tr.backup.restore_text"/>
+			<xs:enumeration value="tr.backup.restore_title"/>
+			<xs:enumeration value="tr.backup.restored"/>
+			<xs:enumeration value="tr.backup.saved"/>
+			<xs:enumeration value="tr.backup.service"/>
+			<xs:enumeration value="tr.backup.sign_in"/>
+			<xs:enumeration value="tr.backup.sign_in_hint"/>
+			<xs:enumeration value="tr.backup.sign_in_title"/>
+			<xs:enumeration value="tr.backup.sign_out"/>
+			<xs:enumeration value="tr.backup.signed_in_as"/>
+			<xs:enumeration value="tr.backup.signed_out"/>
+			<xs:enumeration value="tr.backup.title"/>
+			<xs:enumeration value="tr.backup.unreachable"/>
+			<xs:enumeration value="tr.backup.what"/>
+			<xs:enumeration value="tr.backup.what_hint"/>
+			<xs:enumeration value="tr.backup.wrong_sign_in"/>
 			<xs:enumeration value="tr.common.cancel"/>
 			<xs:enumeration value="tr.common.close"/>
 			<xs:enumeration value="tr.common.no"/>
@@ -20459,6 +20514,23 @@
 		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings.xml.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="settings_backup">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_backup.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="settings_backup_row">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_backup_row.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="ds_setting.attributes"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

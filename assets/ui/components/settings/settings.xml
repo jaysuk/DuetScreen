@@ -44,6 +44,9 @@
 				<ds_tabs-tab name="plugins" icon="tools.png" title_tag="tr.plugins.title">
 					<ds_view name="settings_plugins" view="settings_plugins" shown="true"/>
 				</ds_tabs-tab>
+				<ds_tabs-tab name="backup" icon="save.png" title_tag="tr.backup.title">
+					<ds_view name="settings_backup" view="settings_backup" shown="true"/>
+				</ds_tabs-tab>
 				<ds_tabs-tab name="developer" icon="settings_developer.png" title_tag="tr.settings.tabs.developer" end="true">
 					<ds_view name="settings_developer" view="settings_developer" shown="true"/>
 				</ds_tabs-tab>

@@ -3,6 +3,7 @@ target_sources(
   PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/ConnectionSettings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/DeveloperSettings.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/BackupActions.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/PluginsActions.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/DisplaySettings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/GeneralSettings.cpp

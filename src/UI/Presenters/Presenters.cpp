@@ -29,6 +29,7 @@
 #include "Notifications/NotificationsPresenter.h"
 #include "Settings/ConnectionSettings.h"
 #include "Settings/DeveloperSettings.h"
+#include "Settings/BackupActions.h"
 #include "Settings/PluginsActions.h"
 #include "Settings/DisplaySettings.h"
 #include "Settings/GeneralSettings.h"
@@ -60,6 +61,7 @@ namespace UI
 		ConnectionSettings::registerAll();
 		DeveloperSettings::registerAll();
 		SimulatorSettings::registerAll();
+		BackupActions::registerAll();
 		PluginsActions::registerAll();
 
 		/* Actions every view can raise */

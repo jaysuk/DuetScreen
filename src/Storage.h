@@ -149,6 +149,10 @@ extern const StorageKey<std::chrono::milliseconds> ID_DUET_POLL_INTERVAL;
 extern const StorageKey<speed_t> ID_DUET_BAUD_RATE;
 
 /* UI */
+// The sign-in to the Duet backup service: the token and name it gave. The password is never stored.
+extern const StorageKey<std::string_view> ID_BACKUP_TOKEN;
+extern const StorageKey<std::string_view> ID_BACKUP_USER;
+
 extern const StorageKey<std::string_view> ID_THEME;
 extern const StorageKey<std::string_view> ID_UI_SIZE;
 extern const StorageKey<std::string_view> ID_FONT;

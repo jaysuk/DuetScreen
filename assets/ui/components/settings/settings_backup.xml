@@ -1,0 +1,75 @@
+<!--
+  Settings > Backup: the screen's layouts and settings, kept with the Duet backup service. Signed out, a Duet3D forum
+  email and password; signed in, backing up now and the backups held, each of which can be restored.
+
+  Data:     source.backup.* (src/UI/Xml/Data/BackupSource.h)
+  Actions:  actions.backup.* (src/UI/Presenters/Settings/BackupActions.h)
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column">
+		<style name="card"/>
+		<style name="setting_page"/>
+
+		<lv_label name="message" bind_text="source.backup.message" width="100%" long_mode="wrap">
+			<style name="text_muted"/>
+			<bind_flag_if_eq subject="source.backup.message" flag="hidden" ref_value=""/>
+		</lv_label>
+
+		<ds_setting_group name="sign_in" title_tag="tr.backup.sign_in_title">
+			<bind_flag_if_eq subject="source.backup.signed_in" flag="hidden" ref_value="1"/>
+			<ds_setting name="email" title_tag="tr.backup.email" hint_tag="tr.backup.sign_in_hint">
+				<ds_textarea name="backup_email" bind_text="source.backup.email" one_line="true" width="55%"
+							 height="content">
+					<action trigger="value_changed" name="actions.backup.email"/>
+				</ds_textarea>
+			</ds_setting>
+			<ds_setting name="password" title_tag="tr.backup.password">
+				<ds_textarea name="backup_password" bind_text="source.backup.password" one_line="true"
+							 password_mode="true" width="55%" height="content">
+					<action trigger="value_changed" name="actions.backup.password"/>
+					<action trigger="ready" name="actions.backup.sign_in"/>
+				</ds_textarea>
+				<ds_password_toggle name="backup_show_password" textarea="backup_password" height="content"/>
+			</ds_setting>
+			<ds_setting name="sign_in_row" title_tag="tr.backup.service">
+				<ds_button name="button" translation_tag="tr.backup.sign_in">
+					<style name="setting_control"/>
+					<style name="action_btn"/>
+					<bind_state_if_eq subject="source.backup.busy" state="disabled" ref_value="1"/>
+					<action trigger="clicked" name="actions.backup.sign_in"/>
+				</ds_button>
+			</ds_setting>
+		</ds_setting_group>
+
+		<ds_setting_group name="backup" title_tag="tr.backup.service">
+			<bind_flag_if_eq subject="source.backup.signed_in" flag="hidden" ref_value="0"/>
+			<ds_setting name="account" title_tag="tr.backup.signed_in_as" bind_hint="source.backup.user">
+				<ds_button name="sign_out" translation_tag="tr.backup.sign_out">
+					<style name="setting_control"/>
+					<action trigger="clicked" name="actions.backup.sign_out"/>
+				</ds_button>
+			</ds_setting>
+			<ds_setting name="now" title_tag="tr.backup.what" hint_tag="tr.backup.what_hint">
+				<ds_button name="button" translation_tag="tr.backup.now">
+					<style name="setting_control"/>
+					<style name="action_btn"/>
+					<bind_state_if_eq subject="source.backup.busy" state="disabled" ref_value="1"/>
+					<action trigger="clicked" name="actions.backup.now"/>
+				</ds_button>
+			</ds_setting>
+		</ds_setting_group>
+
+		<ds_setting_group name="held" title_tag="tr.backup.held">
+			<bind_flag_if_eq subject="source.backup.signed_in" flag="hidden" ref_value="0"/>
+			<ds_setting name="refresh_row" title_tag="tr.backup.held_hint">
+				<ds_button name="refresh" translation_tag="tr.backup.refresh">
+					<style name="setting_control"/>
+					<bind_state_if_eq subject="source.backup.busy" state="disabled" ref_value="1"/>
+					<action trigger="clicked" name="actions.backup.refresh"/>
+				</ds_button>
+			</ds_setting>
+			<ds_list name="backup_list" list="source.backup.list" item="settings_backup_row" width="100%" height="content"
+					 flex_flow="column" style_pad_all="0" style_pad_row="0"/>
+		</ds_setting_group>
+	</view>
+</component>

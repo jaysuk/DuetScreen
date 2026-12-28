@@ -1,0 +1,15 @@
+<!--
+  One backup the Duet backup service holds, a row of Settings > Backup: when it was made, on which printer's screen,
+  and restoring it (which asks first).
+
+  Fields:   a backup row (src/UI/Xml/Data/BackupSource.h)
+  Actions:  actions.backup.restore (src/UI/Presenters/Settings/BackupActions.h)
+-->
+<component>
+	<view extends="ds_setting" bind_title="row.time" bind_hint="row.detail">
+		<ds_button name="restore" translation_tag="tr.backup.restore">
+			<style name="setting_control"/>
+			<action trigger="clicked" name="actions.backup.restore"/>
+		</ds_button>
+	</view>
+</component>

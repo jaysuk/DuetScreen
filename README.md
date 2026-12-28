@@ -49,6 +49,7 @@ To update, put `DuetScreen.tar.gz` from a release on a USB drive and plug it in.
 | [Setup](docs/SETUP.md) | Flashing, power, connecting by USB, network or UART, WiFi, USB ports |
 | [Updating](docs/UPDATING.md) | Online, USB drive and recovery updates; when to reflash; installing to the internal flash (NAND) |
 | [Configuration](docs/CONFIGURATION.md) | Setting the screen up from `duetscreen.json`; copying settings between screens |
+| [Backup](docs/BACKUP.md) | Keeping the screen's layouts and settings on the Duet backup server |
 | [Known issues](docs/KNOWN_ISSUES.md) | Bugs and limits not yet fixed, and ways around them |
 | [Development](docs/devel/DEVELOPMENT.md) | Setting up, the simulator, building for the screen, tests, debugging, assets, commit messages |
 | [XML UI](docs/XML_UI.md) | How the UI is written, and how to change or add screens, widgets and themes |

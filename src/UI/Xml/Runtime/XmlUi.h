@@ -72,6 +72,9 @@ namespace UI::Xml
 	 */
 	void eraseUserLayouts();
 
+	/** The user bundle folder, where the layouts made and saved on the screen are; empty while there is none */
+	const std::filesystem::path& userFolder();
+
 	/** The folder plugins are installed in */
 	const std::filesystem::path& pluginsFolder();
 

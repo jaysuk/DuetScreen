@@ -38,7 +38,10 @@
 #include "UI/Xml/Data/DataSources.h"
 #include "Comm/Connection.h"
 #include "UI/Xml/Data/PluginMacros.h"
+#include "UI/Xml/Data/BackupSource.h"
 #include "UI/Xml/Data/PluginsSource.h"
+#include "test_utils/LocalServer.h"
+#include <hv/HttpServer.h>
 #include "UI/Xml/Runtime/XmlUi.h"
 #include "UI/Xml/View/Actions.h"
 #include "UI/Xml/View/XmlView.h"
@@ -230,7 +233,7 @@ class TestHomeView : public UiTestSuite
 		picture("console");
 
 		const std::array settingsCategories = {
-			"general", "display", "notifications", "connection", "system", "plugins", "developer"};
+			"general", "display", "notifications", "connection", "system", "plugins", "backup", "developer"};
 		UI::openScreen(std::string_view("settings"), true);
 		for (size_t category = 0; category < settingsCategories.size(); category++)
 		{
@@ -476,7 +479,8 @@ class TestHomeView : public UiTestSuite
 	static constexpr size_t SETTINGS_CONNECTION = 3;
 	static constexpr size_t SETTINGS_SYSTEM = 4;
 	static constexpr size_t SETTINGS_PLUGINS = 5;
-	static constexpr size_t SETTINGS_DEVELOPER = 6;
+	static constexpr size_t SETTINGS_BACKUP = 6;
+	static constexpr size_t SETTINGS_DEVELOPER = 7;
 
 	/** The Settings page's categories (SETTINGS_*), as settings.xml builds them */
 	static UI::TabView& settingsPage()
@@ -4470,4 +4474,74 @@ TEST_F(TestHomeView, TheWorkplaceOffsetsTableShowsAndSetsEachOffset)
 	runTimers();
 	EXPECT_EQ(sent.back(), "G56\n");
 	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
+TEST_F(TestHomeView, SettingsBackupSignsInBacksUpAndRestores)
+{
+	const int port = LocalServer::freePort();
+	hv::HttpService http;
+	std::atomic_int uploads = 0;
+	http.POST("/api/auth/connect/login",
+			  [](HttpRequest*, HttpResponse* response)
+			  {
+				  response->body = R"({"logged_in":true,"token":"T","username":"jay"})";
+				  return 200;
+			  });
+	http.GET("/api/get-backup-list",
+			 [](HttpRequest*, HttpResponse* response)
+			 {
+				 response->body = R"([{"incr_id":3,"timestamp":"2026-12-03T10:00:00.000Z",)"
+								  R"("machine_hostname":"Mill","board_guid":"Y-screen"}])";
+				 return 200;
+			 });
+	http.POST("/api/upload-backup-zip",
+			  [&uploads](HttpRequest*, HttpResponse* response)
+			  {
+				  uploads++;
+				  response->body = R"({"entry":{"incr_id":4}})";
+				  return 200;
+			  });
+	hv::HttpServer server;
+	server.registerHttpService(&http);
+	server.setHost("127.0.0.1");
+	server.setPort(port);
+	server.start();
+	UI::Xml::BackupSource::setService(fmt::format("http://127.0.0.1:{:d}", port), {});
+	StorageHelper::setData(ID_BACKUP_TOKEN, std::string_view());
+
+	UI::openScreen(std::string_view("settings"), true);
+	settingsPage().setActiveTab(SETTINGS_BACKUP);
+	runTimers();
+	lv_obj_t* root = page<UI::LvObj>("settings").getRootPtr();
+	const auto find = [&](const char* name) { return lv_obj_find_by_name(root, name); };
+	EXPECT_EQUAL_SCREENSHOT("home_view/settings_backup_signed_out.png")
+
+	lv_textarea_set_text(find("backup_email"), "a@b.c");
+	lv_textarea_set_text(find("backup_password"), "pw");
+	lv_obj_send_event(lv_obj_find_by_name(find("sign_in_row"), "button"), LV_EVENT_CLICKED, nullptr);
+	const auto waitFor = [&](const std::function<bool()>& done)
+	{
+		for (int i = 0; i < 200 && !done(); i++)
+		{
+			usleep(20'000);
+			runTimers();
+		}
+		return done();
+	};
+	const auto listed = [&] { return lv_obj_get_child_count(find("backup_list")) == 1; };
+	ASSERT_TRUE(waitFor(listed));
+	EXPECT_EQ(StorageHelper::getData(ID_BACKUP_TOKEN), "T");
+
+	lv_obj_send_event(lv_obj_find_by_name(find("now"), "button"), LV_EVENT_CLICKED, nullptr);
+	ASSERT_TRUE(waitFor([&] { return uploads == 1 && shows(root, "Backed up"); }));
+	EXPECT_EQUAL_SCREENSHOT("home_view/settings_backup.png")
+
+	lv_obj_send_event(lv_obj_find_by_name(find("backup_list"), "restore"), LV_EVENT_CLICKED, nullptr);
+	ASSERT_NE(TestDialogs::shownNamed("dialog_question"), nullptr) << "restoring asks first";
+	UI::closeDialogs();
+
+	lv_obj_send_event(find("sign_out"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_TRUE(StorageHelper::getData(ID_BACKUP_TOKEN).empty());
+	server.stop();
+	UI::Xml::BackupSource::setService(std::string(Backup::DuetBackupClient::SERVICE), {});
 }

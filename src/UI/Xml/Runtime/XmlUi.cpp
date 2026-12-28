@@ -279,6 +279,11 @@ namespace UI::Xml
 		lv_group_focus_next(group);
 	}
 
+	const std::filesystem::path& userFolder()
+	{
+		return s_paths.user;
+	}
+
 	const std::filesystem::path& pluginsFolder()
 	{
 		return s_paths.plugins;
