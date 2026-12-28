@@ -1204,3 +1204,22 @@ TEST_F(TestLayoutEditor, LoadingAnOlderLayoutKeepsNewerPagesButtons)
 	editor().apply(older);
 	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 3u);
 }
+
+TEST_F(TestLayoutEditor, APageButtonWhosePageIsntTextIsNoCrash)
+{
+	// A layout file from a USB drive may hold anything
+	std::vector<Layout> older = editor().drafts();
+	for (Layout& layout : older)
+	{
+		if (layout.slot == "sidebar")
+		{
+			LayoutItem button{.id = "odd", .widget = "page_button"};
+			button.settings["page"] = 5;
+			layout.items.push_back(button);
+		}
+	}
+	ASSERT_TRUE(editor().addPage("Chamber", "").has_value());
+	EXPECT_NO_THROW(editor().apply(older));
+	// It opens the widget's default page, user_1, which is the one just added: that needs no second button
+	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 3u);
+}
