@@ -22,7 +22,7 @@
       "name": "title",
       "kind": "text",
       "title_tag": "tr.widget.setting_title",
-      "default": "ATX power",
+      "default": "Output 0",
       "max_length": 32
     },
     {
