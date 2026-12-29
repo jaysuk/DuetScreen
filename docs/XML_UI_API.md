@@ -568,6 +568,16 @@ From [PluginsSource.cpp](../src/UI/Xml/Data/PluginsSource.cpp).
 | `source.plugins.left` | list | Those plugins, in id order |
 | `source.plugins.count` | int | How many plugins are installed |
 | `source.plugins.list` | list | Those plugins, in id order |
+| `source.plugins.details` | text | The id of the plugin whose details dialog is open (actions.plugins.details); empty when it is closed |
+| `source.plugins.details_title` | text | That plugin's name |
+| `source.plugins.details_description` | text | What it says it does; empty if it doesn't say |
+| `source.plugins.details_problem` | text | Why it didn't load; empty if it did, or is turned off |
+| `source.plugins.details_version` | text | Its version, e.g. "1.0"; empty if it doesn't say |
+| `source.plugins.details_author` | text | Who made it; empty if it doesn't say |
+| `source.plugins.details_license` | text | Its licence, e.g. "MIT"; empty if it doesn't say |
+| `source.plugins.details_macros` | text | Its macros, e.g. "on.g, off.g"; empty if it has none |
+| `source.plugins.details_homepage` | text | Its web page; empty if it doesn't say |
+| `source.plugins.details_link` | text | The same if it is a web address a phone can open, else empty |
 
 Each row of `source.plugins.found`:
 
@@ -1007,6 +1017,7 @@ Actions any view can raise with `<action name="actions.<group>.<action>">`, what
 | `actions.navigation.open_page` | Open the page called `arg` in the <ds_pages> around the widget, e.g. `arg="colours"` | [NavigationActions.cpp](../src/UI/Xml/Runtime/NavigationActions.cpp) |
 | `actions.plugins.copy_macros` | Write the macros of the plugin whose id is `arg` to the printer, and say how it went | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.plugins.delete_files` | Ask whether to delete the files the removed plugin whose id is `arg` left on the printer | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
+| `actions.plugins.details` | Show what the installed plugin whose id is `arg` says about itself | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.plugins.forget` | Ask whether to stop keeping track of the files the removed plugin whose id is `arg` left on printers | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.plugins.install` | Ask about installing the plugin in the file `arg`, on a USB drive | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
 | `actions.plugins.remove` | Ask whether to delete the plugin whose id is `arg`, then delete it and build the UI again; if it has put files on the printer, ask whether to delete those too | [PluginsActions.cpp](../src/UI/Presenters/Settings/PluginsActions.cpp) |
@@ -2262,6 +2273,24 @@ Also takes every `lv_obj` attribute.
 | `bind_y1` | Follow an int subject for `y1` |
 | `bind_x2` | Follow an int subject for `x2` |
 | `bind_y2` | Follow an int subject for `y2` |
+
+### ds_qrcode
+
+A text, such as a web address, as a QR code to scan with a phone: black on white in any theme, so that it can be read. Hidden while there is no text, or too much for a code.
+
+Also takes every `lv_obj` attribute.
+
+```xml
+<ds_qrcode size="140" data="https://docs.duet3d.com"/>
+```
+
+![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_qrcode.png)
+
+| Attribute | Description |
+| --- | --- |
+| `size` | How wide and high it is (default 140) |
+| `data` | The text, if there is no `bind_data` |
+| `bind_data` | Follow a text subject for the text |
 
 ### ds_setting
 
@@ -3819,7 +3848,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`dialog_number`](#dialog_number) | `dialog_number` |  |  | [dialog_number.xml](../assets/ui/components/dialogs/dialog_number.xml) |
 | `dialog_number_preset` |  |  | `dialog_number` | [dialog_number_preset.xml](../assets/ui/components/dialogs/dialog_number_preset.xml) |
 | [`dialog_question`](#dialog_question) | `dialog_question` |  |  | [dialog_question.xml](../assets/ui/components/dialogs/dialog_question.xml) |
-| `fact_row` |  | `title_tag`, `value` | `dashboard_board`, `file_dialog`, `heightmap_statistics`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
+| `fact_row` |  | `title_tag`, `value` | `dashboard_board`, `file_dialog`, `heightmap_statistics`, `settings_plugins`, `usb_dialog` | [fact_row.xml](../assets/ui/components/common/fact_row.xml) |
 | `factors` |  |  | `home` | [factors.xml](../assets/ui/components/modals/factors.xml) |
 | `factors_dialog` |  | `open`, `title`, `factors`, `all`, `all_shown` | `factors` | [factors_dialog.xml](../assets/ui/components/modals/factors_dialog.xml) |
 | `factors_preset` |  |  | `factors_row` | [factors_preset.xml](../assets/ui/components/modals/factors_preset.xml) |

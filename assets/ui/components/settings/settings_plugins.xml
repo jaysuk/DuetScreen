@@ -1,7 +1,7 @@
 <!--
   Settings > Plugins, one list with each plugin once: those with a newer version on a USB drive, those on a drive to
   install (settings_plugin_file.xml), those installed (settings_plugin.xml), and those removed that left files on a
-  printer (settings_plugin_left.xml).
+  printer (settings_plugin_left.xml). A plugin's Details opens a dialog with all it says about itself.
 
   Data:     source.plugins.* (src/UI/Xml/Data/PluginsSource.h)
 -->
@@ -70,5 +70,42 @@
 				</ds_list>
 			</ds_setting_group>
 		</lv_obj>
+
+		<!-- About one plugin: only what its manifest gives -->
+		<ds_dialog name="plugin_details" bind_open="source.plugins.details" bind_title="source.plugins.details_title"
+				   flex_flow="column">
+			<lv_label name="problem" bind_text="source.plugins.details_problem" width="100%">
+				<style name="text_warning"/>
+				<bind_flag_if_eq subject="source.plugins.details_problem" flag="hidden" ref_value=""/>
+			</lv_label>
+			<lv_label name="description" bind_text="source.plugins.details_description" width="100%">
+				<bind_flag_if_eq subject="source.plugins.details_description" flag="hidden" ref_value=""/>
+			</lv_label>
+			<lv_obj name="about" width="100%" height="content" flex_flow="row" scrollable="false">
+				<style name="pad_zero"/>
+				<style name="pad_gap"/>
+				<lv_obj name="facts" width="1" flex_grow="1" height="content" flex_flow="column" scrollable="false">
+					<style name="pad_zero"/>
+					<style name="pad_gap"/>
+					<fact_row name="version" title_tag="tr.plugins.version_label" value="source.plugins.details_version">
+						<bind_flag_if_eq subject="source.plugins.details_version" flag="hidden" ref_value=""/>
+					</fact_row>
+					<fact_row name="author" title_tag="tr.plugins.author" value="source.plugins.details_author">
+						<bind_flag_if_eq subject="source.plugins.details_author" flag="hidden" ref_value=""/>
+					</fact_row>
+					<fact_row name="license" title_tag="tr.plugins.license" value="source.plugins.details_license">
+						<bind_flag_if_eq subject="source.plugins.details_license" flag="hidden" ref_value=""/>
+					</fact_row>
+					<fact_row name="macros" title_tag="tr.plugins.macros" value="source.plugins.details_macros">
+						<bind_flag_if_eq subject="source.plugins.details_macros" flag="hidden" ref_value=""/>
+					</fact_row>
+					<fact_row name="homepage" title_tag="tr.plugins.homepage" value="source.plugins.details_homepage">
+						<bind_flag_if_eq subject="source.plugins.details_homepage" flag="hidden" ref_value=""/>
+					</fact_row>
+				</lv_obj>
+				<!-- The web page, for a phone: the screen has no browser -->
+				<ds_qrcode name="homepage_code" bind_data="source.plugins.details_link"/>
+			</lv_obj>
+		</ds_dialog>
 	</view>
 </component>

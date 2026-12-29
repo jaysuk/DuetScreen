@@ -187,7 +187,13 @@
       "on_drive": "La version {:s} est sur la clé USB",
       "drive_in": "Clé USB connectée",
       "not_idle": "L'imprimante n'est pas au repos",
-      "not_loaded": "Non chargé : {:s}"
+      "not_loaded": "Non chargé : {:s}",
+      "details": "Détails",
+      "version_label": "Version",
+      "author": "Auteur",
+      "license": "Licence",
+      "macros": "Macros",
+      "homepage": "Page web"
     },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
       "title": "Clé USB",
@@ -202,6 +208,7 @@
       "plugin_warning": "Un plugin peut envoyer du G-code : n'installez que ceux auxquels vous faites confiance.",
       "plugin_replaces": "Remplace la version {:s} installée.",
       "plugin_macros": "Copie des macros sur l'imprimante : {:s}",
+      "plugin_license": "Licence : {:s}",
       "plugin_installing": "Installation du plugin…",
       "plugin_installed": "Le plugin est installé.",
       "plugin_refused": "Le plugin ne peut pas être installé : {:s}",

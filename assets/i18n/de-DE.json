@@ -187,7 +187,13 @@
       "on_drive": "Version {:s} ist auf dem USB-Laufwerk",
       "drive_in": "USB-Laufwerk angeschlossen",
       "not_idle": "Der Drucker ist nicht im Leerlauf",
-      "not_loaded": "Nicht geladen: {:s}"
+      "not_loaded": "Nicht geladen: {:s}",
+      "details": "Details",
+      "version_label": "Version",
+      "author": "Autor",
+      "license": "Lizenz",
+      "macros": "Makros",
+      "homepage": "Webseite"
     },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
       "title": "USB-Stick",
@@ -202,6 +208,7 @@
       "plugin_warning": "Ein Plugin kann G-Code senden: Nur Plugins installieren, denen Sie vertrauen.",
       "plugin_replaces": "Ersetzt die installierte Version {:s}.",
       "plugin_macros": "Kopiert Makros auf den Drucker: {:s}",
+      "plugin_license": "Lizenz: {:s}",
       "plugin_installing": "Plugin wird installiert…",
       "plugin_installed": "Das Plugin ist installiert.",
       "plugin_refused": "Das Plugin kann nicht installiert werden: {:s}",

@@ -70,6 +70,7 @@
 #define LV_USE_LIBPNG 1
 #define LV_USE_BMP 1
 #define LV_USE_FFMPEG 1 /* Needed to render the QOI (converted to BMP) thumbnails */
+#define LV_USE_QRCODE 1 /* <ds_qrcode> */
 
 /* Don't build unnecessary components */
 #define LV_BUILD_EXAMPLES 0

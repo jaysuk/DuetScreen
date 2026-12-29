@@ -187,7 +187,13 @@
       "on_drive": "La versione {:s} è sulla chiavetta USB",
       "drive_in": "Chiavetta USB collegata",
       "not_idle": "La stampante non è inattiva",
-      "not_loaded": "Non caricato: {:s}"
+      "not_loaded": "Non caricato: {:s}",
+      "details": "Dettagli",
+      "version_label": "Versione",
+      "author": "Autore",
+      "license": "Licenza",
+      "macros": "Macro",
+      "homepage": "Pagina web"
     },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
       "title": "Chiavetta USB",
@@ -202,6 +208,7 @@
       "plugin_warning": "Un plugin può inviare G-code: installa solo quelli di cui ti fidi.",
       "plugin_replaces": "Sostituisce la versione installata {:s}.",
       "plugin_macros": "Copia macro sulla stampante: {:s}",
+      "plugin_license": "Licenza: {:s}",
       "plugin_installing": "Installazione del plugin…",
       "plugin_installed": "Il plugin è installato.",
       "plugin_refused": "Impossibile installare il plugin: {:s}",

@@ -1423,6 +1423,56 @@ TEST_F(TestHomeView, EachPluginOnADriveOrInstalledIsListedOnce)
 	EXPECT_EQUAL_SCREENSHOT("home_view/plugin_update.png")
 }
 
+TEST_F(TestHomeView, APluginsDetailsShowWhatItsManifestSays)
+{
+	const auto install = [](const std::string& id, std::string_view fields)
+	{
+		std::filesystem::create_directories(UI::Xml::pluginsFolder() / id / "macros");
+		std::ofstream(UI::Xml::pluginsFolder() / id / "manifest.json")
+			<< fmt::format(R"({{"id": "{:s}", "ui_api": "1.0"{:s}}})", id, fields);
+	};
+	install("full",
+			R"(, "name": "Drawer light", "version": "1.2", "author": "Jay", "license": "GPL-3.0-or-later",)"
+			R"( "description": "Turns the light in the tool drawer on and off, and dims it while a job runs.",)"
+			R"( "homepage": "https://github.com/example/drawer-light")");
+	std::ofstream(UI::Xml::pluginsFolder() / "full" / "macros" / "on.g") << "M42 P1 S1";
+	install("plain", R"(, "name": "Plain", "homepage": "ask me")");
+
+	UI::openScreen(std::string_view("settings"), false);
+	settingsPage().setActiveTab(SETTINGS_PLUGINS);
+	UI::Xml::DataSources::find<UI::Xml::PluginsSource>()->update();
+	runTimers();
+	lv_obj_t* list = lv_obj_find_by_name(lv_screen_active(), "installed_list");
+	ASSERT_NE(list, nullptr);
+	ASSERT_EQ(lv_obj_get_child_count(list), 2u);
+
+	// Tapping the row opens them, rather than turning the plugin off
+	lv_obj_send_event(lv_obj_get_child(list, 0), LV_EVENT_CLICKED, nullptr);
+	runTimers();
+	ASSERT_NE(TestDialogs::shownNamed("plugin_details"), nullptr);
+	EXPECT_EQ(TestDialogs::title(), "Drawer light");
+	const auto fact = [](const char* name)
+	{ return std::string(lv_label_get_text(lv_obj_find_by_name(TestDialogs::find(name), "value"))); };
+	EXPECT_EQ(fact("version"), "1.2");
+	EXPECT_EQ(fact("author"), "Jay");
+	EXPECT_EQ(fact("license"), "GPL-3.0-or-later");
+	EXPECT_EQ(fact("macros"), "on.g");
+	EXPECT_EQ(fact("homepage"), "https://github.com/example/drawer-light");
+	EXPECT_FALSE(lv_obj_has_flag(TestDialogs::find("homepage_code"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_TRUE(lv_obj_has_flag(TestDialogs::find("problem"), LV_OBJ_FLAG_HIDDEN));
+	EXPECT_EQUAL_SCREENSHOT("home_view/plugin_details.png")
+	UI::Xml::DataSources::find<UI::Xml::PluginsSource>()->showDetails("plain");
+	runTimers();
+
+	// What it doesn't say isn't there, and only a web address is a code to scan
+	EXPECT_EQ(TestDialogs::title(), "Plain");
+	for (const char* name : {"description", "version", "author", "license", "macros", "homepage_code"})
+	{
+		EXPECT_TRUE(lv_obj_has_flag(TestDialogs::find(name), LV_OBJ_FLAG_HIDDEN)) << name;
+	}
+	EXPECT_EQ(fact("homepage"), "ask me");
+}
+
 TEST_F(TestHomeView, ThereAreNoMorePluginsOnADriveOnceItIsOut)
 {
 	const std::filesystem::path drive = plugInUsbDrive();

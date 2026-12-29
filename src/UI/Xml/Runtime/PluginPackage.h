@@ -31,6 +31,8 @@ namespace UI::Xml::PluginPackage
 		std::string version;
 		std::string author;
 		std::string description;
+		std::string license;  ///< E.g. "GPL-3.0-or-later"
+		std::string homepage; ///< Where it comes from, a web address
 		std::vector<std::string> macros; ///< Files it copies to the printer; only inspect() fills this in
 	};
 

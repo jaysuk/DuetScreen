@@ -187,7 +187,13 @@
       "on_drive": "Versie {:s} staat op de USB-stick",
       "drive_in": "USB-stick aangesloten",
       "not_idle": "De printer is niet inactief",
-      "not_loaded": "Niet geladen: {:s}"
+      "not_loaded": "Niet geladen: {:s}",
+      "details": "Details",
+      "version_label": "Versie",
+      "author": "Auteur",
+      "license": "Licentie",
+      "macros": "Macro's",
+      "homepage": "Webpagina"
     },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
       "title": "USB-stick",
@@ -202,6 +208,7 @@
       "plugin_warning": "Een plugin kan G-code versturen: installeer alleen plugins die u vertrouwt.",
       "plugin_replaces": "Vervangt de geïnstalleerde versie {:s}.",
       "plugin_macros": "Kopieert macro's naar de printer: {:s}",
+      "plugin_license": "Licentie: {:s}",
       "plugin_installing": "Plugin installeren…",
       "plugin_installed": "De plugin is geïnstalleerd.",
       "plugin_refused": "De plugin kan niet worden geïnstalleerd: {:s}",

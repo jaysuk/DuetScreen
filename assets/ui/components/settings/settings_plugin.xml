@@ -1,13 +1,17 @@
 <!--
-  One plugin installed, a row of Settings > Plugins: its name and version, its author or why it didn't load,
-  copying its macros to the printer if it has any, whether it is
-  on (tapping turns it off or on), and removing it.
+  One plugin installed, a row of Settings > Plugins: its name and version, its author or why it didn't load, all it
+  says about itself (first, so that tapping the row opens it), copying its macros to the printer if it has any, turning
+  it off or on, and removing it.
 
   Fields:   a plugins row (src/UI/Xml/Data/PluginsSource.h)
   Actions:  actions.plugins.* (src/UI/Presenters/Settings/PluginsActions.h)
 -->
 <component>
 	<view extends="ds_setting" bind_title="row.title" bind_hint="row.detail">
+		<ds_button name="details" translation_tag="tr.plugins.details">
+			<style name="setting_control"/>
+			<action trigger="clicked" name="actions.plugins.details" arg="{row.id}"/>
+		</ds_button>
 		<ds_button name="macros" translation_tag="tr.plugins.copy_macros">
 			<style name="setting_control"/>
 			<bind_flag_if_eq subject="row.macros" flag="hidden" ref_value="0"/>
