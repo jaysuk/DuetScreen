@@ -1,9 +1,11 @@
 {
   "id": "hello",
   "name": "Hello",
-  "version": "1.0",
+  "version": "1.1",
   "author": "Your name",
   "description": "A button for the dashboard and a page, to start your own plugin from.",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/jaysuk/DuetScreen/tree/HEAD/examples/plugins/hello",
   "ui_api": "1.1",
   "components": ["components/*.xml"],
   "widgets": ["widgets/*.json"],

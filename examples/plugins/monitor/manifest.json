@@ -1,9 +1,11 @@
 {
   "id": "monitor",
   "name": "Print monitor page",
-  "version": "1.0",
+  "version": "1.1",
   "author": "DuetScreen example",
   "description": "A page to watch a print: progress, speed, extrusion, babystepping and the graph.",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/jaysuk/DuetScreen/tree/HEAD/examples/plugins/monitor",
   "ui_api": "1.1",
   "layouts": [
     "layouts/*.json"
