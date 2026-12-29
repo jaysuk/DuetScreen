@@ -1,5 +1,6 @@
 #include "StorageHelper.h"
 #include "utils/SafeFile.h"
+#include <algorithm>
 #include <mutex>
 
 #if T113
@@ -29,7 +30,7 @@ bool StorageHelper::save()
 	static std::mutex saving;
 	const std::lock_guard lock(saving);
 	const std::string json_string = data_.dump(2);
-	LOG_DBG("Saving {:s}:\n{:s}", filename_, dump());
+	LOG_DBG("Saving {:s}", filename_); // Not what it holds: passwords and a sign-in are in it
 
 	std::string error;
 	if (!utils::replaceFile(filename_, json_string, error))
@@ -66,13 +67,20 @@ bool StorageHelper::clear()
 	return save();
 }
 
-std::string StorageHelper::dump()
+std::string StorageHelper::dumpToShare()
 {
 	ZoneScoped;
-	nlohmann::json j(data_);
-	if (j.is_object())
+	nlohmann::json shared(data_);
+	std::string path = "/" + std::string(ID_DUET_PASSWORD.id);
+	std::ranges::replace(path, ':', '/');
+	const nlohmann::json::json_pointer password(path);
+	if (shared.contains(password))
 	{
-		j.erase("backup"); // Its token signs in as the user (ID_BACKUP_TOKEN)
+		shared.at(password.parent_pointer()).erase(password.back());
 	}
-	return j.dump(2);
+	if (shared.is_object())
+	{
+		shared.erase("backup"); // Its token signs in as the user (ID_BACKUP_TOKEN)
+	}
+	return shared.dump(2);
 }

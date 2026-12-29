@@ -126,8 +126,12 @@ class StorageHelper
 		return value;
 	}
 
-	/** Every setting that has been stored, as text, but the sign-in to the backup service: for others to read */
-	static std::string dump();
+	/**
+	 * The settings as the text of a settings file, to keep somewhere others can read it.
+	 *
+	 * @return Every setting stored, but the Duet's password and the sign-in to the backup service
+	 */
+	static std::string dumpToShare();
 
 	/** Every setting that has been stored */
 	static nlohmann::json all() { return data_; }

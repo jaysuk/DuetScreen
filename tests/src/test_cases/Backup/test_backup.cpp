@@ -225,7 +225,7 @@ TEST_F(TestBackup, ARestoreThatFailsLeavesTheLayoutsThere)
 TEST_F(TestBackup, TheSignInIsntInTheSettingsSentToThePrinter)
 {
 	StorageHelper::merge({{"ui", {{"theme", "neon"}}}, {"backup", {{"token", "secret-token"}, {"user", "jay"}}}});
-	const std::string sent = StorageHelper::dump();
+	const std::string sent = StorageHelper::dumpToShare();
 	EXPECT_NE(sent.find("neon"), std::string::npos);
 	EXPECT_EQ(sent.find("secret-token"), std::string::npos);
 	EXPECT_NE(readFile(m_dir / "config.json").find("secret-token"), std::string::npos) << "but it is stored";
