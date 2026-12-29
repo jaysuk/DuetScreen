@@ -281,11 +281,11 @@ namespace UI::MoveActions
 				 .onConfirm =
 					 [letter, rotary, workplace](float value)
 				 {
-					 Xml::Services::sendGcode(
-						 fmt::format("G10 L2 P{:d} {:s}{:s}\n",
-									 workplace,
-									 Xml::PrinterModel::axisGcode(letter),
-									 utils::gcodeNumber(rotary ? value : Units::convertDisplayedDistanceToDuetUnits(value))));
+					 Xml::Services::sendGcode(fmt::format(
+						 "G10 L2 P{:d} {:s}{:s}\n",
+						 workplace,
+						 Xml::PrinterModel::axisGcode(letter),
+						 utils::gcodeNumber(rotary ? value : Units::convertDisplayedDistanceToDuetUnits(value))));
 				 },
 				 .asker = args.target});
 		}
