@@ -166,6 +166,13 @@ namespace UI::Xml
 		return rects;
 	}
 
+	bool Layout::sameButForShape(const Layout& other) const
+	{
+		Layout turned = other;
+		turned.orientation = orientation;
+		return *this == turned;
+	}
+
 	const LayoutItem* Layout::find(std::string_view id) const
 	{
 		const auto it =

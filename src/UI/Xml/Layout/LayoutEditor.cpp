@@ -29,7 +29,11 @@ namespace UI::Xml
 		{
 			if (const Layout* layout = Layouts::find(slot))
 			{
-				m_drafts.emplace(slot, *layout);
+				Layout& draft = m_drafts.emplace(slot, *layout).first->second;
+				if (draft.kind == LayoutKind::Free)
+				{
+					draft.orientation = Layouts::orientation(); // The other shape's, if it has none for this one
+				}
 			}
 		}
 		m_editing = true;
@@ -70,7 +74,7 @@ namespace UI::Xml
 		for (const auto& [slot, draft] : m_drafts)
 		{
 			const Layout* current = Layouts::saved(slot);
-			if (current != nullptr && *current == draft)
+			if (current != nullptr && draft.sameButForShape(*current))
 			{
 				Layouts::revert(slot);
 				continue;
@@ -428,7 +432,7 @@ namespace UI::Xml
 			if (current == nullptr && layout.page && layout.slot.starts_with(Layouts::USER_PAGE_PREFIX) && room > 0)
 			{
 				room--;
-				layout.orientation = Orientation::Landscape;
+				layout.orientation = Layouts::orientation();
 				usable.push_back(std::move(layout));
 				continue;
 			}
@@ -503,6 +507,10 @@ namespace UI::Xml
 		}
 		// The user's own page has no default: it goes back to empty
 		std::optional<Layout> target = fallback ? std::optional(*fallback) : std::nullopt;
+		if (target)
+		{
+			target->orientation = layout->orientation;
+		}
 		if (!target && layout->page)
 		{
 			target = *layout;
@@ -588,7 +596,7 @@ namespace UI::Xml
 			return std::nullopt;
 		}
 		std::string slot;
-		for (int n = 1; slot.empty() || m_drafts.contains(slot) || Layouts::find(slot) != nullptr; n++)
+		for (int n = 1; slot.empty() || m_drafts.contains(slot) || Layouts::saved(slot) != nullptr; n++)
 		{
 			slot = fmt::format("{:s}{:d}", Layouts::USER_PAGE_PREFIX, n);
 		}
@@ -597,6 +605,7 @@ namespace UI::Xml
 		const Layout& dashboard = m_drafts.find(DASHBOARD)->second;
 		m_drafts.emplace(slot,
 						 Layout{.slot = slot,
+								.orientation = dashboard.orientation,
 								.width = dashboard.width,
 								.height = dashboard.height,
 								.page = LayoutPage{.title = title, .icon = icon}});

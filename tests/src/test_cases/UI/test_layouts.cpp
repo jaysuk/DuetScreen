@@ -965,7 +965,9 @@ TEST_F(TestLayoutEditor, APortraitScreenEditsThePortraitLayouts)
 	EXPECT_EQ(ids("dashboard"), (std::vector<std::string>{"graph"}));
 
 	// A layout saved on a landscape screen is loaded as the portrait one
-	EXPECT_EQ(editor().apply({landscape}), 1u);
+	Layout loaded = landscape;
+	loaded.items[1].x = 600;
+	EXPECT_EQ(editor().apply({loaded}), 1u);
 	EXPECT_EQ(ids("dashboard"), (std::vector<std::string>{"graph", "fan"}));
 	ASSERT_TRUE(editor().done(error)) << error;
 	EXPECT_EQ(Layouts::saved("dashboard")->orientation, Orientation::Portrait);
@@ -1146,6 +1148,170 @@ TEST_F(TestLayoutEditor, APageIsAddedWithItsButtonAndUndone)
 	editor().undo();
 	EXPECT_EQ(Layouts::find("user_1"), nullptr);
 	EXPECT_EQ(Layouts::find("sidebar")->items.size(), 2u);
+}
+
+namespace
+{
+	/** A page of the user's, made on a landscape screen, with one widget `x` from the left */
+	Layout landscapePage(int32_t x)
+	{
+		return {.slot = "user_1",
+				.width = 1000,
+				.height = 600,
+				.items = {{.id = "fan", .widget = "fan", .x = x, .w = 200, .h = 100}},
+				.page = {{.title = "Chamber"}}};
+	}
+} // namespace
+
+TEST_F(TestLayoutEditor, EditingAPageOnAPortraitScreenLeavesItsLandscapeLayout)
+{
+	editor().cancel();
+	std::string error;
+	const Layout landscape = landscapePage(0);
+	ASSERT_TRUE(Layouts::save(landscape, error)) << error;
+	const fs::path portraitFile = m_dir / "layouts" / "user_1.portrait.json";
+
+	// Kept without a change, it still has only the one layout
+	Layouts::setOrientation(Orientation::Portrait);
+	editor().begin();
+	ASSERT_TRUE(editor().done(error)) << error;
+	EXPECT_FALSE(fs::exists(portraitFile));
+
+	// Nor after a change that was undone, or an edit thrown away
+	editor().begin();
+	ASSERT_TRUE(editor().place("user_1", "fan", {.x = 300, .y = 200, .w = 200, .h = 100}));
+	editor().undo();
+	EXPECT_EQ(shown("user_1", "fan").x, 0);
+	ASSERT_TRUE(editor().done(error)) << error;
+	EXPECT_FALSE(fs::exists(portraitFile));
+	editor().begin();
+	ASSERT_TRUE(editor().place("user_1", "fan", {.x = 300, .y = 200, .w = 200, .h = 100}));
+	editor().cancel();
+	EXPECT_EQ(*Layouts::find("user_1"), landscape);
+
+	// Changed, it has one of its own
+	editor().begin();
+	ASSERT_TRUE(editor().place("user_1", "fan", {.x = 300, .y = 200, .w = 200, .h = 100}));
+	ASSERT_TRUE(editor().done(error)) << error;
+	EXPECT_TRUE(fs::exists(portraitFile));
+	EXPECT_EQ(shown("user_1", "fan").x, 300);
+	EXPECT_EQ(json(readFile(m_dir / "layouts" / "user_1.json")), landscape.toJson());
+
+	Layouts::setOrientation(Orientation::Landscape);
+	EXPECT_EQ(*Layouts::find("user_1"), landscape);
+	Layouts::setOrientation(Orientation::Portrait);
+	EXPECT_EQ(shown("user_1", "fan").x, 300);
+}
+
+TEST_F(TestLayoutEditor, APageAddedOnAPortraitScreenIsShownOnALandscapeOne)
+{
+	editor().cancel();
+	Layouts::setOrientation(Orientation::Portrait);
+	editor().begin();
+	ASSERT_EQ(editor().addPage("Chamber", ""), "user_1");
+	editor().selectPlace("user_1", UI::Xml::Point{0, 0});
+	ASSERT_EQ(editor().add("fan"), "fan");
+	std::string error;
+	ASSERT_TRUE(editor().done(error)) << error;
+
+	Layouts::setOrientation(Orientation::Landscape);
+	EXPECT_EQ(Layouts::pages(), (std::vector<std::string>{"user_1"}));
+	EXPECT_EQ(ids("user_1"), (std::vector<std::string>{"fan"}));
+
+	// Changed there, the portrait layout stays as it was made
+	editor().begin();
+	ASSERT_TRUE(editor().place("user_1", "fan", {.x = 300, .y = 200, .w = 200, .h = 100}));
+	ASSERT_TRUE(editor().done(error)) << error;
+	EXPECT_EQ(shown("user_1", "fan").x, 300);
+	Layouts::setOrientation(Orientation::Portrait);
+	EXPECT_EQ(shown("user_1", "fan").x, 0);
+}
+
+TEST_F(TestLayoutEditor, APageHasOneTitleOnEitherShapeOfScreen)
+{
+	editor().cancel();
+	std::string error;
+	ASSERT_TRUE(Layouts::save(landscapePage(0), error)) << error;
+	Layouts::setOrientation(Orientation::Portrait);
+
+	// Renamed only, it needs no layout of its own
+	editor().begin();
+	ASSERT_TRUE(editor().renamePage("user_1", "Warm", ""));
+	ASSERT_TRUE(editor().done(error)) << error;
+	EXPECT_EQ(Layouts::find("user_1")->page->title, "Warm");
+	EXPECT_EQ(json(readFile(m_dir / "layouts" / "user_1.json"))["page"]["title"], "Warm");
+	EXPECT_FALSE(fs::exists(m_dir / "layouts" / "user_1.portrait.json"));
+
+	// With one, both are renamed
+	editor().begin();
+	ASSERT_TRUE(editor().place("user_1", "fan", {.x = 300, .y = 200, .w = 200, .h = 100}));
+	ASSERT_TRUE(editor().renamePage("user_1", "Hot", ""));
+	ASSERT_TRUE(editor().done(error)) << error;
+	Layouts::setOrientation(Orientation::Landscape);
+	EXPECT_EQ(Layouts::find("user_1")->page->title, "Hot");
+	EXPECT_EQ(shown("user_1", "fan").x, 0);
+	EXPECT_EQ(json(readFile(m_dir / "layouts" / "user_1.json"))["page"]["title"], "Hot");
+}
+
+TEST_F(TestLayoutEditor, APageDeletedOnAPortraitScreenIsGoneFromBoth)
+{
+	editor().cancel();
+	std::string error;
+	ASSERT_TRUE(Layouts::save(landscapePage(0), error)) << error;
+	Layouts::setOrientation(Orientation::Portrait);
+
+	// Whether its portrait layout is only being edited, or is saved
+	for (const bool saved : {false, true})
+	{
+		SCOPED_TRACE(saved);
+		editor().begin();
+		ASSERT_TRUE(editor().place("user_1", "fan", {.x = 300, .y = 200, .w = 200, .h = 100}));
+		if (saved)
+		{
+			ASSERT_TRUE(editor().done(error)) << error;
+			editor().begin();
+		}
+		ASSERT_TRUE(editor().removePage("user_1"));
+		EXPECT_EQ(Layouts::find("user_1"), nullptr);
+		editor().cancel();
+		EXPECT_EQ(shown("user_1", "fan").x, saved ? 300 : 0);
+	}
+
+	// Another page added in the same edit doesn't take up what the deleted one leaves
+	editor().begin();
+	ASSERT_TRUE(editor().place("user_1", "fan", {.x = 400, .y = 200, .w = 200, .h = 100}));
+	ASSERT_TRUE(editor().removePage("user_1"));
+	EXPECT_EQ(editor().addPage("Other", ""), "user_2");
+	ASSERT_TRUE(editor().done(error)) << error;
+	EXPECT_EQ(Layouts::pages(), (std::vector<std::string>{"user_2"}));
+	EXPECT_FALSE(fs::exists(m_dir / "layouts" / "user_1.json"));
+	EXPECT_FALSE(fs::exists(m_dir / "layouts" / "user_1.portrait.json"));
+	Layouts::setOrientation(Orientation::Landscape);
+	EXPECT_EQ(Layouts::pages(), (std::vector<std::string>{"user_2"}));
+}
+
+TEST_F(TestLayoutEditor, ResettingAPluginsPageOnAPortraitScreenGoesBackToThePlugins)
+{
+	editor().cancel();
+	Layout page = landscapePage(0);
+	page.slot = "thing";
+	use({{dashboard({}), "dashboard.json"}, {page, "thing.json"}});
+	Layouts::setOrientation(Orientation::Portrait);
+	const fs::path file = m_dir / "layouts" / "thing.portrait.json";
+	std::string error;
+
+	editor().begin();
+	ASSERT_TRUE(editor().place("thing", "fan", {.x = 300, .y = 200, .w = 200, .h = 100}));
+	EXPECT_FALSE(editor().isUserPage("thing"));
+	ASSERT_TRUE(editor().done(error)) << error;
+	ASSERT_TRUE(fs::exists(file));
+
+	editor().begin();
+	editor().reset("thing");
+	EXPECT_EQ(shown("thing", "fan").x, 0);
+	ASSERT_TRUE(editor().done(error)) << error;
+	EXPECT_EQ(*Layouts::find("thing"), page);
+	EXPECT_FALSE(fs::exists(file)); // So the plugin's next version shows
 }
 
 TEST_F(TestLayoutEditor, NoMorePagesThanTheSidebarHasRoomFor)

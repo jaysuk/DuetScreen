@@ -9,7 +9,8 @@
  * cancel() shows the saved layouts again. Undo goes back one change at a time; a drag (beginGesture() to
  * endGesture()) is one change, however many steps it takes.
  *
- * A draft is of the layout the screen shows, so on a portrait screen the portrait layouts are edited (see
+ * A draft is of the layout the screen shows, for a screen of its shape: on a portrait screen the portrait layouts are
+ * edited, and a slot that has none gets its own, starting from the landscape one, once it is changed (see
  * LayoutStore.h). The screen can't turn while editing: whatever turns it cancels the edit first.
  *
  * The editor knows nothing of widgets on the screen: <ds_layout> turns touches into calls here, and the customise
