@@ -59,6 +59,10 @@
 #define LV_USE_FONT_MANAGER 1
 #define LV_USE_FREETYPE 1
 #define LV_FREETYPE_CACHE_FT_GLYPH_CNT 2048
+/* The symbols (LV_SYMBOL_*) beside text of these sizes and up; smaller text has the default font's, 14
+ * (FontManager::createFont()) */
+#define LV_FONT_MONTSERRAT_20 1
+#define LV_FONT_MONTSERRAT_28 1
 
 /* File system support */
 #define LV_FS_DEFAULT_DRIVER_LETTER 'A'

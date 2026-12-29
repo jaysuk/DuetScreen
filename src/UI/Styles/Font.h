@@ -47,6 +47,15 @@ namespace UI::FontManager
 
 	/** Make the stored typeface the active one if it is loaded, without redrawing: for before the themes are built. */
 	void restoreStoredTypeface();
+
+	/**
+	 * Make a font of a typeface, with LVGL's symbols (LV_SYMBOL_*) in the size nearest it.
+	 *
+	 * @param typeface A loaded typeface, or several separated by commas, each for what the ones before lack
+	 * @param size Its size in pixels
+	 * @param style Its weight or LV_FREETYPE_FONT_STYLE_*
+	 * @return The font; LVGL's default font if there is no such typeface
+	 */
 	Font createFont(const std::string& typeface, uint32_t size, uint32_t style = LV_FREETYPE_FONT_STYLE_NORMAL);
 
 	const std::vector<std::string>& getLoadedFontNames();

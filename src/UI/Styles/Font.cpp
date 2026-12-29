@@ -157,6 +157,12 @@ namespace UI::FontManager
 		}
 	}
 
+	/** The font whose symbols (LV_SYMBOL_*) go with text of `size`: typefaces have none of their own */
+	static const lv_font_t* symbolsFor(uint32_t size)
+	{
+		return size >= 28 ? &lv_font_montserrat_28 : size >= 20 ? &lv_font_montserrat_20 : LV_FONT_DEFAULT;
+	}
+
 	Font createFont(const std::string& typeface, uint32_t size, uint32_t style)
 	{
 		ZoneScoped;
@@ -219,6 +225,14 @@ namespace UI::FontManager
 			LOG_ERROR("Failed to create font '{:s}' with size {}", typeface, size);
 			return LV_FONT_DEFAULT;
 		}
+		// LVGL ends the fallbacks with the default font, whose symbols are one size
+		lv_font_t* last = font;
+		while (last->fallback != nullptr && last->fallback != LV_FONT_DEFAULT &&
+			   last->fallback != &lv_font_montserrat_20 && last->fallback != &lv_font_montserrat_28)
+		{
+			last = const_cast<lv_font_t*>(last->fallback);
+		}
+		last->fallback = symbolsFor(size);
 #endif
 		return font;
 	}
