@@ -430,6 +430,16 @@
 			<xs:enumeration value="source.pages.list"/>
 			<xs:enumeration value="source.plugins.count"/>
 			<xs:enumeration value="source.plugins.current_count"/>
+			<xs:enumeration value="source.plugins.details"/>
+			<xs:enumeration value="source.plugins.details_author"/>
+			<xs:enumeration value="source.plugins.details_description"/>
+			<xs:enumeration value="source.plugins.details_homepage"/>
+			<xs:enumeration value="source.plugins.details_license"/>
+			<xs:enumeration value="source.plugins.details_link"/>
+			<xs:enumeration value="source.plugins.details_macros"/>
+			<xs:enumeration value="source.plugins.details_problem"/>
+			<xs:enumeration value="source.plugins.details_title"/>
+			<xs:enumeration value="source.plugins.details_version"/>
 			<xs:enumeration value="source.plugins.drives"/>
 			<xs:enumeration value="source.plugins.found"/>
 			<xs:enumeration value="source.plugins.found_count"/>
@@ -707,6 +717,7 @@
 			<xs:enumeration value="actions.navigation.open_page"/>
 			<xs:enumeration value="actions.plugins.copy_macros"/>
 			<xs:enumeration value="actions.plugins.delete_files"/>
+			<xs:enumeration value="actions.plugins.details"/>
 			<xs:enumeration value="actions.plugins.forget"/>
 			<xs:enumeration value="actions.plugins.install"/>
 			<xs:enumeration value="actions.plugins.remove"/>
@@ -1507,6 +1518,7 @@
 			<xs:enumeration value="ds_plot"/>
 			<xs:enumeration value="ds_plot_layer"/>
 			<xs:enumeration value="ds_plot_rect"/>
+			<xs:enumeration value="ds_qrcode"/>
 			<xs:enumeration value="ds_setting"/>
 			<xs:enumeration value="ds_setting_group"/>
 			<xs:enumeration value="ds_slider"/>
@@ -1579,6 +1591,7 @@
 			<xs:enumeration value="lv_label"/>
 			<xs:enumeration value="lv_obj"/>
 			<xs:enumeration value="lv_obj-action"/>
+			<xs:enumeration value="lv_qrcode"/>
 			<xs:enumeration value="lv_roller"/>
 			<xs:enumeration value="lv_scale"/>
 			<xs:enumeration value="lv_slider"/>
@@ -2619,10 +2632,12 @@
 			<xs:enumeration value="tr.object_cancel.resume_named"/>
 			<xs:enumeration value="tr.object_cancel.title"/>
 			<xs:enumeration value="tr.object_cancel.to_print"/>
+			<xs:enumeration value="tr.plugins.author"/>
 			<xs:enumeration value="tr.plugins.copy_macros"/>
 			<xs:enumeration value="tr.plugins.delete"/>
 			<xs:enumeration value="tr.plugins.delete_files"/>
 			<xs:enumeration value="tr.plugins.delete_left"/>
+			<xs:enumeration value="tr.plugins.details"/>
 			<xs:enumeration value="tr.plugins.drive_in"/>
 			<xs:enumeration value="tr.plugins.files_deleted"/>
 			<xs:enumeration value="tr.plugins.files_left"/>
@@ -2630,12 +2645,15 @@
 			<xs:enumeration value="tr.plugins.forget"/>
 			<xs:enumeration value="tr.plugins.forget_text"/>
 			<xs:enumeration value="tr.plugins.from_usb"/>
+			<xs:enumeration value="tr.plugins.homepage"/>
 			<xs:enumeration value="tr.plugins.install"/>
 			<xs:enumeration value="tr.plugins.installed"/>
 			<xs:enumeration value="tr.plugins.keep"/>
 			<xs:enumeration value="tr.plugins.left_elsewhere"/>
 			<xs:enumeration value="tr.plugins.left_here"/>
 			<xs:enumeration value="tr.plugins.left_title"/>
+			<xs:enumeration value="tr.plugins.license"/>
+			<xs:enumeration value="tr.plugins.macros"/>
 			<xs:enumeration value="tr.plugins.macros_copied"/>
 			<xs:enumeration value="tr.plugins.macros_failed"/>
 			<xs:enumeration value="tr.plugins.more_files"/>
@@ -2661,6 +2679,7 @@
 			<xs:enumeration value="tr.plugins.update"/>
 			<xs:enumeration value="tr.plugins.updates"/>
 			<xs:enumeration value="tr.plugins.version"/>
+			<xs:enumeration value="tr.plugins.version_label"/>
 			<xs:enumeration value="tr.settings.advanced"/>
 			<xs:enumeration value="tr.settings.back_up"/>
 			<xs:enumeration value="tr.settings.backup_failed"/>
@@ -3088,6 +3107,7 @@
 			<xs:enumeration value="tr.usb.plugin_in_settings"/>
 			<xs:enumeration value="tr.usb.plugin_installed"/>
 			<xs:enumeration value="tr.usb.plugin_installing"/>
+			<xs:enumeration value="tr.usb.plugin_license"/>
 			<xs:enumeration value="tr.usb.plugin_macros"/>
 			<xs:enumeration value="tr.usb.plugin_refused"/>
 			<xs:enumeration value="tr.usb.plugin_replaces"/>
@@ -4571,6 +4591,17 @@
 		</xs:attribute>
 		<xs:attribute name="bind_y2" type="subject">
 			<xs:annotation><xs:documentation>Follow an int subject for `y2`</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="ds_qrcode.attributes">
+		<xs:attribute name="size" type="xs:string">
+			<xs:annotation><xs:documentation>How wide and high it is (default 140)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="data" type="xs:string">
+			<xs:annotation><xs:documentation>The text, if there is no `bind_data`</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="bind_data" type="subject">
+			<xs:annotation><xs:documentation>Follow a text subject for the text</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_setting.attributes">
@@ -8942,6 +8973,15 @@
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>
+	<xs:element name="ds_qrcode">
+		<xs:annotation><xs:documentation>A text, such as a web address, as a QR code to scan with a phone: black on white in any theme, so that it can be read. Hidden while there is no text, or too much for a code. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="ds_qrcode.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
 	<xs:element name="ds_setting">
 		<xs:annotation><xs:documentation>One setting, a row: its title, a hint under it if it has one, then its control, the children written inside it, at the end of the row. Tapping the row anywhere works the control as tapping it would, if it is a switch, a button or a `&lt;ds_choice&gt;`. In a group, an `lv_obj` with the `setting_group` style under a label with the `setting_group_title` style. In a dialog's list, add the `dialog_row` style. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
 		<xs:complexType>
@@ -9529,6 +9569,15 @@
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="lv_obj-subject_toggle_event.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="lv_qrcode">
+		<xs:annotation><xs:documentation>LVGL's lv_qrcode widget.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_qrcode.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>

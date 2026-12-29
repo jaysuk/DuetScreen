@@ -26,6 +26,8 @@ Only `manifest.json` has a fixed name and place. Start from a copy of the exampl
   "version": "1.0",
   "author": "Your name",
   "description": "A button for the dashboard and a page, to start your own plugin from.",
+  "license": "MIT",
+  "homepage": "https://github.com/you/hello",
   "ui_api": "1.1",
   "components": ["components/*.xml"],
   "widgets": ["widgets/*.json"],
@@ -34,6 +36,8 @@ Only `manifest.json` has a fixed name and place. Start from a copy of the exampl
 ```
 
 `ui_api` is the version of the UI your plugin needs. Say `1.0` unless you have pages or rules, which need `1.1`. A screen with an older one refuses to install the plugin. `version` is required to pack it, and is how the screen tells a newer file from an older one.
+
+`name`, `version`, `author`, `description`, `license` and `homepage` are shown before the plugin is installed, and afterwards by its **Details** button under *Settings > Plugins*, where the homepage is also a QR code to open on a phone (a web address of up to 200 characters). `license` and `homepage` are the same fields a DWC plugin's `plugin.json` has, and like `author` and `description` are optional.
 
 `components`, `widgets`, `layouts`, `themes`, `fonts` and `icons` list files, with one `*` wildcard; a `**` folder before the file name searches every folder below.
 

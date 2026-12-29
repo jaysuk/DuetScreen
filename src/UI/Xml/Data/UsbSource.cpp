@@ -491,6 +491,14 @@ namespace UI::Xml
 				{
 					text += "\n" + info->description;
 				}
+				if (!info->license.empty())
+				{
+					text += "\n" + std::string(_("usb.plugin_license", info->license));
+				}
+				if (!info->homepage.empty())
+				{
+					text += "\n" + info->homepage;
+				}
 				if (!info->macros.empty())
 				{
 					text +=

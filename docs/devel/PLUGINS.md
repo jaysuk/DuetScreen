@@ -35,7 +35,7 @@ The screen already reads `.tar.gz` archives with zlib to check an update before 
 
 ## Managing
 
-A **Settings → Plugins** page lists what is installed, with each plugin's version and whether it loaded, and offers enable, disable and remove. Removing one asks whether to delete its macros from the printer too.
+A **Settings → Plugins** page lists what is installed, with each plugin's version and whether it loaded, and offers enable, disable and remove. **Details** shows the rest of what the plugin's manifest says: its description, author, licence, macros and web page, the last as a QR code too, as the screen has no browser. Removing one asks whether to delete its macros from the printer too.
 
 Plugins load after the built-in bundle and before the user's own bundles, so a user's files still win. `SAFE_MODE` turns plugins off too. A font stays loaded until the screen restarts, so removing a plugin with a font takes full effect then.
 

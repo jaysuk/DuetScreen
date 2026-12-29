@@ -18,6 +18,7 @@
 #include "UI/Widgets/Display/DsPlot.h"
 #include "UI/Widgets/Display/DsPlotLayer.h"
 #include "UI/Widgets/Display/DsPlotRect.h"
+#include "UI/Widgets/Display/DsQrCode.h"
 #include "UI/Widgets/Display/DsThumbnail.h"
 #include "UI/Widgets/Inputs/DsChoice.h"
 #include "UI/Widgets/Inputs/DsHueSlider.h"
@@ -91,6 +92,7 @@ namespace UI::Xml::Widgets
 		DsPlot::registerXml();
 		DsPlotLayer::registerXml();
 		DsPlotRect::registerXml();
+		DsQrCode::registerXml();
 		DsSetting::registerXml();
 		DsSettingGroup::registerXml();
 		DsTabs::registerXml();

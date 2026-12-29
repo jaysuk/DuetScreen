@@ -83,6 +83,9 @@ namespace UI::Xml
 		/** Turn plugin `id` on if it is off, else off, and build the UI again */
 		void toggle(const std::string& id);
 
+		/** Open the dialog about the installed plugin @p id, with all its manifest says. */
+		void showDetails(const std::string& id);
+
 		/** Delete plugin `id` and build the UI again */
 		void remove(const std::string& id);
 
@@ -122,6 +125,16 @@ namespace UI::Xml
 		List<PluginLeftRow> m_left;	  ///< `left`
 		IntSubject m_count;			  ///< `count`
 		List<PluginRow> m_list;		  ///< `list`
+		StringSubject<64> m_details;			   ///< `details`
+		StringSubject<96> m_detailsTitle;		   ///< `details_title`
+		StringSubject<1024> m_detailsDescription; ///< `details_description`
+		StringSubject<512> m_detailsProblem;	   ///< `details_problem`
+		StringSubject<64> m_detailsVersion;		   ///< `details_version`
+		StringSubject<128> m_detailsAuthor;		   ///< `details_author`
+		StringSubject<128> m_detailsLicense;	   ///< `details_license`
+		StringSubject<512> m_detailsMacros;		   ///< `details_macros`
+		StringSubject<256> m_detailsHomepage;	   ///< `details_homepage`
+		StringSubject<256> m_detailsLink;		   ///< `details_link`
 		uint64_t m_search = 0;		  ///< Which search of the drives is wanted
 	};
 } // namespace UI::Xml

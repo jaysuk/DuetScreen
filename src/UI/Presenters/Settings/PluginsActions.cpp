@@ -131,6 +131,15 @@ namespace UI::PluginsActions
 										usb->askPlugin(args.arg);
 									}
 								});
+		Xml::Actions::addGlobal("plugins.details",
+								"Show what the installed plugin whose id is `arg` says about itself",
+								[](const Xml::ActionArgs& args)
+								{
+									if (auto* source = Xml::DataSources::find<Xml::PluginsSource>())
+									{
+										source->showDetails(args.arg);
+									}
+								});
 		Xml::Actions::addGlobal("plugins.toggle",
 								"Turn the plugin whose id is `arg` on or off, and build the UI again",
 								[](const Xml::ActionArgs& args)

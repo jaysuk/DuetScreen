@@ -15,6 +15,7 @@
 #include "utils/VersionNumber.h"
 #include <algorithm>
 #include <fmt/format.h>
+#include <fmt/ranges.h>
 #include <map>
 #include <thread>
 
@@ -75,6 +76,7 @@ namespace UI::Xml
 	namespace
 	{
 		constexpr size_t MAX_FOUND = 100;	 ///< The most plugins listed from the drives
+		constexpr size_t MAX_LINK = 200;	 ///< The longest web address shown as a QR code a phone can still read
 		constexpr int MAX_DEPTH = 8;		 ///< How many folders deep they are looked for
 		constexpr size_t MAX_LOOKED = 20000; ///< The most files and folders looked at on a drive
 
@@ -162,6 +164,18 @@ namespace UI::Xml
 		f.list("left", m_left, "Those plugins, in id order");
 		f.field("count", m_count, "How many plugins are installed");
 		f.list("list", m_list, "Those plugins, in id order");
+		f.field("details",
+				m_details,
+				"The id of the plugin whose details dialog is open (actions.plugins.details); empty when it is closed");
+		f.field("details_title", m_detailsTitle, "That plugin's name");
+		f.field("details_description", m_detailsDescription, "What it says it does; empty if it doesn't say");
+		f.field("details_problem", m_detailsProblem, "Why it didn't load; empty if it did, or is turned off");
+		f.field("details_version", m_detailsVersion, "Its version, e.g. \"1.0\"; empty if it doesn't say");
+		f.field("details_author", m_detailsAuthor, "Who made it; empty if it doesn't say");
+		f.field("details_license", m_detailsLicense, "Its licence, e.g. \"MIT\"; empty if it doesn't say");
+		f.field("details_macros", m_detailsMacros, "Its macros, e.g. \"on.g, off.g\"; empty if it has none");
+		f.field("details_homepage", m_detailsHomepage, "Its web page; empty if it doesn't say");
+		f.field("details_link", m_detailsLink, "The same if it is a web address a phone can open, else empty");
 	}
 
 	void PluginsSource::onInit()
@@ -366,6 +380,31 @@ namespace UI::Xml
 			}
 		}
 		update();
+	}
+
+	void PluginsSource::showDetails(const std::string& id)
+	{
+		ZoneScoped;
+		const std::vector<PluginPackage::Installed> plugins = PluginPackage::list(pluginsFolder());
+		const auto it = std::ranges::find(plugins, id, [](const auto& plugin) { return plugin.info.id; });
+		if (it == plugins.end())
+		{
+			return;
+		}
+		const auto& [info, disabled] = *it;
+		const std::string problem = disabled ? std::string() : loadProblem(id);
+		const bool link = (info.homepage.starts_with("https://") || info.homepage.starts_with("http://")) &&
+						  info.homepage.size() <= MAX_LINK;
+		m_detailsTitle.set(info.name);
+		m_detailsDescription.set(info.description);
+		m_detailsProblem.set(problem.empty() ? std::string() : std::string(_("plugins.not_loaded", problem)));
+		m_detailsVersion.set(info.version);
+		m_detailsAuthor.set(info.author);
+		m_detailsLicense.set(info.license);
+		m_detailsMacros.set(fmt::format("{}", fmt::join(PluginMacros::of(id), ", ")));
+		m_detailsHomepage.set(info.homepage);
+		m_detailsLink.set(link ? info.homepage : std::string());
+		m_details.set(id);
 	}
 
 	void PluginsSource::copyMacros(const std::string& id)
