@@ -1,9 +1,11 @@
 {
   "id": "chamber",
   "name": "Chamber page",
-  "version": "1.0",
+  "version": "1.1",
   "author": "DuetScreen example",
   "description": "A page for the chamber: its temperature, the graph, a fan and preheat buttons.",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/jaysuk/DuetScreen/tree/HEAD/examples/plugins/chamber",
   "ui_api": "1.1",
   "layouts": [
     "layouts/*.json"

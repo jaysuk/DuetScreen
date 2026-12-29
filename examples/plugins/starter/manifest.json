@@ -1,9 +1,11 @@
 {
   "id": "starter",
   "name": "Starter widgets",
-  "version": "1.0",
+  "version": "1.1",
   "author": "DuetScreen example",
   "description": "A slider, a switch, a status light and a grid of buttons for the dashboard.",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/jaysuk/DuetScreen/tree/HEAD/examples/plugins/starter",
   "ui_api": "1.0",
   "components": [
     "components/*.xml"
