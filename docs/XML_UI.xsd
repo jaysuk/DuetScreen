@@ -1507,6 +1507,7 @@
 			<xs:enumeration value="ds_plot"/>
 			<xs:enumeration value="ds_plot_layer"/>
 			<xs:enumeration value="ds_plot_rect"/>
+			<xs:enumeration value="ds_qrcode"/>
 			<xs:enumeration value="ds_setting"/>
 			<xs:enumeration value="ds_setting_group"/>
 			<xs:enumeration value="ds_slider"/>
@@ -1579,6 +1580,7 @@
 			<xs:enumeration value="lv_label"/>
 			<xs:enumeration value="lv_obj"/>
 			<xs:enumeration value="lv_obj-action"/>
+			<xs:enumeration value="lv_qrcode"/>
 			<xs:enumeration value="lv_roller"/>
 			<xs:enumeration value="lv_scale"/>
 			<xs:enumeration value="lv_slider"/>
@@ -4571,6 +4573,17 @@
 		</xs:attribute>
 		<xs:attribute name="bind_y2" type="subject">
 			<xs:annotation><xs:documentation>Follow an int subject for `y2`</xs:documentation></xs:annotation>
+		</xs:attribute>
+	</xs:attributeGroup>
+	<xs:attributeGroup name="ds_qrcode.attributes">
+		<xs:attribute name="size" type="xs:string">
+			<xs:annotation><xs:documentation>How wide and high it is (default 140)</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="data" type="xs:string">
+			<xs:annotation><xs:documentation>The text, if there is no `bind_data`</xs:documentation></xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="bind_data" type="subject">
+			<xs:annotation><xs:documentation>Follow a text subject for the text</xs:documentation></xs:annotation>
 		</xs:attribute>
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_setting.attributes">
@@ -8942,6 +8955,15 @@
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>
+	<xs:element name="ds_qrcode">
+		<xs:annotation><xs:documentation>A text, such as a web address, as a QR code to scan with a phone: black on white in any theme, so that it can be read. Hidden while there is no text, or too much for a code. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="ds_qrcode.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
 	<xs:element name="ds_setting">
 		<xs:annotation><xs:documentation>One setting, a row: its title, a hint under it if it has one, then its control, the children written inside it, at the end of the row. Tapping the row anywhere works the control as tapping it would, if it is a switch, a button or a `&lt;ds_choice&gt;`. In a group, an `lv_obj` with the `setting_group` style under a label with the `setting_group_title` style. In a dialog's list, add the `dialog_row` style. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
 		<xs:complexType>
@@ -9529,6 +9551,15 @@
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="lv_obj-subject_toggle_event.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="lv_qrcode">
+		<xs:annotation><xs:documentation>LVGL's lv_qrcode widget.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
+			<xs:attributeGroup ref="lv_qrcode.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>
 	</xs:element>

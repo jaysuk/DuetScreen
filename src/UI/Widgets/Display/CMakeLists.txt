@@ -15,6 +15,7 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/DsPlot.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/DsPlotLayer.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/DsPlotRect.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/DsQrCode.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/DsThumbnail.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Graph.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/Heatmap.cpp

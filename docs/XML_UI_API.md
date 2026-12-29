@@ -2263,6 +2263,24 @@ Also takes every `lv_obj` attribute.
 | `bind_x2` | Follow an int subject for `x2` |
 | `bind_y2` | Follow an int subject for `y2` |
 
+### ds_qrcode
+
+A text, such as a web address, as a QR code to scan with a phone: black on white in any theme, so that it can be read. Hidden while there is no text, or too much for a code.
+
+Also takes every `lv_obj` attribute.
+
+```xml
+<ds_qrcode size="140" data="https://docs.duet3d.com"/>
+```
+
+![The example](../tests/ref_imgs/xml_ui_api/themes/duetscreen/widgets/ds_qrcode.png)
+
+| Attribute | Description |
+| --- | --- |
+| `size` | How wide and high it is (default 140) |
+| `data` | The text, if there is no `bind_data` |
+| `bind_data` | Follow a text subject for the text |
+
 ### ds_setting
 
 One setting, a row: its title, a hint under it if it has one, then its control, the children written inside it, at the end of the row. Tapping the row anywhere works the control as tapping it would, if it is a switch, a button or a `<ds_choice>`. In a group, an `lv_obj` with the `setting_group` style under a label with the `setting_group_title` style. In a dialog's list, add the `dialog_row` style.
