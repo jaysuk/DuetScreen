@@ -20,19 +20,6 @@ namespace UI::Xml
 	{
 	}
 
-	namespace
-	{
-		/** The keyboard layout called `mode` */
-		lv_keyboard_mode_t keyboardMode(std::string_view mode)
-		{
-			if (mode == "number")
-			{
-				return LV_KEYBOARD_MODE_NUMBER;
-			}
-			return mode == "text_upper" ? LV_KEYBOARD_MODE_TEXT_UPPER : LV_KEYBOARD_MODE_TEXT_LOWER;
-		}
-	} // namespace
-
 	DsTextarea::~DsTextarea()
 	{
 		stopWatchingLeave();
@@ -134,7 +121,8 @@ namespace UI::Xml
 				  {"bind_accepted_chars",
 				   "Follow a text subject for the characters that may be typed; empty for any",
 				   AttributeKind::Subject},
-				  {"keyboard_mode", "Keyboard layout to show: `text` (default), `text_upper` or `number`"},
+				  {"keyboard_mode",
+				   "What is typed: `text` (default), `text_upper`, `number` or `gcode`, as `<ds_keyboard>`'s `mode`"},
 				  {"bind_keyboard_mode",
 				   "Follow a text subject for the keyboard layout, as `keyboard_mode`",
 				   AttributeKind::Subject},
@@ -191,7 +179,7 @@ namespace UI::Xml
 		{
 			lv_textarea_set_placeholder_text(root, placeholder);
 		}
-		textarea.m_mode = keyboardMode(attrOr(attrs, "keyboard_mode", "text"));
+		textarea.m_mode = DsKeyboard::modeCalled(attrOr(attrs, "keyboard_mode", "text"));
 		textarea.m_keyboard = attrOr(attrs, "keyboard", "keyboard");
 		textarea.m_hideOnReady = lv_xml_to_bool(attrOr(attrs, "hide_keyboard_on_ready", "true"));
 		textarea.m_hideOnDefocus = lv_xml_to_bool(attrOr(attrs, "hide_keyboard_on_defocus", "true"));
@@ -242,7 +230,7 @@ namespace UI::Xml
 	void DsTextarea::keyboardModeObserverCb(lv_observer_t* observer, lv_subject_t* subject)
 	{
 		static_cast<DsTextarea*>(lv_observer_get_user_data(observer))->m_mode =
-			keyboardMode(lv_subject_get_string(subject));
+			DsKeyboard::modeCalled(lv_subject_get_string(subject));
 	}
 
 	void DsTextarea::editingObserverCb(lv_observer_t* observer, lv_subject_t* subject)
@@ -314,7 +302,7 @@ namespace UI::Xml
 	{
 		if (show)
 		{
-			lv_keyboard_set_mode(keyboard, m_mode);
+			DsKeyboard::open(keyboard, m_mode);
 			lv_keyboard_set_textarea(keyboard, getRootPtr());
 			lv_obj_remove_flag(keyboard, LV_OBJ_FLAG_HIDDEN);
 			lv_obj_move_foreground(keyboard);

@@ -32,6 +32,7 @@
 #include "Settings/DeveloperSettings.h"
 #include "Settings/DisplaySettings.h"
 #include "Settings/GeneralSettings.h"
+#include "Settings/KeyboardSettings.h"
 #include "Settings/NotificationSettings.h"
 #include "Settings/PluginsActions.h"
 #include "Settings/SettingsActions.h"
@@ -56,6 +57,7 @@ namespace UI
 	{
 		/* The settings: source.settings.* */
 		GeneralSettings::registerAll();
+		KeyboardSettings::registerAll();
 		DisplaySettings::registerAll();
 		NotificationSettings::registerAll();
 		ConnectionSettings::registerAll();

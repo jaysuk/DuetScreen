@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "DsKeyboard.h"
 #include "UI/Lvgl/LvTextarea.h"
 #include "helix_xml.h"
 #include <string>
@@ -93,7 +94,7 @@ namespace UI::Xml
 		bool handingOn(lv_obj_t* keyboard) const;
 
 		std::string m_accepted; // Characters that may be typed; LVGL keeps a pointer to them
-		lv_keyboard_mode_t m_mode = LV_KEYBOARD_MODE_TEXT_LOWER; // Keyboard layout to show
+		DsKeyboard::Mode m_mode = DsKeyboard::Mode::Text;		 // What is typed
 		std::string m_keyboard = "keyboard";					 // Name of the keyboard to use
 		bool m_hideOnReady = true;								 // Put the keyboard away on its OK key
 		bool m_hideOnDefocus = true;							 // Put the keyboard away when focus leaves

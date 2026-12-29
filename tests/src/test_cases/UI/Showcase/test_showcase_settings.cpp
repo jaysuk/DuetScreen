@@ -96,7 +96,7 @@ TEST_F(TestShowcaseSettings, JoinAWifiNetwork)
 {
 	story("wifi");
 	tap(sidebarButton("settings"));
-	tap(tabButton("settings", 3)); // Connection
+	tap(tabButton("settings", 4)); // Connection
 	// The scan runs on a thread of its own
 	lv_obj_t* networks = in("settings_wifi", "list");
 	ASSERT_NE(networks, nullptr);

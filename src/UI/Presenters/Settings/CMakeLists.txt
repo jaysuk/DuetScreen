@@ -7,6 +7,7 @@ target_sources(
   ${CMAKE_CURRENT_SOURCE_DIR}/PluginsActions.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/DisplaySettings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/GeneralSettings.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/KeyboardSettings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/NotificationSettings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/SettingsActions.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/SimulatorActions.cpp

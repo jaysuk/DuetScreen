@@ -432,6 +432,7 @@
       },
       "tabs": {
         "general": "Allgemein",
+        "keyboard": "Tastatur",
         "connection": "Verbindung",
         "display": "Anzeige",
         "developer": "Entwickler",
@@ -498,6 +499,39 @@
       "firmware_version": "DuetScreen",
       "font": "Schriftart",
       "icons": "Symbole",
+      "keyboard": {
+        "on_screen": "Bildschirmtastatur",
+        "usb": "USB-Tastatur",
+        "try": "Ausprobieren",
+        "try_hint": "Zum Tippen berühren",
+        "letters": "Buchstaben",
+        "case_key": "Großschreibtaste zeigt",
+        "case_key_hint": "Wofür die Taste ABC oder abc steht",
+        "case_key_options": {
+          "next": "Die nächsten Buchstaben",
+          "in_use": "Die aktuellen Buchstaben"
+        },
+        "shift": "Großschreibtaste als Umschalttaste",
+        "shift_hint": "Einmal drücken für einen Großbuchstaben, zweimal zum Feststellen, ein drittes Mal zum Ausschalten",
+        "text": "Tastenbeschriftung",
+        "text_options": {
+          "largest": "Größte",
+          "medium": "Mittel",
+          "small": "Klein"
+        },
+        "height": "Höhe",
+        "height_options": {
+          "low": "Niedrig",
+          "standard": "Standard",
+          "tall": "Hoch"
+        },
+        "number_row": "Zahlenreihe",
+        "number_row_hint": "Ziffern über den Buchstaben",
+        "popovers": "Gedrückte Taste vergrößern",
+        "popovers_hint": "Zeigt sie über dem Finger. Getippt wird beim Loslassen",
+        "gcode": "G-Code-Tasten",
+        "gcode_hint": "In der Konsole die Buchstaben des G-Codes neben einem Ziffernblock"
+      },
       "keyboard_layout": "USB-Tastaturbelegung",
       "language": "Sprache",
       "language_confirm": {
@@ -578,7 +612,6 @@
       "customise_start": "Anpassen",
       "colours": "Farben",
       "groups": {
-        "language_keyboard": "Sprache und Tastatur",
         "machine": "Maschinensteuerung",
         "jog_directions": "Verfahrrichtungen",
         "screen": "Bildschirm",

@@ -329,7 +329,7 @@ void ShowcaseSuite::typeKey(std::string_view key)
 	if (!at)
 	{
 		// The other letters: capitals or small ones
-		for (const char* shift : {"ABC", "abc"})
+		for (const char* shift : {"ABC", "Abc", "abc"})
 		{
 			if (const auto switchKey = keyOn(keyboard, shift))
 			{

@@ -1,5 +1,5 @@
 <!--
-  The Settings page: the categories down the left (general, display, notifications, connection, system, plugins, developer),
+  The Settings page: the categories down the left (general, display, keyboard, notifications, connection, system, plugins, developer),
   each a page of settings in groups of rows. Display's colours, and the simulated Duet (in builds that have it), are
   pages of their own, opened in place from Display and Connection.
 -->
@@ -24,6 +24,9 @@
 							<ds_view name="settings_colours" view="settings_theme_preview" shown="true"/>
 						</ds_pages-page>
 					</ds_pages>
+				</ds_tabs-tab>
+				<ds_tabs-tab name="keyboard" icon="settings_keyboard.png" title_tag="tr.settings.tabs.keyboard">
+					<ds_view name="settings_keyboard" view="settings_keyboard" shown="true"/>
 				</ds_tabs-tab>
 				<ds_tabs-tab name="notifications" icon="settings_notifications.png" title_tag="tr.settings.tabs.notifications">
 					<ds_view name="settings_notifications" view="settings_notifications" shown="true"/>

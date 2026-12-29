@@ -1,7 +1,6 @@
 <!--
-  The General settings page: the language and USB keyboard layout, how the screen works the machine, and which way
-  each of its axes' arrows jog it, while it is connected. Each setting is a row (ds_setting) in a group, stored as soon
-  as it is changed.
+  The General settings page: the language, how the screen works the machine, and which way each of its axes' arrows
+  jog it, while it is connected. Each setting is a row (ds_setting) in a group, stored as soon as it is changed.
 
   Data:     source.settings.* (src/UI/Xml/Data/SettingsSource.h; these are declared in
             src/UI/Presenters/Settings/GeneralSettings.cpp), source.axes.all (src/UI/Xml/Data/AxesSource.h),
@@ -13,10 +12,9 @@
 		<style name="card"/>
 		<style name="setting_page"/>
 
-		<ds_setting_group name="language_keyboard" title_tag="tr.settings.groups.language_keyboard">
+		<ds_setting_group name="screen" title_tag="tr.settings.groups.screen">
 			<settings_choice name="language" title_tag="tr.settings.language" hint_tag="tr.settings.hints.language"
 							 setting="language"/>
-			<settings_choice name="keyboard_layout" title_tag="tr.settings.keyboard_layout" setting="keyboard_layout"/>
 		</ds_setting_group>
 
 		<ds_setting_group name="machine" title_tag="tr.settings.groups.machine">

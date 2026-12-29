@@ -333,6 +333,10 @@
 		<!-- Keyboard -->
 		<style name="keyboard_button" bg_color="#bg_light" merge="border_muted" shadow_width="0" radius="#radius"/>
 		<style name="keyboard_button_checked_bg" bg_color="#primary" bg_opa="100%" text_color="#text"/>
+		<!-- The keys' text: the largest of these that fits every key, up to the one the user allows -->
+		<style name="keyboard_text_large" text_font="font_xlarge"/>
+		<style name="keyboard_text_medium" text_font="font_large"/>
+		<style name="keyboard_text_small" text_font="font_normal"/>
 
 		<!-- Tabs: the selected one (as a checked button, tinted) is underlined in the accent, instead of edged -->
 		<style name="tab_btn" border_color="#primary" border_width="3" border_side="bottom" outline_width="0"/>

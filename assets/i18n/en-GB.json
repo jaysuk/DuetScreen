@@ -433,6 +433,7 @@
       },
       "tabs": {
         "general": "General",
+        "keyboard": "Keyboard",
         "connection": "Connection",
         "display": "Display",
         "developer": "Developer",
@@ -498,6 +499,39 @@
       "buildroot_version": "Buildroot",
       "font": "Font",
       "icons": "Icons",
+      "keyboard": {
+        "on_screen": "On-screen keyboard",
+        "usb": "USB keyboard",
+        "try": "Try it",
+        "try_hint": "Tap to type",
+        "letters": "Letters",
+        "case_key": "Capitals key shows",
+        "case_key_hint": "What the key marked ABC or abc stands for",
+        "case_key_options": {
+          "next": "The next letters",
+          "in_use": "The letters in use"
+        },
+        "shift": "Capitals key works as Shift",
+        "shift_hint": "One press for one capital, two to keep them on, a third to turn them off",
+        "text": "Key text",
+        "text_options": {
+          "largest": "Largest",
+          "medium": "Medium",
+          "small": "Small"
+        },
+        "height": "Height",
+        "height_options": {
+          "low": "Low",
+          "standard": "Standard",
+          "tall": "Tall"
+        },
+        "number_row": "Number row",
+        "number_row_hint": "Digits above the letters",
+        "popovers": "Enlarge the key pressed",
+        "popovers_hint": "Shows it above your finger. It is typed when you let go",
+        "gcode": "G-code keys",
+        "gcode_hint": "In the console, the letters G-code uses beside a number pad"
+      },
       "keyboard_layout": "USB keyboard layout",
       "language": "Language",
       "language_confirm": {
@@ -579,7 +613,6 @@
       "customise_start": "Customise",
       "colours": "Colours",
       "groups": {
-        "language_keyboard": "Language and keyboard",
         "machine": "Machine control",
         "jog_directions": "Jog directions",
         "screen": "Screen",

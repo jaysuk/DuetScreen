@@ -432,6 +432,7 @@
       },
       "tabs": {
         "general": "Geral",
+        "keyboard": "Teclado",
         "connection": "Conexão",
         "display": "Ecrã",
         "developer": "Desenvolvedor",
@@ -498,6 +499,39 @@
       "firmware_version": "DuetScreen",
       "font": "Tipo de letra",
       "icons": "Ícones",
+      "keyboard": {
+        "on_screen": "Teclado no ecrã",
+        "usb": "Teclado USB",
+        "try": "Experimentar",
+        "try_hint": "Toque para escrever",
+        "letters": "Letras",
+        "case_key": "A tecla de maiúsculas mostra",
+        "case_key_hint": "O que significa a tecla ABC ou abc",
+        "case_key_options": {
+          "next": "As letras seguintes",
+          "in_use": "As letras em uso"
+        },
+        "shift": "Tecla de maiúsculas como Shift",
+        "shift_hint": "Um toque para uma maiúscula, dois para as manter, um terceiro para as desligar",
+        "text": "Texto das teclas",
+        "text_options": {
+          "largest": "O maior",
+          "medium": "Médio",
+          "small": "Pequeno"
+        },
+        "height": "Altura",
+        "height_options": {
+          "low": "Baixa",
+          "standard": "Padrão",
+          "tall": "Alta"
+        },
+        "number_row": "Linha de números",
+        "number_row_hint": "Dígitos por cima das letras",
+        "popovers": "Ampliar a tecla premida",
+        "popovers_hint": "Mostra-a por cima do dedo. É escrita ao soltar",
+        "gcode": "Teclas de G-code",
+        "gcode_hint": "Na consola, as letras usadas no G-code ao lado de um teclado numérico"
+      },
       "keyboard_layout": "Disposição do teclado USB",
       "language": "Idioma",
       "language_confirm": {
@@ -578,7 +612,6 @@
       "customise_start": "Personalizar",
       "colours": "Cores",
       "groups": {
-        "language_keyboard": "Idioma e teclado",
         "machine": "Controlo da máquina",
         "jog_directions": "Sentidos de deslocação",
         "screen": "Ecrã",

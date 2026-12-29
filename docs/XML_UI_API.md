@@ -664,13 +664,25 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | --- | --- | --- |
 | `source.settings.language` | int | Index of the language in use; choosing another asks to restart in it (actions.settings.set) |
 | `source.settings.language_options` | text | What `source.settings.language` can be, one per line, translated |
-| `source.settings.keyboard_layout` | int | Index of the USB keyboard layout in use (actions.settings.set) |
-| `source.settings.keyboard_layout_options` | text | What `source.settings.keyboard_layout` can be, one per line, translated |
 | `source.settings.confirmations` | int | 1 if actions on the machine are confirmed first (actions.settings.set) |
 | `source.settings.units` | int | The unit the screen shows distances and speeds in: 0 millimetres, 1 inches. The Duet's own (G20/G21) is unaffected: moves are converted to it (actions.settings.set) |
 | `source.settings.units_options` | text | What `source.settings.units` can be, one per line, translated |
 | `source.settings.progress_source` | int | Index of how a job's progress is worked out (actions.settings.set) |
 | `source.settings.progress_source_options` | text | What `source.settings.progress_source` can be, one per line, translated |
+| `source.settings.keyboard_letters` | int | Index of how the on-screen keyboard's letters are arranged (actions.settings.set) |
+| `source.settings.keyboard_letters_options` | text | What `source.settings.keyboard_letters` can be, one per line, translated |
+| `source.settings.keyboard_case_key` | int | What the on-screen keyboard's capitals key shows: 0 the letters it changes to, 1 those in use (actions.settings.set) |
+| `source.settings.keyboard_case_key_options` | text | What `source.settings.keyboard_case_key` can be, one per line, translated |
+| `source.settings.keyboard_shift` | int | 1 if the on-screen keyboard's capitals key is for one letter, and pressed twice for more (actions.settings.set) |
+| `source.settings.keyboard_text` | int | Index of how large the on-screen keyboard's text may be (actions.settings.set) |
+| `source.settings.keyboard_text_options` | text | What `source.settings.keyboard_text` can be, one per line, translated |
+| `source.settings.keyboard_height` | int | How high the on-screen keyboard is: 0 low, 1 standard, 2 tall (actions.settings.set) |
+| `source.settings.keyboard_height_options` | text | What `source.settings.keyboard_height` can be, one per line, translated |
+| `source.settings.keyboard_number_row` | int | 1 if the on-screen keyboard has digits above its letters (actions.settings.set) |
+| `source.settings.keyboard_popovers` | int | 1 if a key pressed is shown above the finger (actions.settings.set) |
+| `source.settings.keyboard_gcode` | int | 1 if G-code is typed on keys of its own: the letters it uses beside a number pad (actions.settings.set) |
+| `source.settings.keyboard_layout` | int | Index of the USB keyboard layout in use (actions.settings.set) |
+| `source.settings.keyboard_layout_options` | text | What `source.settings.keyboard_layout` can be, one per line, translated |
 | `source.settings.theme` | int | Index of the theme in use (actions.settings.set) |
 | `source.settings.theme_options` | text | What `source.settings.theme` can be, one per line, translated |
 | `source.settings.font` | int | Index of the typeface in use (actions.settings.set) |
@@ -2069,7 +2081,7 @@ Also takes every `lv_image` attribute.
 
 ### ds_keyboard
 
-An on-screen keyboard with DuetScreen's key layouts. A `<ds_textarea>` brings it up and types into it, so it is usually written `hidden="true"`; or, with `textarea`, it always types into one box. Its OK key raises `ready`.
+An on-screen keyboard, its keys as the user has set them under Settings > Keyboard, their text as large as fits. A `<ds_textarea>` brings it up and types into it, so it is usually written `hidden="true"`; or, with `textarea`, it always types into one box. Its OK key raises `ready`.
 
 Also takes every `lv_obj` attribute.
 
@@ -2081,7 +2093,7 @@ Also takes every `lv_obj` attribute.
 
 | Attribute | Description |
 | --- | --- |
-| `mode` | Key layout: `text` (default), `text_upper` or `number` |
+| `mode` | What is typed: `text` (default), `text_upper` (capitals first), `number`, or `gcode` (G-code's letters beside a number pad if the user has that on, else as `text_upper`) |
 | `textarea` | Always type into the text box of this name: the nearest one around the keyboard, written before it |
 
 ### ds_layout
@@ -2451,7 +2463,7 @@ Also takes every `lv_obj` attribute.
 | --- | --- |
 | `bind_text` | Follow a text subject: the box shows its value whenever it changes to something other than what is in the box, so a presenter that keeps the subject equal to the edits can replace the text at any time |
 | `bind_accepted_chars` | Follow a text subject for the characters that may be typed; empty for any |
-| `keyboard_mode` | Keyboard layout to show: `text` (default), `text_upper` or `number` |
+| `keyboard_mode` | What is typed: `text` (default), `text_upper`, `number` or `gcode`, as `<ds_keyboard>`'s `mode` |
 | `bind_keyboard_mode` | Follow a text subject for the keyboard layout, as `keyboard_mode` |
 | `keyboard` | The keyboard to use: the nearest lv_keyboard of that name around the box (e.g. one in the same view), else a C++ view of that name (default `keyboard`, the home screen's); `none` for a box edited another way, such as a number pad |
 | `bind_editing` | Follow an integer subject: turning non-zero starts an edit, as tapping the box does (e.g. a box shown by a button, ready to type into), and turning 0 ends it. Only changes count, not the value when the box is made, and the box's own taps start and end edits as usual |
@@ -3936,12 +3948,13 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`settings_backup`](#settings_backup) |  |  | `settings` | [settings_backup.xml](../assets/ui/components/settings/settings_backup.xml) |
 | `settings_backup_row` |  |  | `settings_backup` | [settings_backup_row.xml](../assets/ui/components/settings/settings_backup_row.xml) |
 | `settings_button` |  | `label_tag`, `action`, `arg`, `danger` | `settings_developer`, `settings_simulator`, `settings_system`, `settings_wifi` | [settings_button.xml](../assets/ui/components/settings/settings_button.xml) |
-| `settings_choice` |  | `title_tag`, `setting`, `side_by_side` | `move_coordinates`, `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
+| `settings_choice` |  | `title_tag`, `setting`, `side_by_side` | `move_coordinates`, `settings_connection`, `settings_developer`, `settings_display`, `settings_general`, `settings_keyboard`, `settings_notifications`, `settings_simulator` | [settings_choice.xml](../assets/ui/components/settings/settings_choice.xml) |
 | [`settings_connection`](#settings_connection) |  |  | `settings` | [settings_connection.xml](../assets/ui/components/settings/settings_connection.xml) |
 | [`settings_developer`](#settings_developer) |  |  | `settings` | [settings_developer.xml](../assets/ui/components/settings/settings_developer.xml) |
 | [`settings_display`](#settings_display) |  |  | `settings` | [settings_display.xml](../assets/ui/components/settings/settings_display.xml) |
 | [`settings_general`](#settings) |  |  | `settings` | [settings_general.xml](../assets/ui/components/settings/settings_general.xml) |
 | `settings_jog_direction` |  |  | `settings_general` | [settings_jog_direction.xml](../assets/ui/components/settings/settings_jog_direction.xml) |
+| [`settings_keyboard`](#settings_keyboard) |  |  | `settings` | [settings_keyboard.xml](../assets/ui/components/settings/settings_keyboard.xml) |
 | [`settings_notifications`](#settings_notifications) |  |  | `settings` | [settings_notifications.xml](../assets/ui/components/settings/settings_notifications.xml) |
 | `settings_plugin` |  |  | `settings_plugins` | [settings_plugin.xml](../assets/ui/components/settings/settings_plugin.xml) |
 | `settings_plugin_file` |  |  | `settings_plugins` | [settings_plugin_file.xml](../assets/ui/components/settings/settings_plugin_file.xml) |
@@ -3960,7 +3973,7 @@ The components of the built-in bundle. A user bundle replaces one by giving its 
 | [`settings_system`](#settings_system) |  |  | `settings` | [settings_system.xml](../assets/ui/components/settings/settings_system.xml) |
 | [`settings_theme_preview`](#settings_theme_preview) | `settings_theme_preview` |  | `settings` | [settings_theme_preview.xml](../assets/ui/components/settings/settings_theme_preview.xml) |
 | `settings_theme_swatch` |  |  | `settings_theme_preview` | [settings_theme_swatch.xml](../assets/ui/components/settings/settings_theme_swatch.xml) |
-| `settings_toggle` |  | `setting` | `settings_developer`, `settings_display`, `settings_general`, `settings_notifications`, `settings_simulator` | [settings_toggle.xml](../assets/ui/components/settings/settings_toggle.xml) |
+| `settings_toggle` |  | `setting` | `settings_developer`, `settings_display`, `settings_general`, `settings_keyboard`, `settings_notifications`, `settings_simulator` | [settings_toggle.xml](../assets/ui/components/settings/settings_toggle.xml) |
 | `settings_value` |  | `value` | `settings_system`, `settings_wifi` | [settings_value.xml](../assets/ui/components/settings/settings_value.xml) |
 | [`settings_wifi`](#settings_connection) | `settings_wifi` |  | `settings_connection` | [settings_wifi.xml](../assets/ui/components/settings/settings_wifi.xml) |
 | `settings_wifi_network` |  |  | `settings_wifi` | [settings_wifi_network.xml](../assets/ui/components/settings/settings_wifi_network.xml) |
@@ -4123,6 +4136,10 @@ Also shows `settings_wifi`.
 #### settings_display
 
 ![settings_display](../tests/ref_imgs/xml_ui_api/views/settings_display.png)
+
+#### settings_keyboard
+
+![settings_keyboard](../tests/ref_imgs/xml_ui_api/views/settings_keyboard.png)
 
 #### settings_notifications
 
@@ -4382,6 +4399,9 @@ The swatch is a box with some text, with the style added, in the `duetscreen` th
 | `numpad_unit` | ![numpad_unit](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/numpad_unit.png) | text_color=#text_muted text_font=font_large pad_left=6 |
 | `numpad_key` | ![numpad_key](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/numpad_key.png) | text_font=font_large pad_all=0 |
 | `numpad_key_side` |  | bg_color=#bg |
+| `keyboard_text_large` | ![keyboard_text_large](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/keyboard_text_large.png) | text_font=font_xlarge |
+| `keyboard_text_medium` | ![keyboard_text_medium](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/keyboard_text_medium.png) | text_font=font_large |
+| `keyboard_text_small` | ![keyboard_text_small](../tests/ref_imgs/xml_ui_api/themes/duetscreen/styles/keyboard_text_small.png) | text_font=font_normal |
 | `gauge_arc` |  | arc_color=#bg_light arc_width=10dpx arc_rounded=true bg_opa=0 pad_all=0 |
 | `gauge_arc_indic` |  | arc_color=#primary arc_width=10dpx arc_rounded=true |
 | `gauge_arc_target` |  | arc_color=#primary_muted |

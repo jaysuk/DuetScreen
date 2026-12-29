@@ -432,6 +432,7 @@
       },
       "tabs": {
         "general": "Général",
+        "keyboard": "Clavier",
         "connection": "Connexion",
         "display": "Affichage",
         "developer": "Développeur",
@@ -498,6 +499,39 @@
       "firmware_version": "DuetScreen",
       "font": "Police",
       "icons": "Icônes",
+      "keyboard": {
+        "on_screen": "Clavier à l'écran",
+        "usb": "Clavier USB",
+        "try": "Essayer",
+        "try_hint": "Touchez pour écrire",
+        "letters": "Lettres",
+        "case_key": "La touche majuscules affiche",
+        "case_key_hint": "Ce que signifie la touche ABC ou abc",
+        "case_key_options": {
+          "next": "Les lettres suivantes",
+          "in_use": "Les lettres en cours"
+        },
+        "shift": "Touche majuscules comme Maj",
+        "shift_hint": "Un appui pour une majuscule, deux pour les garder, un troisième pour les quitter",
+        "text": "Texte des touches",
+        "text_options": {
+          "largest": "Le plus grand",
+          "medium": "Moyen",
+          "small": "Petit"
+        },
+        "height": "Hauteur",
+        "height_options": {
+          "low": "Basse",
+          "standard": "Standard",
+          "tall": "Haute"
+        },
+        "number_row": "Rangée de chiffres",
+        "number_row_hint": "Des chiffres au-dessus des lettres",
+        "popovers": "Agrandir la touche appuyée",
+        "popovers_hint": "L'affiche au-dessus du doigt. Elle est saisie au relâchement",
+        "gcode": "Touches G-code",
+        "gcode_hint": "Dans la console, les lettres du G-code à côté d'un pavé numérique"
+      },
       "keyboard_layout": "Disposition du clavier USB",
       "language": "Langue",
       "language_confirm": {
@@ -578,7 +612,6 @@
       "customise_start": "Personnaliser",
       "colours": "Couleurs",
       "groups": {
-        "language_keyboard": "Langue et clavier",
         "machine": "Contrôle de la machine",
         "jog_directions": "Sens de déplacement",
         "screen": "Écran",

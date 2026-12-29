@@ -418,6 +418,11 @@ namespace UI::Themes
 		Style numpad_key;	   // A key
 		Style numpad_key_side; // A key that edits rather than types: backspace, clear, the sign
 
+		/* The on-screen keyboard's text (DsKeyboard.h): the largest that fits its keys is used */
+		Style keyboard_text_large;	// The largest
+		Style keyboard_text_medium; // Where that doesn't fit, or by choice
+		Style keyboard_text_small;	// Where neither fits, or by choice
+
 		/* Gauges */
 		Style gauge_arc;		// An arc gauge's track
 		Style gauge_arc_indic;	// An arc gauge's value
