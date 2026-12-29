@@ -32,6 +32,19 @@ TEST_F(TestFonts, FontManager)
 	ASSERT_NE(fallback_font.get(), LV_FONT_DEFAULT);
 }
 
+TEST_F(TestFonts, SymbolsGrowWithTheText)
+{
+	const auto symbolHeight = [](uint32_t size)
+	{
+		const FontManager::Font font = FontManager::createFont("OpenSans", size);
+		lv_font_glyph_dsc_t glyph;
+		EXPECT_TRUE(lv_font_get_glyph_dsc(font.get(), &glyph, 0xF00C, 0)); // LV_SYMBOL_OK
+		return glyph.box_h;
+	};
+	EXPECT_LT(symbolHeight(14), symbolHeight(22));
+	EXPECT_LT(symbolHeight(22), symbolHeight(30));
+}
+
 TEST_F(TestFonts, FontStyle)
 {
 	struct LabelDsc

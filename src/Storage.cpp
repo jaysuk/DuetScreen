@@ -58,6 +58,14 @@ constexpr StorageKey<std::string_view> ID_UI_SIZE = {"ui:size", "standard"};
 constexpr StorageKey<std::string_view> ID_FONT = {"ui:font", "OpenSans"};
 constexpr StorageKey<std::string_view> ID_ICON_FOLDER = {"ui:icon_folder", DEFAULT_ICON_SET};
 constexpr StorageKey<std::string_view> ID_KEYBOARD_LAYOUT = {"ui:keyboard_layout", "us"};
+constexpr StorageKey<std::string_view> ID_KEYBOARD_LETTERS = {"ui:keyboard:letters", "qwerty"};
+constexpr StorageKey<bool> ID_KEYBOARD_NUMBER_ROW = {"ui:keyboard:number_row", true};
+constexpr StorageKey<bool> ID_KEYBOARD_SHIFT = {"ui:keyboard:shift", false};
+constexpr StorageKey<bool> ID_KEYBOARD_CASE_IN_USE = {"ui:keyboard:case_in_use", true};
+constexpr StorageKey<bool> ID_KEYBOARD_POPOVERS = {"ui:keyboard:popovers", false};
+constexpr StorageKey<bool> ID_KEYBOARD_GCODE = {"ui:keyboard:gcode", false};
+constexpr StorageKey<int32_t> ID_KEYBOARD_TEXT = {"ui:keyboard:text", 0};
+constexpr StorageKey<int32_t> ID_KEYBOARD_HEIGHT = {"ui:keyboard:height", 1};
 constexpr StorageKey<bool> ID_UI_ANIMATIONS_ENABLED = {"ui:animations_enabled", false};
 constexpr StorageKey<DisplayRotation> ID_DISPLAY_ROTATION = {"ui:display_rotation", DisplayRotation::ROTATION_0};
 

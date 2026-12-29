@@ -230,8 +230,15 @@ class TestHomeView : public UiTestSuite
 		UI::openScreen(std::string_view("console"), true);
 		picture("console");
 
-		const std::array settingsCategories = {
-			"general", "display", "notifications", "connection", "system", "plugins", "backup", "developer"};
+		const std::array settingsCategories = {"general",
+											   "display",
+											   "keyboard",
+											   "notifications",
+											   "connection",
+											   "system",
+											   "plugins",
+											   "backup",
+											   "developer"};
 		UI::openScreen(std::string_view("settings"), true);
 		for (size_t category = 0; category < settingsCategories.size(); category++)
 		{
@@ -473,12 +480,13 @@ class TestHomeView : public UiTestSuite
 	/** The Settings page's categories, in the order settings.xml lists them */
 	static constexpr size_t SETTINGS_GENERAL = 0;
 	static constexpr size_t SETTINGS_DISPLAY = 1;
-	static constexpr size_t SETTINGS_NOTIFICATIONS = 2;
-	static constexpr size_t SETTINGS_CONNECTION = 3;
-	static constexpr size_t SETTINGS_SYSTEM = 4;
-	static constexpr size_t SETTINGS_PLUGINS = 5;
-	static constexpr size_t SETTINGS_BACKUP = 6;
-	static constexpr size_t SETTINGS_DEVELOPER = 7;
+	static constexpr size_t SETTINGS_KEYBOARD = 2;
+	static constexpr size_t SETTINGS_NOTIFICATIONS = 3;
+	static constexpr size_t SETTINGS_CONNECTION = 4;
+	static constexpr size_t SETTINGS_SYSTEM = 5;
+	static constexpr size_t SETTINGS_PLUGINS = 6;
+	static constexpr size_t SETTINGS_BACKUP = 7;
+	static constexpr size_t SETTINGS_DEVELOPER = 8;
 
 	/** The Settings page's categories (SETTINGS_*), as settings.xml builds them */
 	static UI::TabView& settingsPage()
@@ -3440,6 +3448,11 @@ TEST_F(TestHomeViewWithData, SettingsView)
 	runTimers();
 	EXPECT_TRUE(UI::findView("settings_display")->isShownOnScreen());
 
+	settings.setActiveTab(SETTINGS_KEYBOARD);
+	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/keyboard.png")
+	scrollToEnd("settings_keyboard");
+	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/keyboard_end.png")
+
 	settings.setActiveTab(SETTINGS_NOTIFICATIONS);
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/notifications.png")
 
@@ -3471,6 +3484,33 @@ TEST_F(TestHomeViewWithData, SettingsView)
 	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/developer.png")
 
 	setSetting("advanced_settings", advanced ? 1 : 0);
+}
+
+TEST_F(TestHomeViewWithData, TheKeyboardFollowsItsSettings)
+{
+	const auto keyboardAfter = [&](const char* setting, int32_t value)
+	{
+		setSetting(setting, value);
+		lv_obj_t* input = lv_obj_find_by_name(page<UI::LvObj>("console").getRootPtr(), "input");
+		lv_obj_send_event(input, LV_EVENT_CANCEL, nullptr);
+		lv_obj_send_event(input, LV_EVENT_FOCUSED, nullptr);
+		runTimers();
+		lv_obj_t* keyboard = lv_obj_find_by_name(home.getRootPtr(), "keyboard");
+		lv_obj_update_layout(keyboard);
+		return keyboard;
+	};
+	UI::openScreen(std::string_view("console"));
+
+	const int32_t standard = lv_obj_get_height(keyboardAfter("keyboard_height", 1));
+	EXPECT_LT(lv_obj_get_height(keyboardAfter("keyboard_height", 0)), standard);
+	EXPECT_EQUAL_SCREENSHOT("home_view/keyboard/low.png")
+	EXPECT_GT(lv_obj_get_height(keyboardAfter("keyboard_height", 2)), standard);
+	EXPECT_EQUAL_SCREENSHOT("home_view/keyboard/tall.png")
+
+	keyboardAfter("keyboard_height", 1);
+	keyboardAfter("keyboard_gcode", 1);
+	EXPECT_EQUAL_SCREENSHOT("home_view/keyboard/gcode.png")
+	keyboardAfter("keyboard_gcode", 0);
 }
 
 TEST_F(TestHomeViewWithData, WifiAsksForANewNetworksPassword)

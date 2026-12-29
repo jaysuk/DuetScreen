@@ -432,6 +432,7 @@
       },
       "tabs": {
         "general": "Generale",
+        "keyboard": "Tastiera",
         "connection": "Connessione",
         "display": "Display",
         "developer": "Sviluppatore",
@@ -498,6 +499,39 @@
       "firmware_version": "DuetScreen",
       "font": "Carattere",
       "icons": "Icone",
+      "keyboard": {
+        "on_screen": "Tastiera su schermo",
+        "usb": "Tastiera USB",
+        "try": "Prova",
+        "try_hint": "Tocca per scrivere",
+        "letters": "Lettere",
+        "case_key": "Il tasto maiuscole mostra",
+        "case_key_hint": "Cosa indica il tasto ABC o abc",
+        "case_key_options": {
+          "next": "Le lettere successive",
+          "in_use": "Le lettere in uso"
+        },
+        "shift": "Tasto maiuscole come Shift",
+        "shift_hint": "Una pressione per una maiuscola, due per mantenerle, una terza per disattivarle",
+        "text": "Testo dei tasti",
+        "text_options": {
+          "largest": "Il più grande",
+          "medium": "Medio",
+          "small": "Piccolo"
+        },
+        "height": "Altezza",
+        "height_options": {
+          "low": "Bassa",
+          "standard": "Standard",
+          "tall": "Alta"
+        },
+        "number_row": "Riga dei numeri",
+        "number_row_hint": "Cifre sopra le lettere",
+        "popovers": "Ingrandisci il tasto premuto",
+        "popovers_hint": "Lo mostra sopra il dito. Viene scritto al rilascio",
+        "gcode": "Tasti G-code",
+        "gcode_hint": "Nella console, le lettere usate dal G-code accanto a un tastierino numerico"
+      },
       "keyboard_layout": "Layout tastiera USB",
       "language": "Lingua",
       "language_confirm": {
@@ -578,7 +612,6 @@
       "customise_start": "Personalizza",
       "colours": "Colori",
       "groups": {
-        "language_keyboard": "Lingua e tastiera",
         "machine": "Controllo della macchina",
         "jog_directions": "Direzioni di movimento",
         "screen": "Schermo",

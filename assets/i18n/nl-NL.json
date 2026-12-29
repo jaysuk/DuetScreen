@@ -432,6 +432,7 @@
       },
       "tabs": {
         "general": "Algemeen",
+        "keyboard": "Toetsenbord",
         "connection": "Verbinding",
         "display": "Scherm",
         "developer": "Ontwikkelaar",
@@ -498,6 +499,39 @@
       "firmware_version": "DuetScreen",
       "font": "Lettertype",
       "icons": "Pictogrammen",
+      "keyboard": {
+        "on_screen": "Schermtoetsenbord",
+        "usb": "USB-toetsenbord",
+        "try": "Uitproberen",
+        "try_hint": "Tik om te typen",
+        "letters": "Letters",
+        "case_key": "Hoofdlettertoets toont",
+        "case_key_hint": "Waar de toets ABC of abc voor staat",
+        "case_key_options": {
+          "next": "De volgende letters",
+          "in_use": "De huidige letters"
+        },
+        "shift": "Hoofdlettertoets als Shift",
+        "shift_hint": "Eén keer drukken voor één hoofdletter, twee keer om ze aan te houden, een derde keer om ze uit te zetten",
+        "text": "Tekst op toetsen",
+        "text_options": {
+          "largest": "Grootst",
+          "medium": "Middel",
+          "small": "Klein"
+        },
+        "height": "Hoogte",
+        "height_options": {
+          "low": "Laag",
+          "standard": "Standaard",
+          "tall": "Hoog"
+        },
+        "number_row": "Cijferrij",
+        "number_row_hint": "Cijfers boven de letters",
+        "popovers": "Ingedrukte toets vergroten",
+        "popovers_hint": "Toont hem boven je vinger. Hij wordt getypt bij het loslaten",
+        "gcode": "G-code-toetsen",
+        "gcode_hint": "In de console de letters van G-code naast een cijferblok"
+      },
       "keyboard_layout": "USB-toetsenbordindeling",
       "language": "Taal",
       "language_confirm": {
@@ -578,7 +612,6 @@
       "customise_start": "Aanpassen",
       "colours": "Kleuren",
       "groups": {
-        "language_keyboard": "Taal en toetsenbord",
         "machine": "Machinebediening",
         "jog_directions": "Jogrichtingen",
         "screen": "Beeldscherm",

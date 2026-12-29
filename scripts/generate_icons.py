@@ -391,6 +391,7 @@ ICONS: dict[str, Icon] = {
     # Settings' categories
     "settings_general": Icon("General settings", "tune", "sliders-horizontal"),
     "settings_display": Icon("Display settings", "desktop_windows", "monitor"),
+    "settings_keyboard": Icon("Keyboard settings", "keyboard", "keyboard"),
     "settings_notifications": Icon("Notification settings", "notifications", "bell"),
     "settings_connection": Icon("Connection settings", "wifi", "wifi-high"),
     "settings_system": Icon("System settings", "memory", "cpu"),

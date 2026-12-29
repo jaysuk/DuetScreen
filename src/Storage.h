@@ -158,6 +158,22 @@ extern const StorageKey<std::string_view> ID_UI_SIZE;
 extern const StorageKey<std::string_view> ID_FONT;
 extern const StorageKey<std::string_view> ID_ICON_FOLDER;
 extern const StorageKey<std::string_view> ID_KEYBOARD_LAYOUT;
+/** How the on-screen keyboard's letters are arranged: `qwerty`, `qwertz` or `azerty` */
+extern const StorageKey<std::string_view> ID_KEYBOARD_LETTERS;
+/** Whether the on-screen keyboard has a row of digits above its letters */
+extern const StorageKey<bool> ID_KEYBOARD_NUMBER_ROW;
+/** Whether its capitals key works as Shift: for one letter, and pressed again until pressed once more */
+extern const StorageKey<bool> ID_KEYBOARD_SHIFT;
+/** Whether its capitals key shows the letters in use, rather than those it changes to */
+extern const StorageKey<bool> ID_KEYBOARD_CASE_IN_USE;
+/** Whether a key pressed is shown above the finger */
+extern const StorageKey<bool> ID_KEYBOARD_POPOVERS;
+/** Whether G-code is typed on a page of its own */
+extern const StorageKey<bool> ID_KEYBOARD_GCODE;
+/** How large its keys' text may be: 0 as large as fits, 1 medium, 2 small */
+extern const StorageKey<int32_t> ID_KEYBOARD_TEXT;
+/** How high it is: 0 low, 1 standard, 2 tall */
+extern const StorageKey<int32_t> ID_KEYBOARD_HEIGHT;
 extern const StorageKey<bool> ID_UI_ANIMATIONS_ENABLED;
 extern const StorageKey<DisplayRotation> ID_DISPLAY_ROTATION;
 

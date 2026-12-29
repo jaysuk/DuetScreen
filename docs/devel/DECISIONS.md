@@ -11,3 +11,7 @@ Decided 2026-12-06. How agents organise, check and merge work is in [AGENTS.md](
 - Scripts stay checked by pyright in strict mode, as CI already does, rather than mypy and ruff. Changing it means a container rebuild, a CI job and fixes across `scripts/`.
 - Worktrees live in `.worktrees/`, which isn't tied to one agent harness, rather than `.claude/worktrees/`. Easy to change.
 - Developer docs live in `docs/devel/`, apart from the user guides in `docs/`, rather than flat beside them. Moving them again means updating the links to them.
+
+## 2. The keyboard's capitals key shows the letters in use
+
+Decided 2026-12-29. The key marked ABC or abc showed the letters it changes to, as LVGL's keyboard does, which reads as the wrong way round. It now shows the letters in use. Settings > Keyboard can put it back, and can make the key work as Shift: one press for one capital, two to keep them on. That is off by default, so the key works as before until someone asks for it. Changing either default is one line in [Storage.cpp](../../src/Storage.cpp).

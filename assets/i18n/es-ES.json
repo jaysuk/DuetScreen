@@ -432,6 +432,7 @@
       },
       "tabs": {
         "general": "General",
+        "keyboard": "Teclado",
         "connection": "Conexión",
         "display": "Pantalla",
         "developer": "Desarrollador",
@@ -498,6 +499,39 @@
       "firmware_version": "DuetScreen",
       "font": "Fuente",
       "icons": "Iconos",
+      "keyboard": {
+        "on_screen": "Teclado en pantalla",
+        "usb": "Teclado USB",
+        "try": "Probar",
+        "try_hint": "Toca para escribir",
+        "letters": "Letras",
+        "case_key": "La tecla de mayúsculas muestra",
+        "case_key_hint": "Qué significa la tecla ABC o abc",
+        "case_key_options": {
+          "next": "Las letras siguientes",
+          "in_use": "Las letras en uso"
+        },
+        "shift": "Tecla de mayúsculas como Shift",
+        "shift_hint": "Una pulsación para una mayúscula, dos para mantenerlas y una tercera para quitarlas",
+        "text": "Texto de las teclas",
+        "text_options": {
+          "largest": "El más grande",
+          "medium": "Mediano",
+          "small": "Pequeño"
+        },
+        "height": "Altura",
+        "height_options": {
+          "low": "Baja",
+          "standard": "Estándar",
+          "tall": "Alta"
+        },
+        "number_row": "Fila de números",
+        "number_row_hint": "Dígitos encima de las letras",
+        "popovers": "Ampliar la tecla pulsada",
+        "popovers_hint": "La muestra encima del dedo. Se escribe al soltarla",
+        "gcode": "Teclas de G-code",
+        "gcode_hint": "En la consola, las letras que usa el G-code junto a un teclado numérico"
+      },
       "keyboard_layout": "Distribución del teclado USB",
       "language": "Idioma",
       "language_confirm": {
@@ -578,7 +612,6 @@
       "customise_start": "Personalizar",
       "colours": "Colores",
       "groups": {
-        "language_keyboard": "Idioma y teclado",
         "machine": "Control de la máquina",
         "jog_directions": "Sentidos de desplazamiento",
         "screen": "Pantalla",

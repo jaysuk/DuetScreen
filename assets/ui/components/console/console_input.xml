@@ -18,7 +18,7 @@
 		<ds_textarea name="input" one_line="true" placeholder_tag="tr.console.input_placeholder" height="100%"
                      style_min_height="content"
 					 flex_grow="1" style_text_align="left" bind_text="source.console.input" keyboard="$keyboard"
-					 keyboard_mode="text_upper" hide_keyboard_on_ready="false">
+					 keyboard_mode="gcode" hide_keyboard_on_ready="false">
 			<action trigger="value_changed" name="actions.console.input"/>
 			<action trigger="ready" name="actions.console.send"/>
 		</ds_textarea>

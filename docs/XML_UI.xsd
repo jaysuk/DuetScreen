@@ -472,8 +472,20 @@
 			<xs:enumeration value="source.settings.highlight_refreshes"/>
 			<xs:enumeration value="source.settings.icon_set"/>
 			<xs:enumeration value="source.settings.icon_set_options"/>
+			<xs:enumeration value="source.settings.keyboard_case_key"/>
+			<xs:enumeration value="source.settings.keyboard_case_key_options"/>
+			<xs:enumeration value="source.settings.keyboard_gcode"/>
+			<xs:enumeration value="source.settings.keyboard_height"/>
+			<xs:enumeration value="source.settings.keyboard_height_options"/>
 			<xs:enumeration value="source.settings.keyboard_layout"/>
 			<xs:enumeration value="source.settings.keyboard_layout_options"/>
+			<xs:enumeration value="source.settings.keyboard_letters"/>
+			<xs:enumeration value="source.settings.keyboard_letters_options"/>
+			<xs:enumeration value="source.settings.keyboard_number_row"/>
+			<xs:enumeration value="source.settings.keyboard_popovers"/>
+			<xs:enumeration value="source.settings.keyboard_shift"/>
+			<xs:enumeration value="source.settings.keyboard_text"/>
+			<xs:enumeration value="source.settings.keyboard_text_options"/>
 			<xs:enumeration value="source.settings.language"/>
 			<xs:enumeration value="source.settings.language_options"/>
 			<xs:enumeration value="source.settings.machine_position_mode"/>
@@ -1128,6 +1140,7 @@
 			<xs:enumeration value="settings_display"/>
 			<xs:enumeration value="settings_general"/>
 			<xs:enumeration value="settings_jog_direction"/>
+			<xs:enumeration value="settings_keyboard"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_plugin"/>
 			<xs:enumeration value="settings_plugin_file"/>
@@ -1356,6 +1369,7 @@
 			<xs:enumeration value="settings_display"/>
 			<xs:enumeration value="settings_general"/>
 			<xs:enumeration value="settings_jog_direction"/>
+			<xs:enumeration value="settings_keyboard"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_plugin"/>
 			<xs:enumeration value="settings_plugin_file"/>
@@ -1651,6 +1665,7 @@
 			<xs:enumeration value="settings_display"/>
 			<xs:enumeration value="settings_general"/>
 			<xs:enumeration value="settings_jog_direction"/>
+			<xs:enumeration value="settings_keyboard"/>
 			<xs:enumeration value="settings_notifications"/>
 			<xs:enumeration value="settings_plugin"/>
 			<xs:enumeration value="settings_plugin_file"/>
@@ -1847,6 +1862,9 @@
 			<xs:enumeration value="jog_step"/>
 			<xs:enumeration value="keyboard_button"/>
 			<xs:enumeration value="keyboard_button_checked_bg"/>
+			<xs:enumeration value="keyboard_text_large"/>
+			<xs:enumeration value="keyboard_text_medium"/>
+			<xs:enumeration value="keyboard_text_small"/>
 			<xs:enumeration value="knob"/>
 			<xs:enumeration value="led"/>
 			<xs:enumeration value="line"/>
@@ -2729,7 +2747,6 @@
 			<xs:enumeration value="tr.settings.groups.erase"/>
 			<xs:enumeration value="tr.settings.groups.home"/>
 			<xs:enumeration value="tr.settings.groups.jog_directions"/>
-			<xs:enumeration value="tr.settings.groups.language_keyboard"/>
 			<xs:enumeration value="tr.settings.groups.logging"/>
 			<xs:enumeration value="tr.settings.groups.machine"/>
 			<xs:enumeration value="tr.settings.groups.messages"/>
@@ -2768,6 +2785,31 @@
 			<xs:enumeration value="tr.settings.job_progress_source"/>
 			<xs:enumeration value="tr.settings.job_progress_source_options.duration"/>
 			<xs:enumeration value="tr.settings.job_progress_source_options.file"/>
+			<xs:enumeration value="tr.settings.keyboard.case_key"/>
+			<xs:enumeration value="tr.settings.keyboard.case_key_hint"/>
+			<xs:enumeration value="tr.settings.keyboard.case_key_options.in_use"/>
+			<xs:enumeration value="tr.settings.keyboard.case_key_options.next"/>
+			<xs:enumeration value="tr.settings.keyboard.gcode"/>
+			<xs:enumeration value="tr.settings.keyboard.gcode_hint"/>
+			<xs:enumeration value="tr.settings.keyboard.height"/>
+			<xs:enumeration value="tr.settings.keyboard.height_options.low"/>
+			<xs:enumeration value="tr.settings.keyboard.height_options.standard"/>
+			<xs:enumeration value="tr.settings.keyboard.height_options.tall"/>
+			<xs:enumeration value="tr.settings.keyboard.letters"/>
+			<xs:enumeration value="tr.settings.keyboard.number_row"/>
+			<xs:enumeration value="tr.settings.keyboard.number_row_hint"/>
+			<xs:enumeration value="tr.settings.keyboard.on_screen"/>
+			<xs:enumeration value="tr.settings.keyboard.popovers"/>
+			<xs:enumeration value="tr.settings.keyboard.popovers_hint"/>
+			<xs:enumeration value="tr.settings.keyboard.shift"/>
+			<xs:enumeration value="tr.settings.keyboard.shift_hint"/>
+			<xs:enumeration value="tr.settings.keyboard.text"/>
+			<xs:enumeration value="tr.settings.keyboard.text_options.largest"/>
+			<xs:enumeration value="tr.settings.keyboard.text_options.medium"/>
+			<xs:enumeration value="tr.settings.keyboard.text_options.small"/>
+			<xs:enumeration value="tr.settings.keyboard.try"/>
+			<xs:enumeration value="tr.settings.keyboard.try_hint"/>
+			<xs:enumeration value="tr.settings.keyboard.usb"/>
 			<xs:enumeration value="tr.settings.keyboard_layout"/>
 			<xs:enumeration value="tr.settings.language"/>
 			<xs:enumeration value="tr.settings.language_confirm.text"/>
@@ -2860,6 +2902,7 @@
 			<xs:enumeration value="tr.settings.tabs.developer"/>
 			<xs:enumeration value="tr.settings.tabs.display"/>
 			<xs:enumeration value="tr.settings.tabs.general"/>
+			<xs:enumeration value="tr.settings.tabs.keyboard"/>
 			<xs:enumeration value="tr.settings.tabs.notifications"/>
 			<xs:enumeration value="tr.settings.tabs.system"/>
 			<xs:enumeration value="tr.settings.theme"/>
@@ -4448,7 +4491,7 @@
 	</xs:attributeGroup>
 	<xs:attributeGroup name="ds_keyboard.attributes">
 		<xs:attribute name="mode" type="xs:string">
-			<xs:annotation><xs:documentation>Key layout: `text` (default), `text_upper` or `number`</xs:documentation></xs:annotation>
+			<xs:annotation><xs:documentation>What is typed: `text` (default), `text_upper` (capitals first), `number`, or `gcode` (G-code's letters beside a number pad if the user has that on, else as `text_upper`)</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="textarea" type="xs:string">
 			<xs:annotation><xs:documentation>Always type into the text box of this name: the nearest one around the keyboard, written before it</xs:documentation></xs:annotation>
@@ -4766,7 +4809,7 @@
 			<xs:annotation><xs:documentation>Follow a text subject for the characters that may be typed; empty for any</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="keyboard_mode" type="xs:string">
-			<xs:annotation><xs:documentation>Keyboard layout to show: `text` (default), `text_upper` or `number`</xs:documentation></xs:annotation>
+			<xs:annotation><xs:documentation>What is typed: `text` (default), `text_upper`, `number` or `gcode`, as `&lt;ds_keyboard&gt;`'s `mode`</xs:documentation></xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="bind_keyboard_mode" type="subject">
 			<xs:annotation><xs:documentation>Follow a text subject for the keyboard layout, as `keyboard_mode`</xs:documentation></xs:annotation>
@@ -8877,7 +8920,7 @@
 		</xs:complexType>
 	</xs:element>
 	<xs:element name="ds_keyboard">
-		<xs:annotation><xs:documentation>An on-screen keyboard with DuetScreen's key layouts. A `&lt;ds_textarea&gt;` brings it up and types into it, so it is usually written `hidden=&quot;true&quot;`; or, with `textarea`, it always types into one box. Its OK key raises `ready`. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
+		<xs:annotation><xs:documentation>An on-screen keyboard, its keys as the user has set them under Settings &gt; Keyboard, their text as large as fits. A `&lt;ds_textarea&gt;` brings it up and types into it, so it is usually written `hidden=&quot;true&quot;`; or, with `textarea`, it always types into one box. Its OK key raises `ready`. Also takes every lv_obj attribute.</xs:documentation></xs:annotation>
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="ds_keyboard.attributes"/>
@@ -20664,6 +20707,14 @@
 		<xs:complexType>
 			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="ds_setting.attributes"/>
+			<xs:attributeGroup ref="lv_obj.attributes"/>
+			<xs:anyAttribute processContents="lax"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="settings_keyboard">
+		<xs:annotation><xs:documentation>Component from assets/ui/components/settings/settings_keyboard.xml.</xs:documentation></xs:annotation>
+		<xs:complexType>
+			<xs:group ref="anyContent"/>
 			<xs:attributeGroup ref="lv_obj.attributes"/>
 			<xs:anyAttribute processContents="lax"/>
 		</xs:complexType>

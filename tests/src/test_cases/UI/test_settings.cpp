@@ -63,19 +63,6 @@ TEST_F(TestGeneralSettings, TogglesAreStored)
 	EXPECT_TRUE(StorageHelper::getData(ID_SHOW_CONFIRMATION_DIALOGS));
 }
 
-TEST_F(TestGeneralSettings, ChoicesAreStored)
-{
-	const auto stored = static_cast<uint32_t>(StorageHelper::getData(ID_KEYBOARD_LAYOUT) == "gb" ? 1 : 0);
-	lv_obj_send_event(choiceOf("keyboard_layout"), LV_EVENT_CLICKED, nullptr);
-	EXPECT_EQ(TestDialogs::chosenIndex(), static_cast<int32_t>(stored));
-	TestDialogs::choose(1);
-	EXPECT_EQ(StorageHelper::getData(ID_KEYBOARD_LAYOUT), "gb");
-
-	lv_obj_send_event(choiceOf("keyboard_layout"), LV_EVENT_CLICKED, nullptr);
-	TestDialogs::choose(stored);
-	runTimers(); // The prompt gone is deleted after the event that answered it
-}
-
 TEST_F(TestGeneralSettings, OneOfAFewIsChosenWithItsButton)
 {
 	const auto stored = StorageHelper::getData(ID_JOB_PROGRESS_SOURCE);
@@ -113,6 +100,59 @@ TEST_F(TestGeneralSettings, ALanguageIsOnlyChangedAfterAsking)
 	EXPECT_EQ(TestDialogs::chosenIndex(), static_cast<int32_t>(current)) << "No keeps the language in use";
 	TestDialogs::tapHeader("close");
 	runTimers();
+}
+
+class TestKeyboardSettings : public UiTestSuite
+{
+  protected:
+	TestKeyboardSettings()
+	{
+		tab.setSize(800, 600);
+		tab.show();
+	}
+
+	/** The choice of the setting called `name` */
+	lv_obj_t* choiceOf(const char* name)
+	{
+		return lv_obj_find_by_name(lv_obj_find_by_name(tab.getRootPtr(), name), "choice");
+	}
+
+	UI::Xml::XmlView tab{"settings_keyboard", screen, "settings_keyboard"};
+};
+
+TEST_F(TestKeyboardSettings, TheUsbLayoutIsStored)
+{
+	const auto stored = static_cast<uint32_t>(StorageHelper::getData(ID_KEYBOARD_LAYOUT) == "gb" ? 1 : 0);
+	lv_obj_send_event(choiceOf("keyboard_layout"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_EQ(TestDialogs::chosenIndex(), static_cast<int32_t>(stored));
+	TestDialogs::choose(1);
+	EXPECT_EQ(StorageHelper::getData(ID_KEYBOARD_LAYOUT), "gb");
+
+	lv_obj_send_event(choiceOf("keyboard_layout"), LV_EVENT_CLICKED, nullptr);
+	TestDialogs::choose(stored);
+	runTimers(); // The prompt gone is deleted after the event that answered it
+}
+
+TEST_F(TestKeyboardSettings, TheOnScreenKeyboardsAreStored)
+{
+	setSetting("keyboard_letters", 2);
+	EXPECT_EQ(StorageHelper::getData(ID_KEYBOARD_LETTERS), "azerty");
+	setSetting("keyboard_letters", 0);
+	EXPECT_EQ(StorageHelper::getData(ID_KEYBOARD_LETTERS), "qwerty");
+
+	setSetting("keyboard_case_key", 0);
+	EXPECT_FALSE(StorageHelper::getData(ID_KEYBOARD_CASE_IN_USE));
+	setSetting("keyboard_case_key", 1);
+	EXPECT_TRUE(StorageHelper::getData(ID_KEYBOARD_CASE_IN_USE));
+
+	setSetting("keyboard_shift", 1);
+	EXPECT_TRUE(StorageHelper::getData(ID_KEYBOARD_SHIFT));
+	setSetting("keyboard_shift", 0);
+	EXPECT_FALSE(StorageHelper::getData(ID_KEYBOARD_SHIFT));
+
+	setSetting("keyboard_text", 2);
+	EXPECT_EQ(StorageHelper::getData(ID_KEYBOARD_TEXT), 2);
+	setSetting("keyboard_text", 0);
 }
 
 class TestDisplaySettings : public UiTestSuite

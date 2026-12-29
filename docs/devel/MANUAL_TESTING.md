@@ -8,6 +8,7 @@ These were built and tested against the simulated Duet and fakes only. Check eac
 
 - **Erasing**: Settings › System › Erase; check the settings, saved networks and the user UI folder's `local/` and `saved/` are gone and bundles copied there by hand remain.
 - **Highlighting refreshed areas**: Settings › Developer › Highlight refreshed areas; check that highlights can be seen and go again, in each rotation, that the screen can still be used while a list is scrolled, and that turning it off leaves nothing behind.
+- **On-screen keyboard**: Settings › Keyboard, typing in its box; check that every key can be hit on the touch panel at each height, that fast typing loses nothing with **Enlarge the key pressed** on and off, and that **Capitals key works as Shift** gives one capital for one press and keeps them on for two.
 
 ## Checks
 

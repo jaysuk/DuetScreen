@@ -23,7 +23,9 @@
 		<style name="main_cell" grid_cell_column_pos="1" grid_cell_column_span="1" grid_cell_x_align="stretch"
 			   grid_cell_row_pos="1" grid_cell_row_span="1" grid_cell_y_align="stretch"/>
 		<!-- The keyboard, at the bottom of the main window's cell (after main_cell) -->
-		<style name="keyboard_cell" grid_cell_y_align="end"/>
+		<style name="keyboard_cell" grid_cell_y_align="end" height="40%"/>
+		<style name="keyboard_low" height="32%"/>
+		<style name="keyboard_tall" height="50%"/>
 		<style name="sidebar_cell" grid_cell_column_pos="0" grid_cell_column_span="1" grid_cell_x_align="start"
 			   grid_cell_row_pos="0" grid_cell_row_span="2" grid_cell_y_align="stretch"/>
 
@@ -92,10 +94,12 @@
 		  The shared keyboard: a ds_textarea in any page or dialog finds it by its name, and brings it up. Last, so it is
 		  over the alerts too, but in the main window's grid cell (not floating), so it leaves the sidebar uncovered.
 		-->
-		<ds_keyboard name="keyboard" hidden="true" height="40%">
+		<ds_keyboard name="keyboard" hidden="true">
 			<style name="main_cell"/>
 			<bind_style_if_eq name="main_cell_portrait" subject="source.screen.portrait" ref_value="1"/>
 			<style name="keyboard_cell"/>
+			<bind_style_if_eq name="keyboard_low" subject="source.settings.keyboard_height" ref_value="0"/>
+			<bind_style_if_eq name="keyboard_tall" subject="source.settings.keyboard_height" ref_value="2"/>
 		</ds_keyboard>
 	</view>
 </component>

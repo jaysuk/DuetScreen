@@ -1,0 +1,42 @@
+<!--
+  Settings > Keyboard: the on-screen keyboard's keys, with a box to try them in, and the layout of a USB keyboard. Each
+  setting is a row (ds_setting) in a group, stored as soon as it is changed; the keyboard follows it the next time it
+  comes up.
+
+  Data:     source.settings.keyboard_* (src/UI/Xml/Data/SettingsSource.h; declared in
+            src/UI/Presenters/Settings/KeyboardSettings.cpp)
+  Actions:  actions.settings.set
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column">
+		<style name="card"/>
+		<style name="setting_page"/>
+
+		<ds_setting_group name="on_screen" title_tag="tr.settings.keyboard.on_screen">
+			<ds_setting name="try" title_tag="tr.settings.keyboard.try">
+				<ds_textarea name="try_box" one_line="true" placeholder_tag="tr.settings.keyboard.try_hint" width="55%"
+							 height="content"/>
+			</ds_setting>
+			<settings_choice name="letters" title_tag="tr.settings.keyboard.letters" setting="keyboard_letters"
+							 side_by_side="true"/>
+			<settings_choice name="case_key" title_tag="tr.settings.keyboard.case_key"
+							 hint_tag="tr.settings.keyboard.case_key_hint" setting="keyboard_case_key" side_by_side="true"/>
+			<settings_toggle name="shift" title_tag="tr.settings.keyboard.shift"
+							 hint_tag="tr.settings.keyboard.shift_hint" setting="keyboard_shift"/>
+			<settings_choice name="text" title_tag="tr.settings.keyboard.text" setting="keyboard_text"
+							 side_by_side="true"/>
+			<settings_choice name="height" title_tag="tr.settings.keyboard.height" setting="keyboard_height"
+							 side_by_side="true"/>
+			<settings_toggle name="number_row" title_tag="tr.settings.keyboard.number_row"
+							 hint_tag="tr.settings.keyboard.number_row_hint" setting="keyboard_number_row"/>
+			<settings_toggle name="popovers" title_tag="tr.settings.keyboard.popovers"
+							 hint_tag="tr.settings.keyboard.popovers_hint" setting="keyboard_popovers"/>
+			<settings_toggle name="gcode" title_tag="tr.settings.keyboard.gcode"
+							 hint_tag="tr.settings.keyboard.gcode_hint" setting="keyboard_gcode"/>
+		</ds_setting_group>
+
+		<ds_setting_group name="usb" title_tag="tr.settings.keyboard.usb">
+			<settings_choice name="keyboard_layout" title_tag="tr.settings.keyboard_layout" setting="keyboard_layout"/>
+		</ds_setting_group>
+	</view>
+</component>
