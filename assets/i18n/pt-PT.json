@@ -187,7 +187,13 @@
       "on_drive": "A versão {:s} está na unidade USB",
       "drive_in": "Unidade USB ligada",
       "not_idle": "A impressora não está inativa",
-      "not_loaded": "Não carregado: {:s}"
+      "not_loaded": "Não carregado: {:s}",
+      "details": "Detalhes",
+      "version_label": "Versão",
+      "author": "Autor",
+      "license": "Licença",
+      "macros": "Macros",
+      "homepage": "Página web"
     },
     "usb": { /* USB drives: the Files page's USB tab and dialog */
       "title": "Pen USB",
@@ -202,6 +208,7 @@
       "plugin_warning": "Um plugin pode enviar G-code: instale apenas os que são de confiança.",
       "plugin_replaces": "Substitui a versão instalada {:s}.",
       "plugin_macros": "Copia macros para a impressora: {:s}",
+      "plugin_license": "Licença: {:s}",
       "plugin_installing": "A instalar o plugin…",
       "plugin_installed": "O plugin está instalado.",
       "plugin_refused": "Não é possível instalar o plugin: {:s}",

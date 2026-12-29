@@ -102,6 +102,8 @@ namespace UI::Xml::PluginPackage
 			info.version = textField(manifest, "version");
 			info.author = textField(manifest, "author");
 			info.description = textField(manifest, "description");
+			info.license = textField(manifest, "license");
+			info.homepage = textField(manifest, "homepage");
 			return info;
 		}
 	} // namespace

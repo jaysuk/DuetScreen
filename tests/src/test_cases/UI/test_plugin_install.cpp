@@ -100,6 +100,25 @@ TEST_F(TestPluginInstall, APackageSaysWhatItIs)
 	EXPECT_EQ(info->author, "Jay");
 }
 
+TEST_F(TestPluginInstall, APackageGivesItsLicenceAndHomepageIfItHasThem)
+{
+	std::string error;
+	auto info = PluginPackage::inspect(
+		package({{"manifest.json",
+				  R"({"id": "demo", "ui_api": "1.0", "license": "MIT", "homepage": "https://example.com/demo"})"}}),
+		error);
+	ASSERT_TRUE(info.has_value()) << error;
+	EXPECT_EQ(info->license, "MIT");
+	EXPECT_EQ(info->homepage, "https://example.com/demo");
+
+	// Not text, as good as not there
+	info =
+		PluginPackage::inspect(package({{"manifest.json", R"({"id": "demo", "ui_api": "1.0", "license": 3})"}}), error);
+	ASSERT_TRUE(info.has_value()) << error;
+	EXPECT_EQ(info->license, "");
+	EXPECT_EQ(info->homepage, "");
+}
+
 TEST_F(TestPluginInstall, PathsThatLeaveTheFolderAreRefused)
 {
 	for (const std::string name : {"../evil.sh", "components/../../evil.sh", "/etc/evil", "a\\..\\b"})
