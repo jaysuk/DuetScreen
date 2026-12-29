@@ -345,7 +345,7 @@ namespace UI::Xml::Layouts
 					}
 				}
 			}
-			syncDirectory(s_localDir / "layouts");
+			utils::syncFolder(s_localDir / "layouts");
 		}
 		const std::string removed = it->first;
 		s_slots.erase(it);
