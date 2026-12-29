@@ -243,8 +243,12 @@ namespace UpgradeHelper
 				{
 					contents.hooks |= entry.name == "pre-update" || entry.name == "post-update";
 					const bool regular = entry.type == '0' || entry.type == '\0';
-					return entry.name == "buildroot_version" && regular ? TarArchive::Take::Read
-																		: TarArchive::Take::Skip;
+					if (entry.name != "buildroot_version" || !regular)
+					{
+						return TarArchive::Take::Skip;
+					}
+					// Read into memory whole: a version is short
+					return entry.size > 64 * 1024 ? TarArchive::Take::Stop : TarArchive::Take::Read;
 				},
 				[&contents](const TarArchive::Entry&, std::string&& data)
 				{
