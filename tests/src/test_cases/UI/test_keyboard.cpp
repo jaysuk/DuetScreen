@@ -12,6 +12,7 @@
 #include "test_utils/UiTestSuite.h"
 #include "utils/StorageHelper.h"
 #include <gtest/gtest.h>
+#include <map>
 #include <string>
 #include <string_view>
 
@@ -235,4 +236,36 @@ TEST_F(TestKeyboard, OnlyKeysThatTypeAreEnlarged)
 	EXPECT_TRUE(lv_buttonmatrix_has_button_ctrl(m_keyboard, keyOf("q"), LV_BUTTONMATRIX_CTRL_POPOVER));
 	EXPECT_FALSE(lv_buttonmatrix_has_button_ctrl(m_keyboard, keyOf("abc"), LV_BUTTONMATRIX_CTRL_POPOVER));
 	EXPECT_FALSE(lv_buttonmatrix_has_button_ctrl(m_keyboard, keyOf(LV_SYMBOL_BACKSPACE), LV_BUTTONMATRIX_CTRL_POPOVER));
+}
+
+TEST_F(TestKeyboard, MarksKeepOffTheEdgeOfALowKey)
+{
+	open("text", "900", "186");			  // As low as Settings > Keyboard makes it
+	std::map<std::string, int32_t> under; // How far above its key's edge each mark ends
+	lv_obj_add_flag(m_keyboard, LV_OBJ_FLAG_SEND_DRAW_TASK_EVENTS);
+	const auto record = [](lv_event_t* e)
+	{
+		lv_draw_task_t* task = lv_event_get_draw_task(e);
+		const lv_draw_label_dsc_t* label = lv_draw_task_get_label_dsc(task);
+		if (label == nullptr || label->text == nullptr ||
+			std::string_view("_,.").find(label->text) == std::string::npos)
+		{
+			return;
+		}
+		lv_font_glyph_dsc_t glyph;
+		ASSERT_TRUE(lv_font_get_glyph_dsc(label->font, &glyph, static_cast<uint32_t>(label->text[0]), 0));
+		const lv_obj_t* keyboard = lv_event_get_target_obj(e);
+		const auto* matrix = reinterpret_cast<const lv_buttonmatrix_t*>(keyboard);
+		const int32_t edge = keyboard->coords.y1 + matrix->button_areas[label->base.id1].y2;
+		const int32_t end = task->area.y1 + lv_font_get_line_height(label->font) - label->font->base_line - glyph.ofs_y;
+		(*static_cast<std::map<std::string, int32_t>*>(lv_event_get_user_data(e)))[label->text] = edge - end;
+	};
+	lv_obj_add_event_cb(m_keyboard, record, LV_EVENT_DRAW_TASK_ADDED, &under);
+	lv_obj_invalidate(m_keyboard);
+	lv_refr_now(nullptr);
+	ASSERT_EQ(under.size(), 3u);
+	for (const auto& [mark, room] : under)
+	{
+		EXPECT_GE(room, 5) << mark;
+	}
 }

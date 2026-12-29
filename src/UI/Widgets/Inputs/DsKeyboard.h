@@ -67,6 +67,9 @@ namespace UI::Xml
 		/** Whether every key's text fits it in @p font. */
 		bool fits(const lv_font_t* font) const;
 
+		/** A key's text is about to be drawn: raise a mark low on the line (`_`, `,`, `.`) off the edge of the key. */
+		static void drawCb(lv_event_t* e);
+
 		/** A key was pressed: change page if it does that, else leave it to LVGL. */
 		static void keyCb(lv_event_t* e);
 
