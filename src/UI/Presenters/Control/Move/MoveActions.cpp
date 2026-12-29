@@ -247,21 +247,6 @@ namespace UI::MoveActions
 		}
 
 		/**
-		 * `value` for G-code, to 0.0001: never with an exponent, whose E would be read as an axis, nor rounded to six
-		 * digits, as {:g} would
-		 */
-		std::string gcodeNumber(float value)
-		{
-			std::string text = fmt::format("{:.4f}", value);
-			text.erase(text.find_last_not_of('0') + 1);
-			if (text.ends_with('.'))
-			{
-				text.pop_back();
-			}
-			return text == "-0" ? "0" : text;
-		}
-
-		/**
 		 * `actions.move.edit_offset`: ask for the offset of its column's axis in workplace `arg`, and set it
 		 * (G10 L2)
 		 */
@@ -300,7 +285,7 @@ namespace UI::MoveActions
 						 fmt::format("G10 L2 P{:d} {:s}{:s}\n",
 									 workplace,
 									 Xml::PrinterModel::axisGcode(letter),
-									 gcodeNumber(rotary ? value : Units::convertDisplayedDistanceToDuetUnits(value))));
+									 utils::gcodeNumber(rotary ? value : Units::convertDisplayedDistanceToDuetUnits(value))));
 				 },
 				 .asker = args.target});
 		}
