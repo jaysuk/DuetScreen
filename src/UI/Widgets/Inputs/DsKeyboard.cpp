@@ -60,6 +60,8 @@ namespace UI::Xml
 		lv_obj_add_event_cb(root, releasedCb, LV_EVENT_PRESS_LOST, this);
 		lv_obj_add_event_cb(root, fitCb, LV_EVENT_SIZE_CHANGED, this);
 		lv_obj_add_event_cb(root, fitCb, LV_EVENT_STYLE_CHANGED, this);
+		lv_obj_add_event_cb(root, drawCb, LV_EVENT_DRAW_TASK_ADDED, this);
+		lv_obj_add_flag(root, LV_OBJ_FLAG_SEND_DRAW_TASK_EVENTS);
 		open(Mode::Text);
 	}
 
@@ -198,6 +200,37 @@ namespace UI::Xml
 			}
 		}
 		return true;
+	}
+
+	void DsKeyboard::drawCb(lv_event_t* e)
+	{
+		lv_draw_task_t* task = lv_event_get_draw_task(e);
+		const lv_draw_label_dsc_t* label = lv_draw_task_get_label_dsc(task);
+		if (label == nullptr || label->text == nullptr)
+		{
+			return;
+		}
+		const std::string_view text = label->text;
+		if (text != "_" && text != "," && text != ".")
+		{
+			return;
+		}
+		// The point goes with the comma, whose tail is lower, so that they stay level
+		lv_font_glyph_dsc_t glyph;
+		if (!lv_font_get_glyph_dsc(label->font, &glyph, text == "_" ? '_' : ',', 0))
+		{
+			return;
+		}
+		// LVGL puts the line in the middle of the key; the mark is to end at least a fifth of the key above its edge
+		const auto* matrix = reinterpret_cast<const lv_buttonmatrix_t*>(lv_event_get_target_obj(e));
+		const int32_t height = lv_area_get_height(&matrix->button_areas[label->base.id1]);
+		const int32_t under =
+			(height - lv_font_get_line_height(label->font)) / 2 + label->font->base_line + glyph.ofs_y;
+		if (const int32_t raise = height / 5 - under; raise > 0)
+		{
+			lv_area_move(&task->area, 0, -raise);
+			lv_area_move(&task->_real_area, 0, -raise);
+		}
 	}
 
 	void DsKeyboard::keyCb(lv_event_t* e)
