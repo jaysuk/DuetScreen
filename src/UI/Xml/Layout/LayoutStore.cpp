@@ -25,28 +25,39 @@ namespace UI::Xml::Layouts
 			std::optional<Layout> fallback; // The default: the last bundle's layout but the user's own
 			std::optional<Layout> saved;	// The user's own, or the default
 			std::optional<Layout> shown;	// What is shown: the saved layout, or one being previewed
-
-			/** Whether there is a layout for this shape of screen, saved or being previewed */
-			bool exists() const { return shown.has_value(); }
 		};
 
 		/** The layouts of one slot */
 		struct SlotLayouts
 		{
 			std::optional<Layout> locks; // The built-in layout, giving the locked items
-			Variant landscape;			 // For a landscape screen, and a portrait one when there is no portrait
+			Variant landscape;			 // For a landscape screen, if the slot has one
 			Variant portrait;			 // For a portrait screen, if the slot has one
-
-			/** The variant for `orientation`: the landscape one if there is no other */
-			Variant& at(Orientation orientation)
-			{
-				return orientation == Orientation::Portrait && portrait.exists() ? portrait : landscape;
-			}
 
 			/** The variant for `orientation` itself, which save() and preview() fill if the slot has none yet */
 			Variant& exactly(Orientation orientation)
 			{
 				return orientation == Orientation::Portrait ? portrait : landscape;
+			}
+
+			/** The variant for the other shape of screen than `orientation` */
+			Variant& other(Orientation orientation)
+			{
+				return orientation == Orientation::Portrait ? landscape : portrait;
+			}
+
+			/** The layout `which` (e.g. what is shown) for `orientation`: the other shape's if it has none */
+			const std::optional<Layout>& layout(std::optional<Layout> Variant::* which, Orientation orientation)
+			{
+				const std::optional<Layout>& own = exactly(orientation).*which;
+				return own ? own : other(orientation).*which;
+			}
+
+			/** Forget what is being previewed: show the saved layouts */
+			void showSaved()
+			{
+				landscape.shown = landscape.saved;
+				portrait.shown = portrait.saved;
 			}
 		};
 
@@ -55,11 +66,16 @@ namespace UI::Xml::Layouts
 		std::vector<LayoutListener*> s_listeners;				 // Told about changes
 		Orientation s_orientation = Orientation::Landscape;		 // The screen's shape: which variant is shown
 
-		/** The variant of `slot` the screen shows, or nullptr if the slot has no layout */
-		Variant* current(std::string_view slot)
+		/** The layout `which` of `slot` for the screen's shape, or nullptr if the slot has none */
+		const Layout* current(std::string_view slot, std::optional<Layout> Variant::* which)
 		{
 			const auto it = s_slots.find(slot);
-			return it == s_slots.end() ? nullptr : &it->second.at(s_orientation);
+			if (it == s_slots.end())
+			{
+				return nullptr;
+			}
+			const std::optional<Layout>& layout = it->second.layout(which, s_orientation);
+			return layout ? &*layout : nullptr;
 		}
 
 		/** The local bundle's file for `layout`: `<slot>.json`, or `<slot>.portrait.json` for a portrait one */
@@ -312,10 +328,7 @@ namespace UI::Xml::Layouts
 		for (auto& [name, slot] : s_slots)
 		{
 			// Nothing previewed carries over: the editor ends an edit before the screen turns
-			for (Variant* variant : {&slot.landscape, &slot.portrait})
-			{
-				variant->shown = variant->saved;
-			}
+			slot.showSaved();
 		}
 		for (const auto& [name, slot] : s_slots)
 		{
@@ -330,14 +343,12 @@ namespace UI::Xml::Layouts
 
 	const Layout* find(std::string_view slot)
 	{
-		const Variant* variant = current(slot);
-		return variant == nullptr || !variant->shown ? nullptr : &*variant->shown;
+		return current(slot, &Variant::shown);
 	}
 
 	const Layout* defaultFor(std::string_view slot)
 	{
-		const Variant* variant = current(slot);
-		return variant == nullptr || !variant->fallback ? nullptr : &*variant->fallback;
+		return current(slot, &Variant::fallback);
 	}
 
 	const Layout* locksFor(std::string_view slot)
@@ -358,12 +369,13 @@ namespace UI::Xml::Layouts
 
 	void hide(std::string_view name)
 	{
-		Variant* variant = current(name);
-		if (variant == nullptr || !variant->shown)
+		if (find(name) == nullptr)
 		{
 			return;
 		}
-		variant->shown.reset();
+		SlotLayouts& slot = s_slots.find(name)->second;
+		slot.landscape.shown.reset();
+		slot.portrait.shown.reset();
 		notify(name);
 	}
 
@@ -427,20 +439,35 @@ namespace UI::Xml::Layouts
 		SlotLayouts& slot = s_slots[layout.slot];
 		repair(layout, slot.locks ? &*slot.locks : nullptr);
 		Variant& variant = slot.exactly(layout.orientation);
-		const bool isDefault = variant.fallback && layout == *variant.fallback;
-		variant.saved = layout;
-		variant.shown = layout;
+		Variant& other = slot.other(layout.orientation);
+		// The title and icon are the page's, whatever the shape of the screen
+		const bool renamesOther = other.saved && !other.fallback && layout.page && other.saved->page != layout.page;
+		if (renamesOther)
+		{
+			other.saved->page = layout.page;
+			other.shown = other.saved;
+		}
+		const bool sameAsOther = !variant.fallback && other.saved && layout.sameButForShape(*other.saved);
+		const bool ownFile = !sameAsOther && !(variant.fallback && layout == *variant.fallback);
+		variant.saved = sameAsOther ? std::nullopt : std::optional(layout);
+		variant.shown = variant.saved;
 		notify(layout.slot);
 
 		if (s_localDir.empty())
 		{
 			return true;
 		}
+		if (renamesOther && !(ensureLocalManifest(error) &&
+							  writeSafely(localFile(*other.saved), other.saved->toJson().dump(2) + "\n", error)))
+		{
+			return false;
+		}
 		const std::filesystem::path file = localFile(layout);
 		std::error_code ec;
-		if (isDefault)
+		if (!ownFile)
 		{
-			// Back to the default: the user's own file would only stop later changes to the default showing
+			// Back to the default, or to the other shape's layout: the user's own file would only stop later changes
+			// to that showing
 			std::filesystem::remove(file, ec);
 			std::filesystem::remove(std::filesystem::path(file) += ".bak", ec);
 			return true;
@@ -465,19 +492,23 @@ namespace UI::Xml::Layouts
 
 	void revert(std::string_view name)
 	{
-		Variant* variant = current(name);
-		if (variant == nullptr || variant->shown == variant->saved)
+		const auto it = s_slots.find(name);
+		if (it == s_slots.end())
 		{
 			return;
 		}
-		variant->shown = variant->saved;
+		SlotLayouts& slot = it->second;
+		if (slot.landscape.shown == slot.landscape.saved && slot.portrait.shown == slot.portrait.saved)
+		{
+			return;
+		}
+		slot.showSaved();
 		notify(name);
 	}
 
 	const Layout* saved(std::string_view name)
 	{
-		const Variant* variant = current(name);
-		return variant == nullptr || !variant->saved ? nullptr : &*variant->saved;
+		return current(name, &Variant::saved);
 	}
 
 	void addListener(LayoutListener* listener)

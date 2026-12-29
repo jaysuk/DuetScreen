@@ -13,9 +13,9 @@
  *
  * A free slot can have a layout for each shape of screen (Orientation, see Layout.h), each with its own default and
  * user's own: the screen's shape (setOrientation()) picks which one find(), defaultFor(), saved() and revert() mean,
- * and a portrait screen shows the landscape layout of a slot that has no portrait one. save() and preview() go to
- * the layout's own orientation, so editing on a portrait screen never changes the landscape layout. The user's own
- * portrait layout is saved as `<slot>.portrait.json`.
+ * and a slot with a layout for only one shape shows it on a screen of the other too. save() and preview() go to the
+ * layout's own orientation, so editing on a portrait screen never changes the landscape layout, but for a page's title
+ * and icon, which are the same on both. The user's own portrait layout is saved as `<slot>.portrait.json`.
  *
  * The user's own layouts are a bundle of their own, the local bundle (`local/` in the user bundle folder), which the
  * on-screen editor writes and which loads after every other bundle. Like every other customisation it is only files
@@ -102,7 +102,9 @@ namespace UI::Xml
 
 		/**
 		 * Make `layout` the one its slot shows on a screen of its orientation, and save it as the user's own: or, if it
-		 * is the default, delete the user's own so the default shows. It is repaired first. Listeners are told.
+		 * is the default, delete the user's own so the default shows; likewise if the slot has no default for this
+		 * shape and it is the same as the other shape's, which then shows on both. The title and icon of a page of the
+		 * user's are saved for both shapes. It is repaired first. Listeners are told.
 		 * @param error Set to what went wrong if false is returned; the layout is shown anyway
 		 */
 		bool save(Layout layout, std::string& error);

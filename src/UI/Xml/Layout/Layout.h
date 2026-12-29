@@ -19,8 +19,8 @@
  * A `free` layout places each widget in a rectangle of pixels of an area `width` by `height`, the size of the slot it
  * was made for: a slot of another size shows it scaled to fit. A free slot can have a layout for each shape of
  * screen: one with `"orientation": "portrait"` is shown while the screen is portrait (rotated by 90° or 270°), and
- * one without, or with `"landscape"`, otherwise (see LayoutStore.h). A strip is the same in either. Rectangles may touch but not overlap. `snap` says
- * whether widgets the user drags snap to the edges near them (see Snap.h). A `strip` (a sidebar, a row of buttons)
+ * one without, or with `"landscape"`, otherwise; a slot with only one of them shows it on both (see LayoutStore.h). A
+ * strip is the same in either. Rectangles may touch but not overlap. `snap` says whether widgets the user drags snap to the edges near them (see Snap.h). A `strip` (a sidebar, a row of buttons)
  * shows its widgets one after another in the order listed, sized by their components. An item marked
  * `"locked": true` (the E-stop, the Settings button) can be moved but never removed or reconfigured, whatever later
  * layouts say.
@@ -136,6 +136,9 @@ namespace UI::Xml
 
 		/** Equal if every member is */
 		bool operator==(const Layout&) const = default;
+
+		/** Whether `other` is equal but for the shape of screen it is for */
+		bool sameButForShape(const Layout& other) const;
 
 		/** The item with this id, or nullptr */
 		const LayoutItem* find(std::string_view id) const;
