@@ -526,6 +526,7 @@ From [NavigationSource.cpp](../src/UI/Xml/Data/NavigationSource.cpp).
 | Name | Type | Description |
 | --- | --- | --- |
 | `source.navigation.screen` | text | Name of the open screen, or empty when the home screens are showing |
+| `source.navigation.added_buttons` | int | How many buttons the sidebar has besides the built-in ones, e.g. for the user's pages |
 
 ### backup
 

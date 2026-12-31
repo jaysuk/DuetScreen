@@ -16,12 +16,25 @@
 		<prop name="hold_arg" type="string" default=""/>
 	</api>
 
-	<view extends="lv_obj" width="100%" style_min_width="content" flex_grow="1" scrollable="false"
+	<styles>
+		<!-- As wide as its icon and label need; or, along the bottom of a portrait screen with buttons the user or a
+			 plugin added, an equal share of the width, so they all fit, with smaller labels, cut short where they are longer -->
+		<style name="own_width" min_width="content"/>
+		<style name="shared_width" min_width="0"/>
+		<style name="shared_text" pad_hor="1" text_font="font_subdued"/>
+	</styles>
+
+	<view extends="lv_obj" width="100%" flex_grow="1" scrollable="false"
 		  overflow_visible="true" ext_draw_size="400">
 		<style name="pad_zero"/>
-		<ds_button name="button" text="$label" icon="$icon" width="100%" height="100%" style_min_width="content"
+		<style name="own_width"/>
+		<bind_style_if name="shared_width" cond="source.screen.portrait eq 1 and source.navigation.added_buttons gt 0"/>
+		<ds_button name="button" text="$label" icon="$icon" width="100%" height="100%"
 				   long_mode="clip">
 			<style name="sidebar_btn"/>
+			<style name="own_width"/>
+			<bind_style_if name="shared_width" cond="source.screen.portrait eq 1 and source.navigation.added_buttons gt 0"/>
+			<bind_style_if name="shared_text" cond="source.screen.portrait eq 1 and source.navigation.added_buttons gt 0"/>
 			<action trigger="short_clicked" name="$tap_action" arg="$tap_arg"/>
 			<action trigger="long_pressed" name="$hold_action" arg="$hold_arg"/>
 		</ds_button>

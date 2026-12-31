@@ -1011,6 +1011,33 @@ TEST_F(TestCustomiseHome, EveryDialogFitsAPortraitScreen)
 	turn(1024, 600, "standard");
 }
 
+TEST_F(TestCustomiseHome, ThePortraitSidebarHasRoomForEveryPagesButton)
+{
+	auto& editor = UI::Xml::LayoutEditor::get();
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		turn(600, 1024, size);
+		start();
+		for (const char* title : {"Chamber", "Workshop lights", "Spindle"})
+		{
+			ASSERT_TRUE(editor.addPage(title, "fan.png").has_value());
+			lv_refr_now(nullptr);
+			SCOPED_TRACE(title);
+			for (const auto& item : editor.draft("sidebar")->items)
+			{
+				lv_obj_t* button = placed("sidebar", item.id.c_str());
+				ASSERT_NE(button, nullptr) << item.id;
+				EXPECT_TRUE(inside(button, lv_screen_active())) << item.id;
+				EXPECT_GE(lv_obj_get_width(button), 48) << item.id << " is too narrow to tap";
+			}
+		}
+		EXPECT_EQUAL_PICTURE(fmt::format("customise/sidebar_pages_{:s}_portrait.png", size).c_str());
+		editor.cancel();
+	}
+	turn(1024, 600, "standard");
+}
+
 TEST_F(TestCustomiseHome, TheToolbarIsDraggedByItsGrip)
 {
 	start();
