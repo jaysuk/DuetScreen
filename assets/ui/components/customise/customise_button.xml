@@ -9,6 +9,6 @@
 	</styles>
 	<view extends="ds_button">
 		<style name="beside"/>
-		<bind_style_if name="above" cond="size.portrait"/>
+		<bind_style_if name="above" cond="source.screen.portrait eq 1"/>
 	</view>
 </component>

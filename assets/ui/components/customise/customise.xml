@@ -4,10 +4,11 @@
   open.
 
   The bar runs along the bottom of the screen, or down the right of a portrait one, wrapping into two lines where one
-  doesn't fit. It floats there until the user drags it by its grip to wherever it is out of the way. It adds a widget
-  where the user chose (the widget pool), changes the selected widget's settings, removes it, turns snapping on or
-  off, undoes, resets the slot to its default, saves the layouts under a name (asked for) or loads a saved one, and
-  ends customising, throwing the changes away or keeping them. Saved layouts are files in the screen's user folder
+  doesn't fit. On a portrait screen it keeps to the main window, whose cell the home screen gives it, so it never
+  covers the sidebar along the bottom, and so the E-stop. It floats there until the user drags it by its grip to
+  wherever it is out of the way. It adds a widget where the user chose (the widget pool), changes the selected widget's
+  settings, removes it, turns snapping on or off, undoes, resets the slot to its default, saves the layouts under a
+  name (asked for) or loads a saved one, and ends customising, throwing the changes away or keeping them. Saved layouts are files in the screen's user folder
   (src/UI/Xml/Layout/LayoutLibrary.h). Widgets are selected, moved and resized on the screen itself (see
   src/UI/Widgets/Layout/DsLayout.h).
 
@@ -35,14 +36,14 @@
 	</styles>
 
 	<!-- The view itself is always shown (navigation owns its hidden flag); what is in it shows while customising -->
-	<view extends="lv_obj" width="100%" height="100%" floating="true" clickable="false" scrollable="false">
+	<view extends="lv_obj" width="100%" height="100%" clickable="false" scrollable="false">
 		<style name="pad_zero"/>
 
 		<ds_fit name="toolbar" arrangements="line wrapped" must_fit="bar" width="100%" height="100%" clickable="false"
 				scrollable="false">
 			<style name="pad_small"/>
 			<style name="bar_at_bottom"/>
-			<bind_style_if name="bar_at_right" cond="size.portrait"/>
+			<bind_style_if name="bar_at_right" cond="source.screen.portrait eq 1"/>
 			<bind_flag_if_eq subject="source.customise.editing" flag="hidden" ref_value="0"/>
 
 			<lv_obj name="bar" width="content" height="content" style_max_width="100%" style_max_height="100%"
@@ -50,7 +51,7 @@
 					style_pad_gap="#pad_small">
 				<style name="card"/>
 				<style name="row"/>
-				<bind_style_if name="column" cond="size.portrait"/>
+				<bind_style_if name="column" cond="source.screen.portrait eq 1"/>
 				<!-- Out of the way while any of its dialogs is open -->
 				<bind_flag_if cond="presenter.catalogue_open eq 1 or presenter.settings_open eq 1 or presenter.save_open eq 1 or presenter.load_open eq 1 or presenter.rule_open eq 1 or presenter.pages_open eq 1 or presenter.page_edit_open eq 1"
 							  flag="hidden"/>
@@ -62,14 +63,14 @@
 				<lv_obj name="groups" width="content" height="content" scrollable="false" style_pad_gap="#pad_small">
 					<style name="pad_zero"/>
 					<style name="row"/>
-					<bind_style_if name="column" cond="size.portrait ne fit.wrapped"/>
+					<bind_style_if name="column" cond="source.screen.portrait ne fit.wrapped"/>
 					<!-- Changing the widgets -->
 					<lv_obj name="widget_buttons" scrollable="false" style_pad_gap="#pad_small">
 						<style name="pad_zero"/>
 						<style name="row"/>
 						<style name="own_width"/>
-						<bind_style_if name="column" cond="size.portrait"/>
-						<bind_style_if name="widest" cond="size.portrait ne fit.wrapped"/>
+						<bind_style_if name="column" cond="source.screen.portrait eq 1"/>
+						<bind_style_if name="widest" cond="source.screen.portrait ne fit.wrapped"/>
 						<customise_button name="add" translation_tag="tr.customise.add" icon="increment.png">
 							<action trigger="clicked" name="actions.customise.open_catalogue"/>
 						</customise_button>
@@ -97,8 +98,8 @@
 						<style name="pad_zero"/>
 						<style name="row"/>
 						<style name="own_width"/>
-						<bind_style_if name="column" cond="size.portrait"/>
-						<bind_style_if name="widest" cond="size.portrait ne fit.wrapped"/>
+						<bind_style_if name="column" cond="source.screen.portrait eq 1"/>
+						<bind_style_if name="widest" cond="source.screen.portrait ne fit.wrapped"/>
 						<customise_button name="pages" translation_tag="tr.customise.pages" icon="files.png">
 							<action trigger="clicked" name="presenter.customise.pages"/>
 						</customise_button>
