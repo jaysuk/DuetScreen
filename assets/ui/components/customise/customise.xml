@@ -187,7 +187,8 @@
 				<style name="text_warning"/>
 				<bind_flag_if_eq subject="presenter.rule_problem" flag="hidden" ref_value=""/>
 			</lv_label>
-			<ds_dialog_footer name="footer">
+			<ds_dialog_footer name="footer" flex_flow="row_wrap" style_pad_row="8">
+				<!-- On two lines where three don't fit on one, e.g. on a portrait screen at the Large size -->
 				<ds_button name="remove_rule" translation_tag="tr.customise.rule_remove">
 					<style name="dialog_button"/>
 					<bind_flag_if_eq subject="presenter.has_rule" flag="hidden" ref_value="0"/>
@@ -211,7 +212,8 @@
 				   flex_flow="column">
 			<ds_list name="list" list="presenter.pages" item="customise_page" width="100%" height="content"
 					 flex_flow="column"/>
-			<ds_dialog_footer name="footer">
+			<ds_dialog_footer name="footer" flex_flow="row_wrap" style_pad_row="8">
+				<!-- On two lines where three don't fit on one, e.g. on a portrait screen at the Large size -->
 				<ds_button name="delete_page" translation_tag="tr.customise.delete">
 					<style name="dialog_button"/>
 					<bind_flag_if_eq subject="presenter.on_own_page" flag="hidden" ref_value="0"/>

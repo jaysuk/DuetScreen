@@ -30,6 +30,7 @@
 #include <filesystem>
 #include <fmt/format.h>
 #include <fstream>
+#include <functional>
 #include <gtest/gtest.h>
 #include <unistd.h>
 
@@ -483,6 +484,37 @@ class TestCustomiseHome : public UiTestSuite
 		return inner.x1 >= outer.x1 && inner.y1 >= outer.y1 && inner.x2 <= outer.x2 && inner.y2 <= outer.y2;
 	}
 
+	/** Every button of the dialog shown is whole: on its card, with room for its text */
+	static void expectButtonsWhole()
+	{
+		lv_refr_now(nullptr);
+		ASSERT_NE(TestDialogs::shown(), nullptr);
+		lv_obj_t* card = lv_obj_find_by_name(TestDialogs::host().root(), "card");
+		EXPECT_TRUE(inside(card, lv_screen_active()));
+		const std::function<void(lv_obj_t*)> check = [&](lv_obj_t* obj)
+		{
+			if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN))
+			{
+				return;
+			}
+			if (lv_obj_check_type(obj, &lv_button_class))
+			{
+				const std::string name = lv_obj_get_name(obj) ? lv_obj_get_name(obj) : "?";
+				EXPECT_TRUE(inside(obj, card)) << name;
+				if (name != "back" && name != "close") // The header's have an icon alone
+				{
+					EXPECT_LE(lv_obj_get_scroll_right(obj), 0) << name;
+				}
+				return;
+			}
+			for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++)
+			{
+				check(lv_obj_get_child(obj, static_cast<int32_t>(i)));
+			}
+		};
+		check(card);
+	}
+
 	fs::path m_userDir;
 	std::unique_ptr<UI::Xml::XmlView> m_home;
 };
@@ -891,6 +923,90 @@ TEST_F(TestCustomiseHome, APortraitScreenIsCustomisedByTouch)
 		EXPECT_EQ(editor.draft("sidebar")->items[0].id, "home");
 		tapToolbar("cancel");
 		EXPECT_FALSE(editor.isEditing());
+	}
+	turn(1024, 600, "standard");
+}
+
+TEST_F(TestCustomiseHome, EveryDialogFitsAPortraitScreen)
+{
+	auto& editor = UI::Xml::LayoutEditor::get();
+	std::string error;
+	ASSERT_TRUE(
+		UI::Xml::Layouts::save({.slot = "user_1", .width = 920, .height = 561, .page = {{.title = "Chamber"}}}, error))
+		<< error;
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		turn(600, 1024, size);
+		const auto picture = [&](const char* name)
+		{ EXPECT_EQUAL_PICTURE(fmt::format("customise/{:s}_{:s}_portrait.png", name, size).c_str()); };
+		const auto press = [](const char* name)
+		{
+			lv_obj_t* button = TestDialogs::find(name);
+			ASSERT_NE(button, nullptr) << name;
+			tap(middleOf(button));
+			update();
+		};
+		const auto dismiss = []
+		{
+			UI::closeDialogs();
+			update();
+		};
+		UI::openScreen(std::string_view("dashboard"), false);
+		start();
+
+		// A widget's settings, the choices of one, and its rule
+		ASSERT_NE(draftItem("dashboard", "tools"), nullptr);
+		editor.select("dashboard", "tools");
+		editor.removeSelected();
+		editor.selectPlace("dashboard");
+		const auto graph = editor.add("temperature_graph");
+		ASSERT_TRUE(graph.has_value());
+		update();
+		editor.select("dashboard", *graph);
+		tapToolbar("configure");
+		ASSERT_NE(TestDialogs::shownNamed("settings_dialog"), nullptr);
+		expectButtonsWhole();
+		picture("settings");
+		press("value");
+		ASSERT_NE(TestDialogs::shownNamed("dialog_choice"), nullptr);
+		expectButtonsWhole();
+		TestDialogs::host().back();
+		update();
+		ASSERT_TRUE(editor.setRule(
+			UI::Xml::WidgetRule{.value = "state.status", .test = "eq", .to = "paused", .then = "warning"}));
+		press("rule");
+		ASSERT_NE(TestDialogs::shownNamed("rule_dialog"), nullptr);
+		expectButtonsWhole();
+		picture("rule");
+		dismiss();
+
+		// Saving under a name, and what was saved
+		tapToolbar("save");
+		ASSERT_NE(TestDialogs::shownNamed("save_dialog"), nullptr);
+		expectButtonsWhole();
+		lv_textarea_set_text(TestDialogs::find("name"), "The layout of the workshop");
+		press("ok");
+		tapToolbar("load");
+		ASSERT_NE(TestDialogs::shownNamed("load_dialog"), nullptr);
+		expectButtonsWhole();
+		picture("load");
+		dismiss();
+
+		// The pages, with all three buttons, and a page's name and icon
+		UI::openScreen(std::string_view("user_1"), false);
+		update();
+		tapToolbar("pages");
+		ASSERT_NE(TestDialogs::shownNamed("pages_dialog"), nullptr);
+		ASSERT_TRUE(shownOnScreen(TestDialogs::find("delete_page")));
+		expectButtonsWhole();
+		picture("pages");
+		press("rename_page");
+		ASSERT_NE(TestDialogs::shownNamed("page_edit_dialog"), nullptr);
+		expectButtonsWhole();
+		picture("page_edit");
+		dismiss();
+		editor.cancel();
 	}
 	turn(1024, 600, "standard");
 }
