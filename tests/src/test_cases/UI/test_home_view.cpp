@@ -4566,6 +4566,38 @@ TEST_F(TestHomeView, TheWorkplaceOffsetsTableShowsAndSetsEachOffset)
 	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
+TEST_F(TestHomeView, WorkplaceOffsetsOfThreeAxesFitAPortraitScreen)
+{
+	load_model_data(
+		R"json({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC","status":"idle"},)json"
+		R"json("move":{"workplaceNumber":1,"axes":[{"letter":"X","visible":true,"homed":true,)json"
+		R"json("workplaceOffsets":[0,-112.525,0,0,0,0,0,0,-3.25]},)json"
+		R"json({"letter":"Y","visible":true,"homed":true,"workplaceOffsets":[0,-40,0,0,0,0,0,0,0]},)json"
+		R"json({"letter":"Z","visible":true,"homed":true,"workplaceOffsets":[0,2.125,0,0,0,0,0,0,0]}]}}})json"
+		"\n");
+	deliverModelEvents();
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		lv_display_set_resolution(nullptr, 600, 1024);
+		UI::UiSize::set(size);
+		runTimers();
+		UI::Xml::Actions::dispatch(lv_screen_active(), "actions.move.open_offsets", "");
+		runTimers();
+		lv_refr_now(nullptr);
+		lv_obj_t* table = TestDialogs::find("offsets_table");
+		ASSERT_NE(table, nullptr);
+		EXPECT_LE(lv_obj_get_scroll_right(table), 0);
+		EXPECT_LE(lv_obj_get_scroll_right(lv_obj_find_by_name(table, "columns")), 0);
+		EXPECT_EQUAL_PICTURE(fmt::format("home_view/workplace_offsets_{:s}_portrait.png", size).c_str());
+		UI::closeDialogs();
+		runTimers();
+	}
+	UI::UiSize::set("standard");
+	lv_display_set_resolution(nullptr, 1024, 600);
+	runTimers();
+}
+
 TEST_F(TestHomeView, AnOffsetIsSentWithEveryDigitAndNoExponent)
 {
 	// {:g} would round the first to 1234.57 and write the second as 2e-05, whose E is an axis to the printer
