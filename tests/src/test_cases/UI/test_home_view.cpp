@@ -4430,17 +4430,28 @@ TEST_F(TestHomeViewWithData, EveryDashboardWidgetFitsItsSizeWithoutScrolling)
 		// The tools widget's last resort: a tile per tool, bed and chamber (tools_overview.xml)
 		"tools:fit"};
 	std::vector<std::string> scrolling;
-	for (const char* size : {"standard", "large"})
+	struct Screen
 	{
+		const char* size; // The UI size
+		int32_t width;	  // Its resolution
+		int32_t height;	  // Its resolution
+	};
+	for (const auto& [size, width, height] : {Screen{"standard", 1024, 600},
+											  Screen{"large", 1024, 600},
+											  Screen{"standard", 600, 1024},
+											  Screen{"large", 600, 1024}})
+	{
+		SCOPED_TRACE(fmt::format("{:s} {:d}x{:d}", size, width, height));
+		lv_display_set_resolution(nullptr, width, height);
 		UI::UiSize::set(size);
 		runTimers();
 		UI::openScreen(std::string_view("dashboard"), false);
 		auto& editor = UI::Xml::LayoutEditor::get();
 		editor.begin();
-		for (const char* id : {"tools", "temperature_graph", "job"})
+		while (!editor.draft("dashboard")->items.empty())
 		{
-			editor.select("dashboard", id);
-			editor.removeSelected();
+			editor.select("dashboard", std::string(editor.draft("dashboard")->items.front().id));
+			ASSERT_TRUE(editor.removeSelected());
 		}
 		for (const auto& [id, widget] : UI::Xml::WidgetCatalogue::all())
 		{
@@ -4478,9 +4489,11 @@ TEST_F(TestHomeViewWithData, EveryDashboardWidgetFitsItsSizeWithoutScrolling)
 						 lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj) > 0) &&
 						!lists.contains(fmt::format("{:s}:{:s}", id, name ? name : "")))
 					{
-						scrolling.push_back(fmt::format("{:s} at {:s}, {:s}: {:s} by {:d} across, {:d} down",
+						scrolling.push_back(fmt::format("{:s} at {:s} {:d}x{:d}, {:s}: {:s} by {:d} across, {:d} down",
 														id,
 														size,
+														width,
+														height,
 														at,
 														name ? name : "?",
 														lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj),

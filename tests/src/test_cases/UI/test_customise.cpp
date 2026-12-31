@@ -812,29 +812,36 @@ TEST_F(TestCustomiseHome, EveryWidgetCanBeAddedToEverySlotItFits)
 	load_model_data_from_file("tests/object_model/test_bench/model_heat_v.json");
 	load_model_data_from_file("tests/object_model/test_bench/model_tools_v.json");
 	auto& editor = UI::Xml::LayoutEditor::get();
-	start();
-	for (const char* id : {"tools", "temperature_graph", "job"})
+	for (const auto& [width, height] : {std::pair{1024, 600}, std::pair{600, 1024}})
 	{
-		editor.select("dashboard", id);
-		EXPECT_TRUE(editor.removeSelected());
-	}
-
-	// Each is added, lays out and settles (a widget sized 100% once kept the layout from ever settling, see
-	// DsLayout.h), and is removed again, so the next has the room
-	for (const auto& [id, widget] : UI::Xml::WidgetCatalogue::all())
-	{
-		for (const auto& slot : widget.slots)
+		SCOPED_TRACE(fmt::format("{:d}x{:d}", width, height));
+		turn(width, height, "standard");
+		start();
+		while (!editor.draft("dashboard")->items.empty())
 		{
-			editor.selectPlace(slot);
-			const auto added = editor.add(id);
-			update();
-			ASSERT_TRUE(added.has_value()) << id << " in " << slot;
-			EXPECT_NE(placed(slot.c_str(), added->c_str()), nullptr) << id << " in " << slot;
-			editor.select(slot, *added);
-			EXPECT_TRUE(editor.removeSelected()) << id << " in " << slot;
-			update();
+			editor.select("dashboard", std::string(editor.draft("dashboard")->items.front().id));
+			ASSERT_TRUE(editor.removeSelected());
 		}
+
+		// Each is added, lays out and settles (a widget sized 100% once kept the layout from ever settling, see
+		// DsLayout.h), and is removed again, so the next has the room
+		for (const auto& [id, widget] : UI::Xml::WidgetCatalogue::all())
+		{
+			for (const auto& slot : widget.slots)
+			{
+				editor.selectPlace(slot);
+				const auto added = editor.add(id);
+				update();
+				ASSERT_TRUE(added.has_value()) << id << " in " << slot;
+				EXPECT_NE(placed(slot.c_str(), added->c_str()), nullptr) << id << " in " << slot;
+				editor.select(slot, *added);
+				EXPECT_TRUE(editor.removeSelected()) << id << " in " << slot;
+				update();
+			}
+		}
+		editor.cancel();
 	}
+	turn(1024, 600, "standard");
 }
 
 TEST_F(TestCustomiseHome, ThePortraitToolbarLeavesTheSidebarUncovered)
