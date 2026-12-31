@@ -1473,6 +1473,47 @@ TEST_F(TestHomeView, APluginsDetailsShowWhatItsManifestSays)
 	EXPECT_EQ(fact("homepage"), "ask me");
 }
 
+TEST_F(TestHomeView, APluginsDetailsAreReadableOnAPortraitScreen)
+{
+	std::filesystem::create_directories(UI::Xml::pluginsFolder() / "full");
+	std::ofstream(UI::Xml::pluginsFolder() / "full" / "manifest.json")
+		<< R"({"id": "full", "ui_api": "1.0", "name": "Drawer light", "version": "1.2", "author": "Jay",)"
+		<< R"( "license": "GPL-3.0-or-later", "homepage": "https://github.com/example/drawer-light",)"
+		<< R"( "description": "Turns the light in the tool drawer on and off, and dims it while a job runs."})";
+	UI::openScreen(std::string_view("settings"), false);
+	settingsPage().setActiveTab(SETTINGS_PLUGINS);
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		lv_display_set_resolution(nullptr, 600, 1024);
+		UI::UiSize::set(size);
+		auto* plugins = UI::Xml::DataSources::find<UI::Xml::PluginsSource>();
+		plugins->update();
+		runTimers();
+		plugins->showDetails("full");
+		runTimers();
+		lv_refr_now(nullptr);
+		ASSERT_NE(TestDialogs::shownNamed("plugin_details"), nullptr);
+
+		// The facts have room for the address on two lines, and the code is whole
+		lv_obj_t* address = lv_obj_find_by_name(TestDialogs::find("homepage"), "value");
+		const int32_t line = lv_font_get_line_height(lv_obj_get_style_text_font(address, LV_PART_MAIN));
+		EXPECT_LT(lv_obj_get_height(address), 3 * line);
+		lv_area_t code;
+		lv_area_t content;
+		lv_obj_get_coords(TestDialogs::find("homepage_code"), &code);
+		lv_obj_get_coords(TestDialogs::shown(), &content);
+		EXPECT_GE(code.x1, content.x1);
+		EXPECT_LE(code.x2, content.x2);
+		EXPECT_EQUAL_PICTURE(fmt::format("home_view/plugin_details_{:s}_portrait.png", size).c_str());
+		UI::closeDialogs();
+		runTimers();
+	}
+	UI::UiSize::set("standard");
+	lv_display_set_resolution(nullptr, 1024, 600);
+	runTimers();
+}
+
 TEST_F(TestHomeView, ThereAreNoMorePluginsOnADriveOnceItIsOut)
 {
 	const std::filesystem::path drive = plugInUsbDrive();
