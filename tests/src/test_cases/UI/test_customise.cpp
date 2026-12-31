@@ -566,6 +566,64 @@ TEST_F(TestCustomiseHome, WidgetsAreAddedFromThePoolWhereTheUserTapped)
 	EXPECT_NE(placed("dashboard", "axes"), nullptr);
 }
 
+TEST_F(TestCustomiseHome, ThePoolIsBrowsedOnEveryShapeOfScreen)
+{
+	struct Screen
+	{
+		const char* name; // Its picture's
+		int32_t width;	  // Its resolution
+		int32_t height;	  // Its resolution
+		const char* size; // The UI size
+	};
+	for (const Screen& s : {Screen{"portrait", 600, 1024, "standard"},
+							Screen{"large_portrait", 600, 1024, "large"},
+							Screen{"large_landscape", 1024, 600, "large"}})
+	{
+		SCOPED_TRACE(s.name);
+		lv_display_set_resolution(nullptr, s.width, s.height);
+		UI::UiSize::set(s.size);
+		runTimers();
+		start();
+		UI::Xml::LayoutEditor::get().selectPlace("dashboard");
+		tapToolbar("add");
+		lv_obj_t* pool = lv_obj_find_by_name(lv_screen_active(), "catalogue_dialog");
+		ASSERT_TRUE(shownOnScreen(pool));
+		lv_refr_now(nullptr);
+
+		// The list and the preview share the dialog, one beside or above the other
+		lv_obj_t* list = lv_obj_find_by_name(pool, "list");
+		lv_obj_t* preview = lv_obj_find_by_name(pool, "preview");
+		lv_area_t body;
+		lv_area_t listArea;
+		lv_area_t previewArea;
+		lv_obj_get_content_coords(lv_obj_find_by_name(pool, "body"), &body);
+		lv_obj_get_coords(list, &listArea);
+		lv_obj_get_coords(preview, &previewArea);
+		const bool portrait = s.height > s.width;
+		EXPECT_GE(lv_area_get_width(&listArea), lv_area_get_width(&body) * (portrait ? 95 : 40) / 100);
+		EXPECT_GE(lv_area_get_height(&listArea), lv_area_get_height(&body) * (portrait ? 35 : 95) / 100);
+		EXPECT_LT(portrait ? listArea.y2 : listArea.x2, portrait ? previewArea.y1 : previewArea.x1);
+		EXPECT_LE(previewArea.x2, body.x2);
+		EXPECT_LE(previewArea.y2, body.y2);
+
+		// A finger scrolls it, and a tap on a widget previews it
+		const lv_point_t middle = middleOf(list);
+		drag(middle, {middle.x, middle.y - 120});
+		EXPECT_GT(lv_obj_get_scroll_top(list), 0);
+		lv_obj_t* axes = itemTitled(pool, "Axis positions");
+		ASSERT_NE(axes, nullptr);
+		lv_obj_scroll_to_view_recursive(axes, LV_ANIM_OFF);
+		update();
+		tap(middleOf(axes));
+		EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(preview, "title")), "Axis positions");
+		EXPECT_EQUAL_PICTURE(fmt::format("customise/widget_pool_{:s}.png", s.name).c_str());
+		UI::Xml::LayoutEditor::get().cancel();
+	}
+	UI::UiSize::set("standard");
+	lv_display_set_resolution(nullptr, 1024, 600);
+	runTimers();
+}
+
 TEST_F(TestCustomiseHome, SettingsAreChangedInTheirDialogs)
 {
 	start();
