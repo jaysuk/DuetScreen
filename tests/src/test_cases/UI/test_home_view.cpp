@@ -1481,6 +1481,47 @@ TEST_F(TestHomeView, APluginsDetailsShowWhatItsManifestSays)
 	EXPECT_EQ(fact("homepage"), "ask me");
 }
 
+TEST_F(TestHomeView, APluginsDetailsAreReadableOnAPortraitScreen)
+{
+	std::filesystem::create_directories(UI::Xml::pluginsFolder() / "full");
+	std::ofstream(UI::Xml::pluginsFolder() / "full" / "manifest.json")
+		<< R"({"id": "full", "ui_api": "1.0", "name": "Drawer light", "version": "1.2", "author": "Jay",)"
+		<< R"( "license": "GPL-3.0-or-later", "homepage": "https://github.com/example/drawer-light",)"
+		<< R"( "description": "Turns the light in the tool drawer on and off, and dims it while a job runs."})";
+	UI::openScreen(std::string_view("settings"), false);
+	settingsPage().setActiveTab(SETTINGS_PLUGINS);
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		lv_display_set_resolution(nullptr, 600, 1024);
+		UI::UiSize::set(size);
+		auto* plugins = UI::Xml::DataSources::find<UI::Xml::PluginsSource>();
+		plugins->update();
+		runTimers();
+		plugins->showDetails("full");
+		runTimers();
+		lv_refr_now(nullptr);
+		ASSERT_NE(TestDialogs::shownNamed("plugin_details"), nullptr);
+
+		// The facts have room for the address on two lines, and the code is whole
+		lv_obj_t* address = lv_obj_find_by_name(TestDialogs::find("homepage"), "value");
+		const int32_t line = lv_font_get_line_height(lv_obj_get_style_text_font(address, LV_PART_MAIN));
+		EXPECT_LT(lv_obj_get_height(address), 3 * line);
+		lv_area_t code;
+		lv_area_t content;
+		lv_obj_get_coords(TestDialogs::find("homepage_code"), &code);
+		lv_obj_get_coords(TestDialogs::shown(), &content);
+		EXPECT_GE(code.x1, content.x1);
+		EXPECT_LE(code.x2, content.x2);
+		EXPECT_EQUAL_PICTURE(fmt::format("home_view/plugin_details_{:s}_portrait.png", size).c_str());
+		UI::closeDialogs();
+		runTimers();
+	}
+	UI::UiSize::set("standard");
+	lv_display_set_resolution(nullptr, 1024, 600);
+	runTimers();
+}
+
 TEST_F(TestHomeView, ThereAreNoMorePluginsOnADriveOnceItIsOut)
 {
 	const std::filesystem::path drive = plugInUsbDrive();
@@ -4458,17 +4499,28 @@ TEST_F(TestHomeViewWithData, EveryDashboardWidgetFitsItsSizeWithoutScrolling)
 		// The tools widget's last resort: a tile per tool, bed and chamber (tools_overview.xml)
 		"tools:fit"};
 	std::vector<std::string> scrolling;
-	for (const char* size : {"standard", "large"})
+	struct Screen
 	{
+		const char* size; // The UI size
+		int32_t width;	  // Its resolution
+		int32_t height;	  // Its resolution
+	};
+	for (const auto& [size, width, height] : {Screen{"standard", 1024, 600},
+											  Screen{"large", 1024, 600},
+											  Screen{"standard", 600, 1024},
+											  Screen{"large", 600, 1024}})
+	{
+		SCOPED_TRACE(fmt::format("{:s} {:d}x{:d}", size, width, height));
+		lv_display_set_resolution(nullptr, width, height);
 		UI::UiSize::set(size);
 		runTimers();
 		UI::openScreen(std::string_view("dashboard"), false);
 		auto& editor = UI::Xml::LayoutEditor::get();
 		editor.begin();
-		for (const char* id : {"tools", "temperature_graph", "job"})
+		while (!editor.draft("dashboard")->items.empty())
 		{
-			editor.select("dashboard", id);
-			editor.removeSelected();
+			editor.select("dashboard", std::string(editor.draft("dashboard")->items.front().id));
+			ASSERT_TRUE(editor.removeSelected());
 		}
 		for (const auto& [id, widget] : UI::Xml::WidgetCatalogue::all())
 		{
@@ -4506,9 +4558,11 @@ TEST_F(TestHomeViewWithData, EveryDashboardWidgetFitsItsSizeWithoutScrolling)
 						 lv_obj_get_scroll_top(obj) + lv_obj_get_scroll_bottom(obj) > 0) &&
 						!lists.contains(fmt::format("{:s}:{:s}", id, name ? name : "")))
 					{
-						scrolling.push_back(fmt::format("{:s} at {:s}, {:s}: {:s} by {:d} across, {:d} down",
+						scrolling.push_back(fmt::format("{:s} at {:s} {:d}x{:d}, {:s}: {:s} by {:d} across, {:d} down",
 														id,
 														size,
+														width,
+														height,
 														at,
 														name ? name : "?",
 														lv_obj_get_scroll_left(obj) + lv_obj_get_scroll_right(obj),
@@ -4633,6 +4687,38 @@ TEST_F(TestHomeView, TheWorkplaceOffsetsTableShowsAndSetsEachOffset)
 	runTimers();
 	EXPECT_EQ(sent.back(), "G56\n");
 	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
+TEST_F(TestHomeView, WorkplaceOffsetsOfThreeAxesFitAPortraitScreen)
+{
+	load_model_data(
+		R"json({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC","status":"idle"},)json"
+		R"json("move":{"workplaceNumber":1,"axes":[{"letter":"X","visible":true,"homed":true,)json"
+		R"json("workplaceOffsets":[0,-112.525,0,0,0,0,0,0,-3.25]},)json"
+		R"json({"letter":"Y","visible":true,"homed":true,"workplaceOffsets":[0,-40,0,0,0,0,0,0,0]},)json"
+		R"json({"letter":"Z","visible":true,"homed":true,"workplaceOffsets":[0,2.125,0,0,0,0,0,0,0]}]}}})json"
+		"\n");
+	deliverModelEvents();
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		lv_display_set_resolution(nullptr, 600, 1024);
+		UI::UiSize::set(size);
+		runTimers();
+		UI::Xml::Actions::dispatch(lv_screen_active(), "actions.move.open_offsets", "");
+		runTimers();
+		lv_refr_now(nullptr);
+		lv_obj_t* table = TestDialogs::find("offsets_table");
+		ASSERT_NE(table, nullptr);
+		EXPECT_LE(lv_obj_get_scroll_right(table), 0);
+		EXPECT_LE(lv_obj_get_scroll_right(lv_obj_find_by_name(table, "columns")), 0);
+		EXPECT_EQUAL_PICTURE(fmt::format("home_view/workplace_offsets_{:s}_portrait.png", size).c_str());
+		UI::closeDialogs();
+		runTimers();
+	}
+	UI::UiSize::set("standard");
+	lv_display_set_resolution(nullptr, 1024, 600);
+	runTimers();
 }
 
 TEST_F(TestHomeView, AnOffsetIsSentWithEveryDigitAndNoExponent)

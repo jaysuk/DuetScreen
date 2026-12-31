@@ -29,10 +29,16 @@
 		<style name="sidebar_cell" grid_cell_column_pos="0" grid_cell_column_span="1" grid_cell_x_align="start"
 			   grid_cell_row_pos="0" grid_cell_row_span="2" grid_cell_y_align="stretch"/>
 
+		<!-- The customise toolbar's: the whole screen -->
+		<style name="customise_cell" grid_cell_column_pos="0" grid_cell_column_span="2" grid_cell_x_align="stretch"
+			   grid_cell_row_pos="0" grid_cell_row_span="2" grid_cell_y_align="stretch"/>
+
 		<!-- Portrait: one column, with the status bar, the main window, then the sidebar's row -->
 		<style name="grid_portrait" grid_column_dsc_array="fr(1)" grid_row_dsc_array="content fr(1) content"/>
 		<style name="status_bar_cell_portrait" grid_cell_column_pos="0"/>
 		<style name="main_cell_portrait" grid_cell_column_pos="0"/>
+		<!-- Clear of the sidebar, and so of the E-stop: the main window's -->
+		<style name="customise_cell_portrait" grid_cell_column_span="1" grid_cell_row_pos="1" grid_cell_row_span="1"/>
 		<style name="sidebar_cell_portrait" grid_cell_x_align="stretch" grid_cell_row_pos="2" grid_cell_row_span="1"
 			   grid_cell_y_align="end"/>
 	</styles>
@@ -68,8 +74,12 @@
 			<bind_style_if_eq name="sidebar_cell_portrait" subject="source.screen.portrait" ref_value="1"/>
 		</ds_view>
 
-		<!-- While the user customises the screen: its toolbar, over the pages, sidebar and status bar -->
-		<ds_view name="customise" view="customise" shown="true"/>
+		<!-- While the user customises the screen: its toolbar, over the pages, sidebar and status bar, or on a portrait
+			 screen over the main window alone (customise.xml) -->
+		<ds_view name="customise" view="customise" shown="true">
+			<style name="customise_cell"/>
+			<bind_style_if_eq name="customise_cell_portrait" subject="source.screen.portrait" ref_value="1"/>
+		</ds_view>
 
 		<!-- Every dialog, one step at a time, over the main window (and the customise toolbar) -->
 		<ds_dialog_host name="dialogs">

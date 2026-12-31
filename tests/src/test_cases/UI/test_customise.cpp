@@ -30,6 +30,7 @@
 #include <filesystem>
 #include <fmt/format.h>
 #include <fstream>
+#include <functional>
 #include <gtest/gtest.h>
 #include <unistd.h>
 
@@ -459,6 +460,61 @@ class TestCustomiseHome : public UiTestSuite
 		update();
 	}
 
+	/** Turn the screen to `width` by `height`, at the UI size `size` */
+	static void turn(int32_t width, int32_t height, const char* size)
+	{
+		lv_display_set_resolution(nullptr, width, height);
+		UI::UiSize::set(size);
+		runTimers();
+	}
+
+	/** Where `obj` is on the screen */
+	static lv_area_t areaOf(lv_obj_t* obj)
+	{
+		lv_area_t area;
+		lv_obj_get_coords(obj, &area);
+		return area;
+	}
+
+	/** Whether all of `obj` is in `area` */
+	static bool inside(lv_obj_t* obj, lv_obj_t* area)
+	{
+		const lv_area_t inner = areaOf(obj);
+		const lv_area_t outer = areaOf(area);
+		return inner.x1 >= outer.x1 && inner.y1 >= outer.y1 && inner.x2 <= outer.x2 && inner.y2 <= outer.y2;
+	}
+
+	/** Every button of the dialog shown is whole: on its card, with room for its text */
+	static void expectButtonsWhole()
+	{
+		lv_refr_now(nullptr);
+		ASSERT_NE(TestDialogs::shown(), nullptr);
+		lv_obj_t* card = lv_obj_find_by_name(TestDialogs::host().root(), "card");
+		EXPECT_TRUE(inside(card, lv_screen_active()));
+		const std::function<void(lv_obj_t*)> check = [&](lv_obj_t* obj)
+		{
+			if (lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN))
+			{
+				return;
+			}
+			if (lv_obj_check_type(obj, &lv_button_class))
+			{
+				const std::string name = lv_obj_get_name(obj) ? lv_obj_get_name(obj) : "?";
+				EXPECT_TRUE(inside(obj, card)) << name;
+				if (name != "back" && name != "close") // The header's have an icon alone
+				{
+					EXPECT_LE(lv_obj_get_scroll_right(obj), 0) << name;
+				}
+				return;
+			}
+			for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++)
+			{
+				check(lv_obj_get_child(obj, static_cast<int32_t>(i)));
+			}
+		};
+		check(card);
+	}
+
 	fs::path m_userDir;
 	std::unique_ptr<UI::Xml::XmlView> m_home;
 };
@@ -564,6 +620,64 @@ TEST_F(TestCustomiseHome, WidgetsAreAddedFromThePoolWhereTheUserTapped)
 	ASSERT_NE(added, nullptr);
 	EXPECT_EQ(added->rect(), (UI::Xml::Rect{.x = 10, .y = 400, .w = 365, .h = 89})); // At its default size
 	EXPECT_NE(placed("dashboard", "axes"), nullptr);
+}
+
+TEST_F(TestCustomiseHome, ThePoolIsBrowsedOnEveryShapeOfScreen)
+{
+	struct Screen
+	{
+		const char* name; // Its picture's
+		int32_t width;	  // Its resolution
+		int32_t height;	  // Its resolution
+		const char* size; // The UI size
+	};
+	for (const Screen& s : {Screen{"portrait", 600, 1024, "standard"},
+							Screen{"large_portrait", 600, 1024, "large"},
+							Screen{"large_landscape", 1024, 600, "large"}})
+	{
+		SCOPED_TRACE(s.name);
+		lv_display_set_resolution(nullptr, s.width, s.height);
+		UI::UiSize::set(s.size);
+		runTimers();
+		start();
+		UI::Xml::LayoutEditor::get().selectPlace("dashboard");
+		tapToolbar("add");
+		lv_obj_t* pool = lv_obj_find_by_name(lv_screen_active(), "catalogue_dialog");
+		ASSERT_TRUE(shownOnScreen(pool));
+		lv_refr_now(nullptr);
+
+		// The list and the preview share the dialog, one beside or above the other
+		lv_obj_t* list = lv_obj_find_by_name(pool, "list");
+		lv_obj_t* preview = lv_obj_find_by_name(pool, "preview");
+		lv_area_t body;
+		lv_area_t listArea;
+		lv_area_t previewArea;
+		lv_obj_get_content_coords(lv_obj_find_by_name(pool, "body"), &body);
+		lv_obj_get_coords(list, &listArea);
+		lv_obj_get_coords(preview, &previewArea);
+		const bool portrait = s.height > s.width;
+		EXPECT_GE(lv_area_get_width(&listArea), lv_area_get_width(&body) * (portrait ? 95 : 40) / 100);
+		EXPECT_GE(lv_area_get_height(&listArea), lv_area_get_height(&body) * (portrait ? 35 : 95) / 100);
+		EXPECT_LT(portrait ? listArea.y2 : listArea.x2, portrait ? previewArea.y1 : previewArea.x1);
+		EXPECT_LE(previewArea.x2, body.x2);
+		EXPECT_LE(previewArea.y2, body.y2);
+
+		// A finger scrolls it, and a tap on a widget previews it
+		const lv_point_t middle = middleOf(list);
+		drag(middle, {middle.x, middle.y - 120});
+		EXPECT_GT(lv_obj_get_scroll_top(list), 0);
+		lv_obj_t* axes = itemTitled(pool, "Axis positions");
+		ASSERT_NE(axes, nullptr);
+		lv_obj_scroll_to_view_recursive(axes, LV_ANIM_OFF);
+		update();
+		tap(middleOf(axes));
+		EXPECT_STREQ(lv_label_get_text(lv_obj_find_by_name(preview, "title")), "Axis positions");
+		EXPECT_EQUAL_PICTURE(fmt::format("customise/widget_pool_{:s}.png", s.name).c_str());
+		UI::Xml::LayoutEditor::get().cancel();
+	}
+	UI::UiSize::set("standard");
+	lv_display_set_resolution(nullptr, 1024, 600);
+	runTimers();
 }
 
 TEST_F(TestCustomiseHome, SettingsAreChangedInTheirDialogs)
@@ -698,29 +812,237 @@ TEST_F(TestCustomiseHome, EveryWidgetCanBeAddedToEverySlotItFits)
 	load_model_data_from_file("tests/object_model/test_bench/model_heat_v.json");
 	load_model_data_from_file("tests/object_model/test_bench/model_tools_v.json");
 	auto& editor = UI::Xml::LayoutEditor::get();
-	start();
-	for (const char* id : {"tools", "temperature_graph", "job"})
+	for (const auto& [width, height] : {std::pair{1024, 600}, std::pair{600, 1024}})
 	{
-		editor.select("dashboard", id);
-		EXPECT_TRUE(editor.removeSelected());
-	}
-
-	// Each is added, lays out and settles (a widget sized 100% once kept the layout from ever settling, see
-	// DsLayout.h), and is removed again, so the next has the room
-	for (const auto& [id, widget] : UI::Xml::WidgetCatalogue::all())
-	{
-		for (const auto& slot : widget.slots)
+		SCOPED_TRACE(fmt::format("{:d}x{:d}", width, height));
+		turn(width, height, "standard");
+		start();
+		while (!editor.draft("dashboard")->items.empty())
 		{
-			editor.selectPlace(slot);
-			const auto added = editor.add(id);
-			update();
-			ASSERT_TRUE(added.has_value()) << id << " in " << slot;
-			EXPECT_NE(placed(slot.c_str(), added->c_str()), nullptr) << id << " in " << slot;
-			editor.select(slot, *added);
-			EXPECT_TRUE(editor.removeSelected()) << id << " in " << slot;
-			update();
+			editor.select("dashboard", std::string(editor.draft("dashboard")->items.front().id));
+			ASSERT_TRUE(editor.removeSelected());
 		}
+
+		// Each is added, lays out and settles (a widget sized 100% once kept the layout from ever settling, see
+		// DsLayout.h), and is removed again, so the next has the room
+		for (const auto& [id, widget] : UI::Xml::WidgetCatalogue::all())
+		{
+			for (const auto& slot : widget.slots)
+			{
+				editor.selectPlace(slot);
+				const auto added = editor.add(id);
+				update();
+				ASSERT_TRUE(added.has_value()) << id << " in " << slot;
+				EXPECT_NE(placed(slot.c_str(), added->c_str()), nullptr) << id << " in " << slot;
+				editor.select(slot, *added);
+				EXPECT_TRUE(editor.removeSelected()) << id << " in " << slot;
+				update();
+			}
+		}
+		editor.cancel();
 	}
+	turn(1024, 600, "standard");
+}
+
+TEST_F(TestCustomiseHome, ThePortraitToolbarLeavesTheSidebarUncovered)
+{
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		turn(600, 1024, size);
+		start();
+		lv_refr_now(nullptr);
+		lv_obj_t* bar = lv_obj_find_by_name(toolbar(), "bar");
+		lv_obj_t* sidebar = UI::findView("sidebar")->getRootPtr();
+		EXPECT_LT(areaOf(bar).y2, areaOf(sidebar).y1);
+
+		// Wherever it is dragged, so the E-stop is never under it
+		const lv_point_t grip = middleOf(lv_obj_find_by_name(bar, "grip"));
+		drag(grip, {grip.x - 1000, grip.y + 1000});
+		EXPECT_EQ(areaOf(bar).x1, areaOf(toolbar()).x1 + lv_obj_get_style_pad_left(toolbar(), LV_PART_MAIN));
+		EXPECT_LT(areaOf(bar).y2, areaOf(sidebar).y1);
+		UI::Xml::LayoutEditor::get().cancel();
+	}
+	turn(1024, 600, "standard");
+}
+
+TEST_F(TestCustomiseHome, APortraitScreenIsCustomisedByTouch)
+{
+	auto& editor = UI::Xml::LayoutEditor::get();
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		turn(600, 1024, size);
+		start();
+		lv_refr_now(nullptr);
+		const auto job = [] { return draftItem("dashboard", "job")->rect(); };
+		const auto disabled = [this](const char* name)
+		{ return lv_obj_has_state(lv_obj_find_by_name(toolbar(), name), LV_STATE_DISABLED); };
+		ASSERT_NE(draftItem("dashboard", "job"), nullptr);
+		const UI::Xml::Rect before = job();
+
+		// The job, chosen by its left end, clear of the toolbar, made shorter by its bottom edge, then moved
+		EXPECT_TRUE(disabled("remove"));
+		const lv_point_t left{60, middleOf(placed("dashboard", "job")).y};
+		tap(left);
+		EXPECT_EQ(editor.selection().item, "job");
+		EXPECT_FALSE(disabled("remove"));
+		EXPECT_EQUAL_PICTURE(fmt::format("customise/editing_{:s}_portrait.png", size).c_str());
+		tapToolbar("snap");
+		EXPECT_FALSE(editor.draft("dashboard")->snap);
+		const lv_point_t bottom = middleOf(lv_obj_find_by_name(overlayOf("dashboard", "job"), "handle_s"));
+		drag(bottom, {bottom.x, bottom.y - 200});
+		EXPECT_NEAR(job().h, before.h - 200, 20);
+		EXPECT_EQ(job().y, before.y);
+		const UI::Xml::Rect shorter = job();
+		drag(left, {left.x, left.y + 100});
+		EXPECT_NEAR(job().y, before.y + 100, 20);
+		tapToolbar("undo");
+		EXPECT_EQ(job(), shorter);
+
+		// A widget from the pool goes in the room left, and out again
+		const auto count = editor.draft("dashboard")->items.size();
+		lv_area_t dashboard;
+		lv_obj_get_content_coords(UI::Xml::DsLayout::find("dashboard")->getContainer(), &dashboard);
+		tap({60, dashboard.y2 - 80});
+		ASSERT_TRUE(editor.selection().point.has_value());
+		tapToolbar("add");
+		lv_obj_t* pool = TestDialogs::shownNamed("catalogue_dialog");
+		ASSERT_NE(pool, nullptr);
+		lv_obj_t* axes = itemTitled(pool, "Axis positions");
+		ASSERT_NE(axes, nullptr);
+		lv_obj_scroll_to_view_recursive(axes, LV_ANIM_OFF);
+		update();
+		tap(middleOf(axes));
+		tap(middleOf(lv_obj_find_by_name(lv_obj_find_by_name(pool, "preview"), "add")));
+		EXPECT_EQ(editor.draft("dashboard")->items.size(), count + 1);
+		EXPECT_EQ(editor.selection().item, "axes");
+		tapToolbar("remove");
+		EXPECT_EQ(editor.draft("dashboard")->items.size(), count);
+
+		// The sidebar's buttons change places along it
+		drag(middleOf(placed("sidebar", "home")), middleOf(placed("sidebar", "control")), 20);
+		drag(middleOf(placed("sidebar", "home")), {middleOf(placed("sidebar", "files")).x + 5, 1000}, 20);
+		EXPECT_EQ(editor.draft("sidebar")->items[0].id, "control");
+		EXPECT_EQ(editor.draft("sidebar")->items[2].id, "home");
+
+		tapToolbar("reset");
+		EXPECT_EQ(editor.draft("sidebar")->items[0].id, "home");
+		tapToolbar("cancel");
+		EXPECT_FALSE(editor.isEditing());
+	}
+	turn(1024, 600, "standard");
+}
+
+TEST_F(TestCustomiseHome, EveryDialogFitsAPortraitScreen)
+{
+	auto& editor = UI::Xml::LayoutEditor::get();
+	std::string error;
+	ASSERT_TRUE(
+		UI::Xml::Layouts::save({.slot = "user_1", .width = 920, .height = 561, .page = {{.title = "Chamber"}}}, error))
+		<< error;
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		turn(600, 1024, size);
+		const auto picture = [&](const char* name)
+		{ EXPECT_EQUAL_PICTURE(fmt::format("customise/{:s}_{:s}_portrait.png", name, size).c_str()); };
+		const auto press = [](const char* name)
+		{
+			lv_obj_t* button = TestDialogs::find(name);
+			ASSERT_NE(button, nullptr) << name;
+			tap(middleOf(button));
+			update();
+		};
+		const auto dismiss = []
+		{
+			UI::closeDialogs();
+			update();
+		};
+		UI::openScreen(std::string_view("dashboard"), false);
+		start();
+
+		// A widget's settings, the choices of one, and its rule
+		ASSERT_NE(draftItem("dashboard", "tools"), nullptr);
+		editor.select("dashboard", "tools");
+		editor.removeSelected();
+		editor.selectPlace("dashboard");
+		const auto graph = editor.add("temperature_graph");
+		ASSERT_TRUE(graph.has_value());
+		update();
+		editor.select("dashboard", *graph);
+		tapToolbar("configure");
+		ASSERT_NE(TestDialogs::shownNamed("settings_dialog"), nullptr);
+		expectButtonsWhole();
+		picture("settings");
+		press("value");
+		ASSERT_NE(TestDialogs::shownNamed("dialog_choice"), nullptr);
+		expectButtonsWhole();
+		TestDialogs::host().back();
+		update();
+		ASSERT_TRUE(editor.setRule(
+			UI::Xml::WidgetRule{.value = "state.status", .test = "eq", .to = "paused", .then = "warning"}));
+		press("rule");
+		ASSERT_NE(TestDialogs::shownNamed("rule_dialog"), nullptr);
+		expectButtonsWhole();
+		picture("rule");
+		dismiss();
+
+		// Saving under a name, and what was saved
+		tapToolbar("save");
+		ASSERT_NE(TestDialogs::shownNamed("save_dialog"), nullptr);
+		expectButtonsWhole();
+		lv_textarea_set_text(TestDialogs::find("name"), "The layout of the workshop");
+		press("ok");
+		tapToolbar("load");
+		ASSERT_NE(TestDialogs::shownNamed("load_dialog"), nullptr);
+		expectButtonsWhole();
+		picture("load");
+		dismiss();
+
+		// The pages, with all three buttons, and a page's name and icon
+		UI::openScreen(std::string_view("user_1"), false);
+		update();
+		tapToolbar("pages");
+		ASSERT_NE(TestDialogs::shownNamed("pages_dialog"), nullptr);
+		ASSERT_TRUE(shownOnScreen(TestDialogs::find("delete_page")));
+		expectButtonsWhole();
+		picture("pages");
+		press("rename_page");
+		ASSERT_NE(TestDialogs::shownNamed("page_edit_dialog"), nullptr);
+		expectButtonsWhole();
+		picture("page_edit");
+		dismiss();
+		editor.cancel();
+	}
+	turn(1024, 600, "standard");
+}
+
+TEST_F(TestCustomiseHome, ThePortraitSidebarHasRoomForEveryPagesButton)
+{
+	auto& editor = UI::Xml::LayoutEditor::get();
+	for (const char* size : {"standard", "large"})
+	{
+		SCOPED_TRACE(size);
+		turn(600, 1024, size);
+		start();
+		for (const char* title : {"Chamber", "Workshop lights", "Spindle"})
+		{
+			ASSERT_TRUE(editor.addPage(title, "fan.png").has_value());
+			lv_refr_now(nullptr);
+			SCOPED_TRACE(title);
+			for (const auto& item : editor.draft("sidebar")->items)
+			{
+				lv_obj_t* button = placed("sidebar", item.id.c_str());
+				ASSERT_NE(button, nullptr) << item.id;
+				EXPECT_TRUE(inside(button, lv_screen_active())) << item.id;
+				EXPECT_GE(lv_obj_get_width(button), 48) << item.id << " is too narrow to tap";
+			}
+		}
+		EXPECT_EQUAL_PICTURE(fmt::format("customise/sidebar_pages_{:s}_portrait.png", size).c_str());
+		editor.cancel();
+	}
+	turn(1024, 600, "standard");
 }
 
 TEST_F(TestCustomiseHome, TheToolbarIsDraggedByItsGrip)
@@ -765,7 +1087,7 @@ TEST_F(TestCustomiseHome, TheToolbarFitsTheScreenInOneLineOrWrapped)
 	for (const Screen& s : {Screen{"landscape", 1024, 600, "standard", "en-GB", "line"},
 							Screen{"portrait", 600, 1024, "standard", "en-GB", "line"},
 							Screen{"large_landscape", 1024, 600, "large", "en-GB", "line"},
-							Screen{"large_portrait", 600, 1024, "large", "en-GB", "line"},
+							Screen{"large_portrait", 600, 1024, "large", "en-GB", "wrapped"},
 							Screen{"large_landscape_german", 1024, 600, "large", "de-DE", "wrapped"},
 							Screen{"small_portrait", 600, 640, "standard", "en-GB", "wrapped"}})
 	{
@@ -783,14 +1105,6 @@ TEST_F(TestCustomiseHome, TheToolbarFitsTheScreenInOneLineOrWrapped)
 		EXPECT_EQ(lv_obj_get_height(bar) > lv_obj_get_width(bar), s.height > s.width);
 
 		// Every button is whole, in the bar, and the bar in the screen
-		const auto inside = [](lv_obj_t* obj, lv_obj_t* area)
-		{
-			lv_area_t inner;
-			lv_area_t outer;
-			lv_obj_get_coords(obj, &inner);
-			lv_obj_get_coords(area, &outer);
-			return inner.x1 >= outer.x1 && inner.y1 >= outer.y1 && inner.x2 <= outer.x2 && inner.y2 <= outer.y2;
-		};
 		EXPECT_TRUE(inside(bar, toolbar()));
 		for (const char* name :
 			 {"grip", "add", "configure", "remove", "snap", "undo", "reset", "save", "load", "cancel", "done"})

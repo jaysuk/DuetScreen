@@ -526,6 +526,7 @@ From [NavigationSource.cpp](../src/UI/Xml/Data/NavigationSource.cpp).
 | Name | Type | Description |
 | --- | --- | --- |
 | `source.navigation.screen` | text | Name of the open screen, or empty when the home screens are showing |
+| `source.navigation.added_buttons` | int | How many buttons the sidebar has besides the built-in ones, e.g. for the user's pages |
 
 ### backup
 
@@ -3675,11 +3676,11 @@ At its smallest, 272×184 px:
 
 **Temperatures**: The Temperature tab: every tool, bed and chamber, filament, and the extruder
 
-In Temperatures; placed in `dashboard`; component `temperature` ([temperatures.json](../assets/ui/widgets/temperature/temperatures.json)). In a free layout it is 920×561 px, and at least 642×467 px.
+In Temperatures; placed in `dashboard`; component `temperature` ([temperatures.json](../assets/ui/widgets/temperature/temperatures.json)). In a free layout it is 920×561 px, and at least 600×467 px.
 
 ![temperatures](../tests/ref_imgs/xml_ui_api/widgets/temperatures.png)
 
-At its smallest, 642×467 px:
+At its smallest, 600×467 px:
 
 ![temperatures at its smallest](../tests/ref_imgs/xml_ui_api/widgets/temperatures_smallest.png)
 

@@ -8,7 +8,7 @@
 	<!-- Takes no room: its dialog opens on the dialog surface -->
 	<view extends="lv_obj" width="0" height="0" floating="true">
 		<ds_dialog name="offsets_dialog" bind_open="source.axes.offsets_open" title_tag="tr.move.offsets_title"
-				   width="80%" height="90%">
+				   width="96%" height="90%">
 			<move_offsets name="offsets_table"/>
 		</ds_dialog>
 	</view>

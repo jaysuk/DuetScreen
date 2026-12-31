@@ -6,6 +6,14 @@
   Data:     source.plugins.* (src/UI/Xml/Data/PluginsSource.h)
 -->
 <component>
+	<styles>
+		<!-- A plugin's web address as a code: beside its facts where they keep room enough, else under them -->
+		<style name="beside" layout="flex" flex_flow="row"/>
+		<style name="below" flex_flow="column" flex_cross_place="center" flex_track_place="center"/>
+		<style name="facts_beside" width="1" flex_grow="1" min_width="280"/>
+		<style name="facts_above" width="100%" flex_grow="0" min_width="0"/>
+	</styles>
+
 	<view extends="lv_obj" width="100%" height="100%" flex_flow="column">
 		<style name="card"/>
 		<style name="setting_page"/>
@@ -81,12 +89,17 @@
 			<lv_label name="description" bind_text="source.plugins.details_description" width="100%">
 				<bind_flag_if_eq subject="source.plugins.details_description" flag="hidden" ref_value=""/>
 			</lv_label>
-			<lv_obj name="about" width="100%" height="content" flex_flow="row" scrollable="false">
+			<ds_fit name="about" arrangements="beside below" must_fit="about.x" width="100%" height="content"
+					scrollable="false">
 				<style name="pad_zero"/>
 				<style name="pad_gap"/>
-				<lv_obj name="facts" width="1" flex_grow="1" height="content" flex_flow="column" scrollable="false">
+				<style name="beside"/>
+				<bind_style_if name="below" cond="fit.below"/>
+				<lv_obj name="facts" height="content" flex_flow="column" scrollable="false">
 					<style name="pad_zero"/>
 					<style name="pad_gap"/>
+					<style name="facts_beside"/>
+					<bind_style_if name="facts_above" cond="fit.below"/>
 					<fact_row name="version" title_tag="tr.plugins.version_label" value="source.plugins.details_version">
 						<bind_flag_if_eq subject="source.plugins.details_version" flag="hidden" ref_value=""/>
 					</fact_row>
@@ -105,7 +118,7 @@
 				</lv_obj>
 				<!-- The web page, for a phone: the screen has no browser -->
 				<ds_qrcode name="homepage_code" bind_data="source.plugins.details_link"/>
-			</lv_obj>
+			</ds_fit>
 		</ds_dialog>
 	</view>
 </component>
