@@ -9,7 +9,7 @@ Written against NXT `v0.7.0-dev`, commit `d27b123`, which needs RepRapFirmware 3
 | Widget | What it does |
 | --- | --- |
 | NXT status | NXT's version and whether it is ready, the tool, the work offset and the spindle's speed |
-| NXT probing | Fetches the probe, and runs each guided cycle. While a cycle counts its points, it shows the one it is on. Says whether the probe and toolsetter are triggered |
+| NXT probing | Fetches the probe, and runs each guided cycle, and asks for the values of the edge angle and inside corner cycles, which NXT doesn't guide. While a cycle counts its points, it shows the one it is on. Says whether the probe and toolsetter are triggered |
 | NXT work offsets | Chooses G54 to G59.3, goes to zero, and clears the offset in use. Shows the rotation last probed for it |
 | NXT machine | Parks, measures the tool, and controls the spindle, coolant and machine power. What is on is marked |
 | NXT probe results | NXT's nine results. **Use** sets a work offset from one, **Clear** empties it, and **Average** makes one the average of two |
@@ -25,6 +25,8 @@ NXT shows its own questions as it does in Duet Web Control, and the screen shows
 - NXT saves the offsets that it sets. To have it also keep the ones you set on the screen's own pages, set *Settings > General > After changing an offset* to `M98 P"nxt-user-wcs-sync.g"`.
 - When both X and Y are set, NXT moves the mill there at its current height after setting the offset. The screen says so before you confirm.
 - *Start spindle* turns it clockwise, at the speed you enter.
+- *Edge angle* measures the front or back edge only. NXT's `G6506` compares the angle of a left or right edge, about 90 degrees, with the largest skew it allows, so it always stops.
+- *Inside corner* touches each wall once, so it measures no angle. NXT's `G6509` places its other touches towards the corner, which can put the probe outside the pocket.
 
 ## Its macros
 

@@ -2,7 +2,7 @@
   A button that runs one of NXT's guided probing cycles (nxt_probe.xml). M5012 comes first, as in NXT's web page: NXT
   counts a cycle's points up from where the last one ended.
 
-  Props:    cycle         the cycle's G-code, e.g. "G6500.1"
+  Props:    cycle         the cycle's G-code, e.g. "G6500.1", or the plugin's macro that asks for its values
             column, row   its cell in the grid
             span          how many columns it takes
 -->

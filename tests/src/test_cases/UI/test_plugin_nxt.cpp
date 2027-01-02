@@ -14,6 +14,7 @@
 #include "helix_xml.h"
 #include "test_utils/ScriptedPrinter.h"
 #include "test_utils/UiTestSuite.h"
+#include <algorithm>
 #include <filesystem>
 #include <fmt/format.h>
 #include <fstream>
@@ -22,6 +23,7 @@
 #include <nlohmann/json.hpp>
 #include <regex>
 #include <set>
+#include <string>
 
 namespace fs = std::filesystem;
 using nlohmann::json;
@@ -226,14 +228,30 @@ TEST_F(TestPluginNxt, EachProbingButtonSendsItsGuidedCycle)
 		EXPECT_TRUE(tapSends(name, "M5012")) << name;
 		EXPECT_TRUE(m_printer->answer(gcode, "{}")) << name;
 	}
+	for (const auto& [name, macro] : {std::pair{"edge", "probe-edge"}, std::pair{"inside", "probe-inside-corner"}})
+	{
+		EXPECT_TRUE(tapSends(name, "M5012")) << name;
+		EXPECT_TRUE(m_printer->answer(fmt::format(R"(M98 P"0:/macros/nxt/{:s}.g")", macro), "{}")) << name;
+	}
 }
 
 TEST_F(TestPluginNxt, NoProbingButtonCoversAnother)
 {
 	place("nxt_probe", mill());
 	std::set<std::pair<int32_t, int32_t>> corners;
-	for (const char* name :
-		 {"fetch", "bore", "boss", "pocket", "block", "web", "slot", "corner", "surface", "vise", "results"})
+	for (const char* name : {"fetch",
+							 "bore",
+							 "boss",
+							 "pocket",
+							 "block",
+							 "web",
+							 "slot",
+							 "corner",
+							 "inside",
+							 "edge",
+							 "surface",
+							 "vise",
+							 "results"})
 	{
 		ASSERT_NE(part(name), nullptr) << name;
 		lv_area_t area;
@@ -305,7 +323,7 @@ TEST_F(TestPluginNxt, WithoutNxtItSaysSoAndNothingCanBeSent)
 	EXPECT_FALSE(shown("version"));
 	EXPECT_FALSE(shown("ready"));
 	EXPECT_FALSE(shown("facts"));
-	for (const char* name : {"nxt_probe", "nxt_offsets", "nxt_machine", "nxt_results"})
+	for (const char* name : {"nxt_probe", "nxt_offsets", "nxt_machine", "nxt_results", "nxt_service"})
 	{
 		auto* widget = static_cast<lv_obj_t*>(lv_xml_create(lv_screen_active(), name, nullptr));
 		runTimers();
@@ -313,10 +331,13 @@ TEST_F(TestPluginNxt, WithoutNxtItSaysSoAndNothingCanBeSent)
 			widget,
 			[](lv_obj_t* obj, void* name)
 			{
-				if (lv_obj_has_class(obj, &lv_button_class) && std::string_view(lv_obj_get_name(obj)) != "results")
+				const char* named = lv_obj_get_name(obj);
+				const std::string_view button = named == nullptr ? "" : named;
+				// The button that only opens a page can always be used
+				if (lv_obj_has_class(obj, &lv_button_class) && button != "results")
 				{
 					EXPECT_TRUE(lv_obj_has_state(obj, LV_STATE_DISABLED))
-						<< static_cast<const char*>(name) << ": " << lv_obj_get_name(obj);
+						<< static_cast<const char*>(name) << ": " << button;
 				}
 				return LV_OBJ_TREE_WALK_NEXT;
 			},
@@ -441,6 +462,28 @@ TEST_F(TestPluginNxt, ServiceSaysWhatIsDueAndCanBeMarkedDone)
 	lv_obj_send_event(in(1, "done"), LV_EVENT_CLICKED, nullptr);
 	EXPECT_TRUE(m_printer->answer(R"(M98 P"0:/macros/nxt/service-done.g" A1)", "{}"));
 	EXPECT_TRUE(tapSends("done", R"(M98 P"0:/macros/nxt/service-done.g" C1)", "coolant"));
+}
+
+// RepRapFirmware refuses a line of 200 characters or more, and a string whose quotes don't pair up
+TEST_F(TestPluginNxt, ItsMacrosHaveNoLineTooLongOrQuoteUnpaired)
+{
+	for (const auto& file : fs::directory_iterator("examples/plugins/nxt/macros"))
+	{
+		std::ifstream in(file.path());
+		std::string line;
+		for (int number = 1; std::getline(in, line); number++)
+		{
+			SCOPED_TRACE(fmt::format("{:s}:{:d}", file.path().filename().string(), number));
+			EXPECT_LT(line.size(), 200U);
+			if (line.find_first_not_of(" ") == std::string::npos || line[line.find_first_not_of(" ")] == ';')
+			{
+				continue;
+			}
+			EXPECT_EQ(std::count(line.begin(), line.end(), '"') % 2, 0);
+			EXPECT_EQ(std::count(line.begin(), line.end(), '\'') % 2, 0);
+			EXPECT_EQ(std::count(line.begin(), line.end(), '{'), std::count(line.begin(), line.end(), '}'));
+		}
+	}
 }
 
 TEST_F(TestPluginNxt, PicturesOfItsPagesInBothShapesAndSizes)

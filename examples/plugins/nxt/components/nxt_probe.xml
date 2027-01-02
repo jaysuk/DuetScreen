@@ -1,6 +1,7 @@
 <!--
   Probing with NXT: fetching the probe, and its guided cycles, which ask for everything they need, then set the work offset in use
-  and keep what they measured in the probe results. While a cycle counts its points, the one it is on is shown.
+  and keep what they measured in the probe results. NXT has no guided cycle for an edge's angle or an inside corner, so
+  the plugin's macros ask for those. While a cycle counts its points, the one it is on is shown.
 
   The touch probe and toolsetter say whether they are triggered, to check them before use.
 
@@ -29,13 +30,13 @@
 			</lv_label>
 		</lv_obj>
 		<lv_obj name="buttons" width="100%" flex_grow="1" scrollable="false" style_layout="grid"
-				style_grid_column_dsc_array="fr(1) fr(1)" style_grid_row_dsc_array="fr(1) fr(1) fr(1) fr(1) fr(1) fr(1)">
+				style_grid_column_dsc_array="fr(1) fr(1)" style_grid_row_dsc_array="fr(1) fr(1) fr(1) fr(1) fr(1) fr(1) fr(1)">
 			<style name="pad_zero"/>
 			<style name="pad_small_gap"/>
 			<nxt_button name="fetch" text="Fetch probe" column="0" row="0" span="1"
 						gcode="M98 P&quot;0:/macros/nxt/fetch-probe.g&quot;"
 						when="om.global.nxtProbeToolID|exists"/>
-			<ds_button name="results" text="Results" long_mode="dots" style_min_height="32" style_grid_cell_column_pos="1"
+			<ds_button name="results" text="Results" long_mode="dots" style_min_height="32" style_pad_ver="2" style_grid_cell_column_pos="1"
 					   style_grid_cell_x_align="stretch" style_grid_cell_row_pos="0" style_grid_cell_y_align="stretch">
 				<action trigger="clicked" name="actions.navigation.open" arg="nxt_results"/>
 			</ds_button>
@@ -46,11 +47,14 @@
 			<nxt_cycle name="slot" text="Pocket, 2 sides" column="0" row="3" span="1" cycle="G6505.1"/>
 			<nxt_cycle name="web" text="Web, 2 sides" column="1" row="3" span="1" cycle="G6504.1"/>
 			<nxt_cycle name="corner" text="Outside corner" column="0" row="4" span="1" cycle="G6508.1"/>
-			<nxt_cycle name="vise" text="Vise corner" column="1" row="4" span="1" cycle="G6520.1"/>
-			<nxt_cycle name="surface" text="Single surface" column="0" row="5" span="2" cycle="G6510.1"/>
+			<nxt_cycle name="inside" text="Inside corner" column="1" row="4" span="1"
+					   cycle="M98 P&quot;0:/macros/nxt/probe-inside-corner.g&quot;"/>
+			<nxt_cycle name="vise" text="Vise corner" column="0" row="5" span="1" cycle="G6520.1"/>
+			<nxt_cycle name="edge" text="Edge angle" column="1" row="5" span="1" cycle="M98 P&quot;0:/macros/nxt/probe-edge.g&quot;"/>
+			<nxt_cycle name="surface" text="Single surface" column="0" row="6" span="2" cycle="G6510.1"/>
 		</lv_obj>
 	</view>
 	<styles>
-		<style name="pad_small_gap" pad_row="6" pad_column="6"/>
+		<style name="pad_small_gap" pad_row="4" pad_column="6"/>
 	</styles>
 </component>

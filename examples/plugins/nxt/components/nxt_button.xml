@@ -19,7 +19,7 @@
 		<prop name="row" type="int" default="0"/>
 		<prop name="span" type="int" default="1"/>
 	</api>
-	<view extends="ds_button" long_mode="dots" style_min_height="32" style_grid_cell_column_pos="$column"
+	<view extends="ds_button" long_mode="dots" style_min_height="32" style_pad_ver="2" style_grid_cell_column_pos="$column"
 		  style_grid_cell_column_span="$span" style_grid_cell_x_align="stretch" style_grid_cell_row_pos="$row"
 		  style_grid_cell_y_align="stretch">
 		<bind_state_if cond="source.machine.connected and om.global.nxtLoaded|int and not source.machine.job_active"
