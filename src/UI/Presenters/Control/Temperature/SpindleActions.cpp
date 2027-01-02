@@ -84,27 +84,26 @@ namespace UI::SpindleActions
 
 	void registerAll()
 	{
-		Xml::Actions::addGlobal(
-			"spindle.set_rpm",
-			"Ask for the speed the tool numbered `arg` turns its spindle at, and set it (M568 F)",
-			[](const Xml::ActionArgs& args)
-			{
-				const auto spindle = spindleOf(args);
-				if (!spindle)
-				{
-					return;
-				}
-				Xml::Prompts::askNumber(
-					{.header = _("spindle.speed"),
-					 .min = 0,
-					 .max = spindle->max > 0 ? spindle->max : 100000,
-					 .value = spindle->rpm,
-					 .onConfirm = [tool = spindle->tool](float rpm)
-					 {
-						 Xml::Services::sendGcode(
-							 fmt::format("M568 P{:d} F{:s}\n", tool, utils::gcodeNumber(std::round(rpm))));
-					 }});
-			});
+		Xml::Actions::addGlobal("spindle.set_rpm",
+								"Ask for the speed the tool numbered `arg` turns its spindle at, and set it (M568 F)",
+								[](const Xml::ActionArgs& args)
+								{
+									const auto spindle = spindleOf(args);
+									if (!spindle)
+									{
+										return;
+									}
+									Xml::Prompts::askNumber(
+										{.header = _("spindle.speed"),
+										 .min = 0,
+										 .max = spindle->max > 0 ? spindle->max : 100000,
+										 .value = spindle->rpm,
+										 .onConfirm = [tool = spindle->tool](float rpm)
+										 {
+											 Xml::Services::sendGcode(fmt::format(
+												 "M568 P{:d} F{:s}\n", tool, utils::gcodeNumber(std::round(rpm))));
+										 }});
+								});
 		Xml::Actions::addGlobal("spindle.faster",
 								"Turn the spindle of the tool numbered `arg` 1000 rpm faster from now on (M568 F)",
 								[](const Xml::ActionArgs& args) { step(args, 1); });
