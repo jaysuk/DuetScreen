@@ -434,6 +434,8 @@
       },
       "show_confirmation_dialogs": "Bevestigen voor handelingen",
       "units": "Eenheden",
+      "work_offset_gcode": "Na het instellen van het werknulpunt",
+      "work_offset_gcode_prompt": "Geen",
       "units_options": {
         "mm": "mm",
         "inches": "inch"
@@ -528,6 +530,7 @@
         "confirmations": "Eerst vragen bij handelingen die de machine veranderen",
         "units": "Hoe het scherm afstanden en snelheden toont. Bewegingen worden omgerekend naar de eenheden van de Duet (G20/G21)",
         "job_progress": "Wat de voortgangsbalk meet",
+        "work_offset_gcode": "G-code die wordt verzonden, bijv. M500 om de offsets op te slaan zodat ze een herstart overleven",
         "jog_right": "Wat de pijl naar rechts verplaatst",
         "jog_up": "Wat de pijl omhoog verplaatst",
         "screensaver": "Seconden zonder aanraking voordat het scherm dimt; 0 voor nooit",

@@ -434,6 +434,8 @@
       },
       "show_confirmation_dialogs": "Confirmar antes de agir",
       "units": "Unidades",
+      "work_offset_gcode": "Depois de definir o zero de trabalho",
+      "work_offset_gcode_prompt": "Nenhum",
       "units_options": {
         "mm": "mm",
         "inches": "polegadas"
@@ -528,6 +530,7 @@
         "confirmations": "Perguntar antes de ações que alteram a máquina",
         "units": "Como o ecrã mostra distâncias e velocidades. Os movimentos são convertidos para as unidades do Duet (G20/G21)",
         "job_progress": "O que a barra de progresso mede",
+        "work_offset_gcode": "G-code a enviar, p. ex. M500 para guardar os offsets e mantê-los após um reinício",
         "jog_right": "O que a seta para a direita move",
         "jog_up": "O que a seta para cima move",
         "screensaver": "Segundos sem toque até o ecrã escurecer; 0 para nunca",

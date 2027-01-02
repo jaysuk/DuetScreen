@@ -434,6 +434,8 @@
       },
       "show_confirmation_dialogs": "Conferma prima di agire",
       "units": "Unità",
+      "work_offset_gcode": "Dopo aver impostato lo zero pezzo",
+      "work_offset_gcode_prompt": "Nessuno",
       "units_options": {
         "mm": "mm",
         "inches": "pollici"
@@ -529,6 +531,7 @@
         "confirmations": "Chiedi prima delle azioni che modificano la macchina",
         "units": "Come lo schermo mostra distanze e velocità. I movimenti sono convertiti nelle unità del Duet (G20/G21)",
         "job_progress": "Cosa misura la barra di avanzamento",
+        "work_offset_gcode": "G-code da inviare, ad es. M500 per salvare gli offset e mantenerli dopo un riavvio",
         "jog_right": "Cosa muove la freccia destra",
         "jog_up": "Cosa muove la freccia su",
         "screensaver": "Secondi senza tocchi prima che lo schermo si attenui; 0 per mai",

@@ -1,11 +1,12 @@
 <!--
-  The General settings page: the language and USB keyboard layout, how the screen works the machine, and which way
-  each of its axes' arrows jog it, while it is connected. Each setting is a row (ds_setting) in a group, stored as soon
+  The General settings page: the language and USB keyboard layout, how the screen works the machine (for a CNC, with
+  the G-code that follows a change of a work offset), and which way each of its axes' arrows jog it, while it is
+  connected. Each setting is a row (ds_setting) in a group, stored as soon
   as it is changed.
 
   Data:     source.settings.* (src/UI/Xml/Data/SettingsSource.h; these are declared in
             src/UI/Presenters/Settings/GeneralSettings.cpp), source.axes.all (src/UI/Xml/Data/AxesSource.h),
-            source.machine.connected
+            source.machine.connected, om.state.machineMode
   Actions:  actions.settings.set, actions.move.reverse_jog
 -->
 <component>
@@ -27,6 +28,14 @@
 							 setting="units" side_by_side="true"/>
 			<settings_choice name="job_progress_source" title_tag="tr.settings.job_progress_source"
 							 hint_tag="tr.settings.hints.job_progress" setting="progress_source" side_by_side="true"/>
+			<ds_setting name="work_offset_gcode" title_tag="tr.settings.work_offset_gcode"
+						hint_tag="tr.settings.hints.work_offset_gcode">
+				<bind_flag_if_eq subject="om.state.machineMode|eq:CNC" flag="hidden" ref_value="0"/>
+				<ds_textarea name="field" bind_text="source.settings.work_offset_gcode" one_line="true"
+							 placeholder_tag="tr.settings.work_offset_gcode_prompt" width="45%" height="content">
+					<action trigger="ready" name="actions.settings.set" arg="work_offset_gcode"/>
+				</ds_textarea>
+			</ds_setting>
 		</ds_setting_group>
 
 		<!-- The machine's axes, so only while it is connected -->

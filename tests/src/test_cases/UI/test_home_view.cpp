@@ -2584,6 +2584,52 @@ TEST_F(TestHomeViewWithData, MoveTabSetsWorkZeroOnACnc)
 	UI::Xml::Services::setGcodeSender(nullptr);
 }
 
+TEST_F(TestHomeViewWithData, GcodeRunsAfterSettingWorkZero)
+{
+	std::string sent;
+	UI::Xml::Services::setGcodeSender([&](std::string_view gcode) { sent += gcode; });
+	load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"machineMode":"CNC"},"move":{"workplaceNumber":1}}})"
+					"\n");
+	deliverModelEvents();
+	const auto setWorkZero = [&]
+	{
+		sent.clear();
+		openControlTab(0);
+		lv_obj_t* workZero = lv_obj_find_by_name(page<UI::LvObj>("move").getRootPtr(), "work_zero");
+		lv_obj_send_event(lv_obj_find_by_name(workZero, "all"), LV_EVENT_CLICKED, nullptr);
+		TestDialogs::tap("yes");
+		return utils::splitString(sent, "\n");
+	};
+
+	// None unless the user gives some
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_WORK_OFFSET_GCODE), "");
+	EXPECT_EQ(setWorkZero().size(), 1u) << sent;
+
+	// Typed in the settings, it follows the new offset, e.g. to save it
+	UI::openScreen(std::string_view("settings"));
+	settingsPage().setActiveTab(SETTINGS_GENERAL);
+	lv_obj_t* row = lv_obj_find_by_name(UI::findView("settings_general")->getRootPtr(), "work_offset_gcode");
+	ASSERT_NE(row, nullptr);
+	EXPECT_FALSE(lv_obj_has_flag(row, LV_OBJ_FLAG_HIDDEN));
+	lv_obj_t* field = lv_obj_find_by_name(row, "field");
+	lv_textarea_set_text(field, " M98 P\"save offsets.g\" ");
+	lv_obj_send_event(field, LV_EVENT_READY, nullptr);
+	EXPECT_EQ(StorageHelper::getData(ID_MOVE_WORK_OFFSET_GCODE), "M98 P\"save offsets.g\"");
+	lv_obj_scroll_to_view_recursive(row, LV_ANIM_OFF);
+	EXPECT_EQUAL_SCREENSHOT("home_view/settings_view/general_cnc.png")
+	const auto lines = setWorkZero();
+	ASSERT_EQ(lines.size(), 2u) << sent;
+	EXPECT_TRUE(lines[0].starts_with("G10 L20 P2 X0 Y0 Z0")) << lines[0];
+	EXPECT_EQ(lines[1], "M98 P\"save offsets.g\"");
+
+	// It is for a CNC only
+	load_model_data(R"({"key":"","flags":"d99f","result":{"state":{"machineMode":"FFF"}}})"
+					"\n");
+	deliverModelEvents();
+	EXPECT_TRUE(lv_obj_has_flag(row, LV_OBJ_FLAG_HIDDEN));
+	UI::Xml::Services::setGcodeSender(nullptr);
+}
+
 TEST_F(TestHomeViewWithData, TheScreenShowsItsOwnUnitsWhateverTheDuetUses)
 {
 	std::vector<std::string> sent;

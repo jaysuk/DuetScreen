@@ -435,6 +435,8 @@
       "send_config_to_duet": "Back up settings to the Duet",
       "show_confirmation_dialogs": "Confirm before acting",
       "units": "Units",
+      "work_offset_gcode": "After setting work zero",
+      "work_offset_gcode_prompt": "None",
       "units_options": {
         "mm": "mm",
         "inches": "inches"
@@ -529,6 +531,7 @@
         "confirmations": "Ask first before actions that change the machine",
         "units": "How the screen shows distances and speeds. Moves are converted to the Duet's own units (G20/G21)",
         "job_progress": "What the progress bar measures",
+        "work_offset_gcode": "G-code to send, e.g. M500 to save the offsets so they are kept after a restart",
         "jog_right": "What the right arrow jogs",
         "jog_up": "What the up arrow jogs",
         "screensaver": "Seconds without a touch before the screen dims; 0 for never",

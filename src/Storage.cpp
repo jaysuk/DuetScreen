@@ -68,6 +68,8 @@ constexpr StorageKey<bool> ID_NOTIFICATION_AUTO_CLOSE_ERROR = {"ui:notification_
 constexpr StorageKey<bool> ID_MOVE_MACHINE_POSITION_MODE = {"ui:move:machine_position_mode", false};
 // The letters of the axes whose jog arrows are swapped (AxesSource::reverse)
 constexpr StorageKey<std::string_view> ID_MOVE_REVERSED_AXES = {"ui:move:reversed_axes", ""};
+// Sent after the screen changes a workplace's offsets, e.g. M500 to save them; none if empty
+constexpr StorageKey<std::string_view> ID_MOVE_WORK_OFFSET_GCODE = {"ui:move:work_offset_gcode", ""};
 
 constexpr StorageKey<bool> ID_SHOW_CONFIRMATION_DIALOGS = {"ui:show_confirmation_dialogs", true};
 constexpr StorageKey<OM::JobProgressSource> ID_JOB_PROGRESS_SOURCE = {"ui:job_progress_source",

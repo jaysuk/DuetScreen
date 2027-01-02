@@ -434,6 +434,8 @@
       },
       "show_confirmation_dialogs": "Vor Aktionen nachfragen",
       "units": "Einheiten",
+      "work_offset_gcode": "Nach dem Setzen des Nullpunkts",
+      "work_offset_gcode_prompt": "Nichts",
       "units_options": {
         "mm": "mm",
         "inches": "Zoll"
@@ -528,6 +530,7 @@
         "confirmations": "Vor Aktionen, die die Maschine verändern, zuerst nachfragen",
         "units": "Wie der Bildschirm Wege und Geschwindigkeiten zeigt. Bewegungen werden in die Einheiten des Duet umgerechnet (G20/G21)",
         "job_progress": "Was der Fortschrittsbalken misst",
+        "work_offset_gcode": "G-Code, der gesendet wird, z. B. M500, um die Offsets zu speichern, damit sie einen Neustart überstehen",
         "jog_right": "Was der Pfeil nach rechts verfährt",
         "jog_up": "Was der Pfeil nach oben verfährt",
         "screensaver": "Sekunden ohne Berührung, bis der Bildschirm dunkler wird; 0 für nie",
