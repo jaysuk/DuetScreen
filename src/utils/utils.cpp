@@ -9,10 +9,14 @@
 
 #include "DebugCommands.h"
 #include "utils.h"
+#include <algorithm>
 #include <array>
+#include <cctype>
 #include <charconv>
 #include <fstream>
+#include <optional>
 #include <sstream>
+#include <utility>
 
 namespace utils
 {
@@ -160,6 +164,200 @@ namespace utils
 	std::string gcodeNumber(double value)
 	{
 		return formatFloat(value, 4);
+	}
+
+	namespace
+	{
+		/** An HTML tag at the start of some text */
+		struct HtmlTag
+		{
+			std::string name; // In lower case, without the slash of a closing tag
+			bool closes;	  // Whether it is a closing tag
+			size_t length;	  // Of the whole tag, `<` to `>`
+		};
+
+		/** The tag `text`, which starts with `<`, starts with, if it is one (whatever its name) */
+		std::optional<HtmlTag> htmlTagAt(std::string_view text)
+		{
+			const size_t end = text.find('>');
+			if (end == std::string_view::npos)
+			{
+				return std::nullopt;
+			}
+			std::string_view inside = text.substr(1, end - 1);
+			const bool closes = inside.starts_with('/');
+			if (closes)
+			{
+				inside.remove_prefix(1);
+			}
+			std::string name(inside.substr(0, inside.find_first_of(" \t\n/")));
+			std::ranges::transform(
+				name, name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+			return HtmlTag{.name = std::move(name), .closes = closes, .length = end + 1};
+		}
+
+		/** Add the character numbered `code` to `text`, as UTF-8 */
+		void appendCharacter(std::string& text, uint32_t code)
+		{
+			if (code < 0x80)
+			{
+				text += static_cast<char>(code);
+				return;
+			}
+			// The bytes after the first, of six bits each
+			const int more = code < 0x800 ? 1 : code < 0x10000 ? 2 : 3;
+			constexpr std::array<uint32_t, 4> firstBytes = {0, 0xC0, 0xE0, 0xF0};
+			text += static_cast<char>(firstBytes[static_cast<size_t>(more)] | (code >> (6 * more)));
+			for (int i = more - 1; i >= 0; i--)
+			{
+				text += static_cast<char>(0x80 | ((code >> (6 * i)) & 0x3F));
+			}
+		}
+
+		/** An HTML entity at the start of some text */
+		struct HtmlEntity
+		{
+			std::string text; // What it stands for
+			size_t length;	  // Of the entity, `&` to `;`
+		};
+
+		/** The entity `html`, which starts with `&`, starts with, if it is one known here */
+		std::optional<HtmlEntity> htmlEntityAt(std::string_view html)
+		{
+			static constexpr std::array<std::pair<std::string_view, std::string_view>, 13> named = {{{"lt", "<"},
+																									 {"gt", ">"},
+																									 {"amp", "&"},
+																									 {"quot", "\""},
+																									 {"apos", "'"},
+																									 {"nbsp", " "},
+																									 {"deg", "°"},
+																									 {"micro", "µ"},
+																									 {"plusmn", "±"},
+																									 {"times", "×"},
+																									 {"ndash", "–"},
+																									 {"mdash", "—"},
+																									 {"hellip", "…"}}};
+			const size_t end = html.find(';');
+			if (end == std::string_view::npos)
+			{
+				return std::nullopt;
+			}
+			std::string_view name = html.substr(1, end - 1);
+			const auto known = std::ranges::find(named, name, [](const auto& entity) { return entity.first; });
+			if (known != named.end())
+			{
+				return HtmlEntity{.text = std::string(known->second), .length = end + 1};
+			}
+			if (!name.starts_with('#'))
+			{
+				return std::nullopt;
+			}
+			// A character's number: &#176; or, in hexadecimal, &#xB0;
+			name.remove_prefix(1);
+			const bool hexadecimal = name.starts_with('x') || name.starts_with('X');
+			if (hexadecimal)
+			{
+				name.remove_prefix(1);
+			}
+			uint32_t code = 0;
+			const char* last = name.data() + name.size();
+			const auto [read, error] = std::from_chars(name.data(), last, code, hexadecimal ? 16 : 10);
+			// Not a control character, half of a UTF-16 pair, nor beyond Unicode
+			if (error != std::errc() || read != last || code < 0x20 || (code >= 0xD800 && code <= 0xDFFF) ||
+				code > 0x10FFFF)
+			{
+				return std::nullopt;
+			}
+			HtmlEntity entity{.text = "", .length = end + 1};
+			appendCharacter(entity.text, code == 0xA0 ? ' ' : code);
+			return entity;
+		}
+	} // namespace
+
+	std::string htmlToText(std::string_view html)
+	{
+		ZoneScoped;
+		// Tags that only change how their text looks
+		static constexpr std::array<std::string_view, 21> inlineTags = {
+			"a",	"abbr", "b",	 "big",	 "code",   "em",	 "font", "i",	"img", "ins", "kbd",
+			"mark", "s",	"small", "span", "strike", "strong", "sub",	 "sup", "tt",  "u"};
+		// Tags whose text has lines of its own
+		static constexpr std::array<std::string_view, 19> blockTags = {"blockquote",
+																	   "center",
+																	   "div",
+																	   "h1",
+																	   "h2",
+																	   "h3",
+																	   "h4",
+																	   "h5",
+																	   "h6",
+																	   "hr",
+																	   "ol",
+																	   "p",
+																	   "pre",
+																	   "table",
+																	   "tbody",
+																	   "tfoot",
+																	   "thead",
+																	   "tr",
+																	   "ul"};
+		std::string text;
+		text.reserve(html.size());
+		bool newLine = false; // Whether what comes next starts a line, as a block started or ended
+		while (!html.empty())
+		{
+			std::string next(1, html.front());
+			size_t length = 1;
+			if (html.front() == '<')
+			{
+				if (const auto tag = htmlTagAt(html))
+				{
+					const bool item = tag->name == "li";
+					const bool cell = tag->name == "td" || tag->name == "th";
+					const bool block = item || std::ranges::contains(blockTags, tag->name);
+					if (tag->name == "br")
+					{
+						next = "\n";
+						length = tag->length;
+					}
+					else if (block || cell || std::ranges::contains(inlineTags, tag->name))
+					{
+						html.remove_prefix(tag->length);
+						newLine = newLine || block;
+						if (item && !tag->closes)
+						{
+							next = "• ";
+							length = 0;
+						}
+						else if (cell && tag->closes)
+						{
+							next = " "; // Between it and the next cell
+							length = 0;
+						}
+						else
+						{
+							continue;
+						}
+					}
+				}
+			}
+			else if (html.front() == '&')
+			{
+				if (auto entity = htmlEntityAt(html))
+				{
+					next = std::move(entity->text);
+					length = entity->length;
+				}
+			}
+			if (newLine && !text.empty() && !text.ends_with('\n') && next != "\n")
+			{
+				text += '\n';
+			}
+			newLine = false;
+			text += next;
+			html.remove_prefix(length);
+		}
+		return text;
 	}
 
 	std::string readFileToString(std::filesystem::path file)

@@ -62,6 +62,14 @@ namespace utils
 	 */
 	std::string toUpper(std::string_view text);
 
+	/**
+	 * `html` (UTF-8) as plain text: without its formatting tags; a line break (`<br>`) or a block (a paragraph, a
+	 * table's row) starting a new line, and a list's item a bullet; and the commonest entities (`&lt;`), and any by
+	 * number (`&#176;`), as the characters they stand for. Anything that isn't a formatting tag stays as it is, e.g.
+	 * "X < 5" or "S<rpm>".
+	 */
+	std::string htmlToText(std::string_view html);
+
 	std::string readFileToString(std::filesystem::path file);
 
 	/** How much a folder holds (see folderSize()) */

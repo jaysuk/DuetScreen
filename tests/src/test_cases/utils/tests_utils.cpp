@@ -86,6 +86,49 @@ TEST(Utils, ToUpper)
 	EXPECT_EQ(utils::toUpper("日本"), "日本") << "other scripts are left as they are";
 }
 
+TEST(Utils, HtmlToTextDropsTags)
+{
+	EXPECT_EQ(utils::htmlToText("Press <b>OK</b> to go on"), "Press OK to go on");
+	EXPECT_EQ(utils::htmlToText("See <a href=\"https://docs.duet3d.com\" target='_blank'>the docs</a>."),
+			  "See the docs.");
+	EXPECT_EQ(utils::htmlToText("<STRONG>Stop</STRONG>"), "Stop") << "whatever their case";
+	EXPECT_EQ(utils::htmlToText("Nothing to change"), "Nothing to change");
+	EXPECT_EQ(utils::htmlToText(""), "");
+}
+
+TEST(Utils, HtmlToTextKeepsLineBreaks)
+{
+	EXPECT_EQ(utils::htmlToText("One<br>two<br/>three<BR />four"), "One\ntwo\nthree\nfour");
+	EXPECT_EQ(utils::htmlToText("<p>One</p><p>two</p>"), "One\ntwo") << "a block ends its line, but not the text";
+	EXPECT_EQ(utils::htmlToText("One\ntwo"), "One\ntwo");
+}
+
+TEST(Utils, HtmlToTextKeepsListsAndTablesReadable)
+{
+	EXPECT_EQ(utils::htmlToText("Check:<ul><li>the clamps</li><li>the <b>probe</b></li></ul>Then go on"),
+			  "Check:\n• the clamps\n• the probe\nThen go on");
+	EXPECT_EQ(utils::htmlToText("<table><tr><th>Axis</th><th>mm</th></tr><tr><td>X</td><td>5</td></tr></table>"),
+			  "Axis mm \nX 5 ");
+}
+
+TEST(Utils, HtmlToTextKeepsWhatIsntATag)
+{
+	EXPECT_EQ(utils::htmlToText("X < 5 and Y > 3"), "X < 5 and Y > 3");
+	EXPECT_EQ(utils::htmlToText("Use M3 S<rpm>"), "Use M3 S<rpm>") << "a placeholder isn't HTML";
+	EXPECT_EQ(utils::htmlToText("Cut off in a <b"), "Cut off in a <b");
+	EXPECT_EQ(utils::htmlToText("a<"), "a<");
+}
+
+TEST(Utils, HtmlToTextReadsEntities)
+{
+	EXPECT_EQ(utils::htmlToText("X &lt; 5 &amp; Y &gt; 3"), "X < 5 & Y > 3");
+	EXPECT_EQ(utils::htmlToText("&quot;OK&quot;&nbsp;&#39;now&#39;"), "\"OK\" 'now'");
+	EXPECT_EQ(utils::htmlToText("200 &deg;C, 5 &#176;, 6 &#xB0;, &#8364;, &#x1F600;"), "200 °C, 5 °, 6 °, €, 😀");
+	EXPECT_EQ(utils::htmlToText("&#0;&#xD800;&#x110000;&#12x;"), "&#0;&#xD800;&#x110000;&#12x;") << "not characters";
+	EXPECT_EQ(utils::htmlToText("&lt;b&gt;"), "<b>") << "what they spell isn't read as a tag";
+	EXPECT_EQ(utils::htmlToText("Fish & chips &unknown;"), "Fish & chips &unknown;");
+}
+
 TEST(Utils, FolderSizeCountsWhatCanBeLookedAt)
 {
 	namespace fs = std::filesystem;
