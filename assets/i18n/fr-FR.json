@@ -561,7 +561,7 @@
       },
       "show_confirmation_dialogs": "Confirmer avant d'agir",
       "units": "Unités",
-      "work_offset_gcode": "Après réglage du zéro pièce",
+      "work_offset_gcode": "Après modification d'un décalage",
       "work_offset_gcode_prompt": "Aucun",
       "units_options": {
         "mm": "mm",

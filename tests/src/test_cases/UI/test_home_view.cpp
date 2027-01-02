@@ -4772,6 +4772,14 @@ TEST_F(TestHomeView, TheWorkplaceOffsetsTableShowsAndSetsEachOffset)
 	ASSERT_FALSE(sent.empty());
 	EXPECT_EQ(sent.back(), "G10 L2 P2 X12.5\n");
 
+	// What the user has run after a change, e.g. to save it, follows
+	StorageHelper::setData(ID_MOVE_WORK_OFFSET_GCODE, "M500");
+	lv_obj_send_event(cell, LV_EVENT_CLICKED, nullptr);
+	runTimers();
+	TestDialogs::tap("ok");
+	EXPECT_EQ(sent.back(), "G10 L2 P2 X12.5\nM500\n");
+	StorageHelper::setData(ID_MOVE_WORK_OFFSET_GCODE, "");
+
 	// The end of a row makes its workplace the one in use; the one that is says so instead
 	lv_obj_t* use = lv_obj_find_by_name(table, "use_3");
 	ASSERT_NE(use, nullptr);

@@ -561,7 +561,7 @@
       },
       "show_confirmation_dialogs": "Conferma prima di agire",
       "units": "Unità",
-      "work_offset_gcode": "Dopo aver impostato lo zero pezzo",
+      "work_offset_gcode": "Dopo aver cambiato un offset",
       "work_offset_gcode_prompt": "Nessuno",
       "units_options": {
         "mm": "mm",

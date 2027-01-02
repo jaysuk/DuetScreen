@@ -561,7 +561,7 @@
       },
       "show_confirmation_dialogs": "Confirmar antes de agir",
       "units": "Unidades",
-      "work_offset_gcode": "Depois de definir o zero de trabalho",
+      "work_offset_gcode": "Depois de alterar uma origem",
       "work_offset_gcode_prompt": "Nenhum",
       "units_options": {
         "mm": "mm",

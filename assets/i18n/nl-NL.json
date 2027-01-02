@@ -561,7 +561,7 @@
       },
       "show_confirmation_dialogs": "Bevestigen voor handelingen",
       "units": "Eenheden",
-      "work_offset_gcode": "Na het instellen van het werknulpunt",
+      "work_offset_gcode": "Na wijzigen van een offset",
       "work_offset_gcode_prompt": "Geen",
       "units_options": {
         "mm": "mm",

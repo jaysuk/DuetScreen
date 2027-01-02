@@ -562,7 +562,7 @@
       "send_config_to_duet": "Back up settings to the Duet",
       "show_confirmation_dialogs": "Confirm before acting",
       "units": "Units",
-      "work_offset_gcode": "After setting work zero",
+      "work_offset_gcode": "After changing an offset",
       "work_offset_gcode_prompt": "None",
       "units_options": {
         "mm": "mm",

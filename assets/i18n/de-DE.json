@@ -561,7 +561,7 @@
       },
       "show_confirmation_dialogs": "Vor Aktionen nachfragen",
       "units": "Einheiten",
-      "work_offset_gcode": "Nach dem Setzen des Nullpunkts",
+      "work_offset_gcode": "Nach Ändern eines Nullpunkts",
       "work_offset_gcode_prompt": "Nichts",
       "units_options": {
         "mm": "mm",

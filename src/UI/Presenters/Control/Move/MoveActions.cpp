@@ -294,7 +294,7 @@ namespace UI::MoveActions
 				 .onConfirm =
 					 [letter, rotary, workplace](float value)
 				 {
-					 Xml::Services::sendGcode(fmt::format(
+					 changeWorkOffset(fmt::format(
 						 "G10 L2 P{:d} {:s}{:s}\n",
 						 workplace,
 						 Xml::PrinterModel::axisGcode(letter),

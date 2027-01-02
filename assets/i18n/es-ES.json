@@ -561,7 +561,7 @@
       },
       "show_confirmation_dialogs": "Confirmar antes de actuar",
       "units": "Unidades",
-      "work_offset_gcode": "Tras fijar el cero de trabajo",
+      "work_offset_gcode": "Tras cambiar un origen",
       "work_offset_gcode_prompt": "Ninguno",
       "units_options": {
         "mm": "mm",
