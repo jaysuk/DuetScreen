@@ -7,6 +7,7 @@
 
 #include "ObjectModel/Tree/Tree.h"
 #include "ObjectModel/Utils.h"
+#include "UI/Widgets/Buttons/Button.h"
 #include "UI/Xml/Binding/Globals.h"
 #include "UI/Xml/Om/Converters.h"
 #include "UI/Xml/Om/OmName.h"
@@ -217,6 +218,31 @@ TEST_F(TestOmBindings, FieldsBindBeforeTheDataArrivesAndFollowIt)
 	deliverModelEvents();
 	EXPECT_EQ(text(view, "current"), "") << "a disconnect empties every field";
 	EXPECT_EQ(text(view, "count"), "0");
+}
+
+TEST_F(TestOmBindings, AFormatThatDoesNotSuitItsValueIsLeftOut)
+{
+	// printf would read the number as the address of a text, and crash
+	auto& view = show("om_formats", R"(
+		<component>
+			<view extends="lv_obj" width="100%" height="100%" flex_flow="column">
+				<lv_label name="label" bind_text="om.heat.heaters|count" bind_text-fmt="%s heaters"/>
+				<ds_button name="number" bind_text="om.heat.heaters|count" bind_text-fmt="%s heaters"/>
+				<ds_button name="word" bind_text="om.heat.heaters[1].state" bind_text-fmt="%d"/>
+				<ds_button name="good" bind_text="om.heat.heaters|count" bind_text-fmt="%d heaters"/>
+			</view>
+		</component>)");
+	receive(HEAT);
+
+	const auto buttonText = [&view](const char* name)
+	{
+		lv_obj_t* button = lv_obj_find_by_name(view.getRootPtr(), name);
+		return static_cast<UI::Button&>(*UI::LvObj::fromPtr(button)).getText();
+	};
+	EXPECT_EQ(text(view, "label"), "3");
+	EXPECT_EQ(buttonText("number"), "3");
+	EXPECT_EQ(buttonText("word"), "off");
+	EXPECT_EQ(buttonText("good"), "3 heaters");
 }
 
 TEST_F(TestOmBindings, AListHasARowPerItemWithNamesRelativeToIt)

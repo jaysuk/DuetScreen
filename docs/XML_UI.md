@@ -214,6 +214,8 @@ The syntax is LVGL 9's XML: components, `<view>`, `<style>`, `bind_*`, `bind_fla
 
 Style properties set on a widget use the `style_` prefix, e.g. `style_pad_all="5"` and `style_flex_main_place="center"`. An unknown attribute is only logged, so check the simulator log when something seems to have no effect.
 
+`bind_text-fmt` is the printf format a bound value is written with, and must suit the value's type: `%d` for a number, `%s` for text ([BINDINGS.md](../libraries/helix-xml/docs/BINDINGS.md) lists them all). One that doesn't is left out, and the plain value is shown; the simulator logs a warning.
+
 ### Names a view can use
 
 Every name starts with where it comes from, so a reader knows where to look, and it is only looked for there ([Names.h](../src/UI/Xml/Binding/Names.h)):

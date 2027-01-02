@@ -120,7 +120,9 @@ namespace UI::Xml
 
 		if (lv_subject_t* subject = findSubject(state, attrs, "bind_text"))
 		{
-			button->m_textFormat = attrOr(attrs, "bind_text-fmt", "");
+			const char* format = lv_xml_get_text_format(
+				lv_xml_get_value_of(attrs, "bind_text-fmt"), subject, lv_xml_get_value_of(attrs, "bind_text"));
+			button->m_textFormat = format ? format : "";
 			lv_subject_add_observer_obj(subject, textObserverCb, root, button);
 		}
 	}
