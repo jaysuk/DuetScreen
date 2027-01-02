@@ -93,6 +93,25 @@ namespace
 		MODEL_LOCK();
 		return OM::Alert::fromObjectModel(OM::Tree::get().root().at("state.messageBox"));
 	}
+
+	/** An M291 alert as long as RepRapFirmware lets one be: a title of 61 characters, and a message of 256 */
+	constexpr std::string_view LONGEST_ALERT_TITLE = "Probe the left, right, front and back of the block: step 2 /4";
+	constexpr std::string_view LONGEST_ALERT_TEXT =
+		"Jog the probe to outside the left edge of the workpiece, and then lower it until its tip is below the "
+		"top surface. Take care: the machine doesn't watch the probe while you jog, so it can be damaged if you move "
+		"it the wrong way! Press OK once it's in place.";
+	static_assert(LONGEST_ALERT_TITLE.size() == 61 && LONGEST_ALERT_TEXT.size() == 256);
+
+	/** That alert as the printer sends it, with X, Y and Z to jog */
+	std::string longestAlert()
+	{
+		return fmt::format(
+			R"({{"key":"state","flags":"vn","result":{{"messageBox":{{"axisControls":7,"cancelButton":true,)"
+			R"("message":"{:s}","mode":3,"seq":60,"timeout":0,"title":"{:s}"}}}}}})"
+			"\n",
+			LONGEST_ALERT_TEXT,
+			LONGEST_ALERT_TITLE);
+	}
 } // namespace
 
 class TestHomeView : public UiTestSuite
@@ -296,6 +315,12 @@ class TestHomeView : public UiTestSuite
 		numberPad("dialog_number_alert");
 		TestDialogs::tap("ok"); // An alert stays until it is answered
 		EXPECT_EQ(TestDialogs::shown(), nullptr);
+		// The longest alert, with axes to jog under its text
+		load_model_data(longestAlert());
+		notifications().newAlertData(alertInObjectModel());
+		lv_refr_now(nullptr);
+		picture("alert_longest");
+		TestDialogs::tap("cancel");
 
 		UI::FontManager::setActiveTypeface(typeface);
 	}
@@ -1170,6 +1195,17 @@ TEST_F(TestHomeView, AlertS3)
 	home.show();
 	notifications().newAlertData(alertInObjectModel());
 	EXPECT_EQUAL_SCREENSHOT("home_view/m291/s3_axis.png");
+}
+
+TEST_F(TestHomeView, AnAlertsWholeTextIsShown)
+{
+	load_model_data_from_file("tests/object_model/test_bench/model_move_vn.json");
+	load_model_data(longestAlert());
+	home.show();
+	notifications().newAlertData(alertInObjectModel());
+	EXPECT_EQ(TestDialogs::title(), LONGEST_ALERT_TITLE);
+	EXPECT_EQ(TestDialogs::text("text"), LONGEST_ALERT_TEXT);
+	EXPECT_EQUAL_SCREENSHOT("home_view/m291/long_text.png");
 }
 
 TEST_F(TestHomeView, AlertS4)
