@@ -57,7 +57,11 @@ namespace Comm
 		{
 			return "vo"; // 'o' for heat.bedHeaters and heat.chamberHeaters, obsolete since RepRapFirmware 3.7
 		}
-		if (key == "move" || key == "job" || key == "state")
+		if (key == "move")
+		{
+			return "vno"; // 'n' as below; 'o' for move.workplaceNumber, obsolete since RepRapFirmware 3.7
+		}
+		if (key == "job" || key == "state")
 		{
 			return "vn"; // 'n' for their null fields, which say something (no job file, no current tool, …)
 		}
