@@ -113,5 +113,19 @@ namespace UI::GeneralSettings
 								}
 								return Xml::Settings::lines(names);
 							}});
+		Xml::Settings::add(Xml::TextSetting{
+			.name = "work_offset_gcode",
+			.description = "G-code sent after the screen changes a workplace's offsets, e.g. \"M500\" to save them; "
+						   "empty for none",
+			.read = [] { return std::string(StorageHelper::getData(ID_MOVE_WORK_OFFSET_GCODE)); },
+			.write =
+				[](std::string_view gcode)
+			{
+				// Without the spaces around it, so one left by mistake isn't sent as a command
+				const size_t start = gcode.find_first_not_of(' ');
+				gcode = start == std::string_view::npos ? std::string_view()
+														: gcode.substr(start, gcode.find_last_not_of(' ') - start + 1);
+				StorageHelper::setData(ID_MOVE_WORK_OFFSET_GCODE, gcode);
+			}});
 	}
 } // namespace UI::GeneralSettings

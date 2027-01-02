@@ -732,6 +732,7 @@ From [SettingsSource.cpp](../src/UI/Xml/Data/SettingsSource.cpp).
 | `source.settings.simulator_noise` | int | Noise on the simulated Duet's temperatures, tenths of °C (edited in °C) (actions.settings.set) |
 | `source.settings.machine_position_mode` | int | 1 if positions are shown in, and moves to a position use, machine coordinates (G53), ignoring the workplace's offsets (actions.settings.set) |
 | `source.settings.machine_position_mode_options` | text | What `source.settings.machine_position_mode` can be, one per line, translated |
+| `source.settings.work_offset_gcode` | text | G-code sent after the screen changes a workplace's offsets, e.g. "M500" to save them; empty for none (actions.settings.set) |
 | `source.settings.duet_ip` | text | The Duet's IP address (actions.settings.set, actions.settings.ask) |
 | `source.settings.duet_password` | text | The Duet's password (actions.settings.set) |
 | `source.settings.simulator_name` | text | The simulated Duet's name (network.name) (actions.settings.set) |

@@ -222,6 +222,19 @@ namespace UI::MoveActions
 		}
 
 		/**
+		 * Send `gcode`, which changes a workplace's offsets, then what the user has run after that (the setting
+		 * `work_offset_gcode`), e.g. to save them
+		 */
+		void changeWorkOffset(std::string gcode)
+		{
+			if (const auto after = StorageHelper::getData(ID_MOVE_WORK_OFFSET_GCODE); !after.empty())
+			{
+				gcode += fmt::format("{:s}\n", after);
+			}
+			Xml::Services::sendGcode(gcode);
+		}
+
+		/**
 		 * The current position as work zero, in the workplace in use, for the axes `letters` (G10 L20): the workplace
 		 * offsets change, so the position becomes 0
 		 */
@@ -242,7 +255,7 @@ namespace UI::MoveActions
 			}
 			if (!axes.empty())
 			{
-				Xml::Services::sendGcode(fmt::format("G10 L20 P{:d}{:s}\n", workplace, axes));
+				changeWorkOffset(fmt::format("G10 L20 P{:d}{:s}\n", workplace, axes));
 			}
 		}
 

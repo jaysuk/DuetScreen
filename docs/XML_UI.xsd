@@ -525,6 +525,7 @@
 			<xs:enumeration value="source.settings.units_options"/>
 			<xs:enumeration value="source.settings.usb_mode"/>
 			<xs:enumeration value="source.settings.usb_mode_options"/>
+			<xs:enumeration value="source.settings.work_offset_gcode"/>
 			<xs:enumeration value="source.simulator.axes"/>
 			<xs:enumeration value="source.simulator.axis_letters"/>
 			<xs:enumeration value="source.simulator.extruder_count"/>
@@ -2782,6 +2783,7 @@
 			<xs:enumeration value="tr.settings.hints.ui_size"/>
 			<xs:enumeration value="tr.settings.hints.units"/>
 			<xs:enumeration value="tr.settings.hints.upgrade"/>
+			<xs:enumeration value="tr.settings.hints.work_offset_gcode"/>
 			<xs:enumeration value="tr.settings.icons"/>
 			<xs:enumeration value="tr.settings.job_progress_source"/>
 			<xs:enumeration value="tr.settings.job_progress_source_options.duration"/>
@@ -2921,6 +2923,8 @@
 			<xs:enumeration value="tr.settings.usb_mode_host"/>
 			<xs:enumeration value="tr.settings.usb_mode_internal_wifi"/>
 			<xs:enumeration value="tr.settings.wifi"/>
+			<xs:enumeration value="tr.settings.work_offset_gcode"/>
+			<xs:enumeration value="tr.settings.work_offset_gcode_prompt"/>
 			<xs:enumeration value="tr.side_bar.back"/>
 			<xs:enumeration value="tr.side_bar.console"/>
 			<xs:enumeration value="tr.side_bar.control"/>
