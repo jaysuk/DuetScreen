@@ -1,0 +1,33 @@
+<!--
+  Whether the touch probe or toolsetter is triggered (nxt_probe.xml). Hidden while NXT's feature for it is off or it
+  isn't set up.
+
+  Props:    title    its name
+            feature  NXT's global that turns it on
+            probe    NXT's global with its number in om.sensors.probes
+-->
+<component>
+	<api>
+		<prop name="title" type="string" default="Probe"/>
+		<prop name="feature" type="string" default="nxtFeatureTouchProbe"/>
+		<prop name="probe" type="string" default="nxtTouchProbeID"/>
+	</api>
+	<view extends="lv_obj" width="content" height="content" flex_flow="row" scrollable="false" style_pad_column="4"
+		  style_flex_cross_place="center" style_flex_track_place="center">
+		<style name="pad_zero"/>
+		<bind_flag_if cond="om.global.${feature}|int and om.sensors.probes[{om.global.${probe}}]|exists" flag="hidden"
+					  invert="true"/>
+		<lv_label name="title" text="$title">
+			<style name="text_muted"/>
+		</lv_label>
+		<lv_label name="ready" text="ready">
+			<bind_flag_if cond="om.sensors.probes[{om.global.${probe}}].value[0]|int ge om.sensors.probes[{om.global.${probe}}].threshold|int"
+						  flag="hidden"/>
+		</lv_label>
+		<lv_label name="triggered" text="triggered">
+			<style name="text_warning"/>
+			<bind_flag_if cond="om.sensors.probes[{om.global.${probe}}].value[0]|int ge om.sensors.probes[{om.global.${probe}}].threshold|int"
+						  flag="hidden" invert="true"/>
+		</lv_label>
+	</view>
+</component>

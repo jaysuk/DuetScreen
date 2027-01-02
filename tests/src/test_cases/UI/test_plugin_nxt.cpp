@@ -84,6 +84,9 @@ class TestPluginNxt : public UiTestSuite
 		global["nxtRelayID"] = 2;
 		global["nxtEstopInput"] = 0;
 		global["nxtEstopPressed"] = 1;
+		global["nxtTouchProbeID"] = 0;
+		global["nxtToolSetterID"] = 1;
+		global["nxtWPDeg"] = {nullptr, 1.25, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
 		global["nxtProbePointStep"] = 0;
 		global["nxtProbeResults"] = results;
 		global["nxtFeatMaint"] = true;
@@ -94,7 +97,8 @@ class TestPluginNxt : public UiTestSuite
 		json model;
 		model["global"] = global;
 		model["move"] = {{"axes", axes}, {"workplaceNumber", 1}};
-		model["sensors"] = {{"gpIn", json::array({json{{"value", 0}}})}};
+		const auto probe = [](int value) { return json{{"threshold", 500}, {"value", json::array({value})}}; };
+		model["sensors"] = {{"gpIn", json::array({json{{"value", 0}}})}, {"probes", {probe(0), probe(1000)}}};
 		model["spindles"] = json::array({json{{"active", 12000}, {"current", 12000}, {"min", 6000}, {"max", 24000}}});
 		model["state"] = {{"status", "idle"},
 						  {"currentTool", 3},
@@ -249,6 +253,21 @@ TEST_F(TestPluginNxt, ThePointOnlyShowsWhileACycleRuns)
 	EXPECT_FALSE(shown("point")) << "NXT leaves the count as it was";
 }
 
+TEST_F(TestPluginNxt, TheProbeAndToolsetterSayWhetherTheyAreTriggered)
+{
+	place("nxt_probe", mill());
+	const auto says = [this](const char* sensor, const char* state)
+	{ return lv_obj_is_visible(lv_obj_find_by_name(part(sensor), state)); };
+	EXPECT_TRUE(says("touch", "ready"));
+	EXPECT_FALSE(says("touch", "triggered"));
+	EXPECT_FALSE(says("setter", "ready"));
+	EXPECT_TRUE(says("setter", "triggered"));
+
+	show({{"global", {{"nxtFeatureTouchProbe", false}, {"nxtToolSetterID", nullptr}}}});
+	EXPECT_FALSE(shown("touch"));
+	EXPECT_FALSE(shown("setter"));
+}
+
 TEST_F(TestPluginNxt, NothingCanBeSentUnlessNxtIsReadyAndThePrinterFree)
 {
 	place("nxt_machine", mill());
@@ -345,6 +364,10 @@ TEST_F(TestPluginNxt, TheWorkOffsetInUseIsMarkedAndAnotherCanBeChosen)
 	EXPECT_TRUE(tapSends("offset_9", R"(M98 P"0:/macros/nxt/select-offset.g" W9)"));
 	EXPECT_TRUE(tapSends("zero", R"(M98 P"nxt-workzero.g")"));
 	EXPECT_TRUE(tapSends("clear", R"(M98 P"0:/macros/nxt/clear-offset.g")"));
+	EXPECT_TRUE(shown("rotation"));
+	EXPECT_STREQ(lv_label_get_text(part("rotation")), "Rotation 1.25°");
+	show({{"move", {{"workplaceNumber", 0}}}});
+	EXPECT_FALSE(shown("rotation")) << "none was probed";
 }
 
 TEST_F(TestPluginNxt, MachineButtonsFollowNxtsFeaturesAndShowWhatIsOn)
@@ -398,6 +421,7 @@ TEST_F(TestPluginNxt, ProbeResultsShowWhatWasMeasuredAndCanBeUsed)
 	EXPECT_FALSE(tapSends("use", "M98", "result_2"));
 	EXPECT_TRUE(tapSends("use", R"(M98 P"0:/macros/nxt/use-result.g" S2)", "result_3"));
 	EXPECT_TRUE(tapSends("clear", R"(M98 P"0:/macros/nxt/clear-result.g" S0)", "result_1"));
+	EXPECT_TRUE(tapSends("average", R"(M98 P"0:/macros/nxt/average-results.g")"));
 	EXPECT_TRUE(tapSends("clear_all", R"(M98 P"0:/macros/nxt/clear-result.g")"));
 }
 

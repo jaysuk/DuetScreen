@@ -1,5 +1,6 @@
 <!--
-  NXT's nine probe results. "Use" makes the work offset in use start at the result, after asking; "Clear" empties it.
+  NXT's nine probe results. "Use" makes a work offset start at the result, after asking which and with which axes;
+  "Clear" empties it. "Average" makes one result the average of two.
 
   Data:     om.global.nxtProbeResults (nxt_result.xml)
 -->
@@ -13,7 +14,9 @@
 					  long_mode="dots">
 				<style name="widget_title"/>
 			</lv_label>
-			<nxt_button name="clear_all" text="Clear all" width="158" height="36"
+			<nxt_button name="average" text="Average" width="110" height="36"
+						gcode="M98 P&quot;0:/macros/nxt/average-results.g&quot;"/>
+			<nxt_button name="clear_all" text="Clear all" width="110" height="36"
 						gcode="M98 P&quot;0:/macros/nxt/clear-result.g&quot;"/>
 		</lv_obj>
 		<lv_obj name="heads" width="100%" height="content" flex_flow="row" scrollable="false" style_pad_left="26"

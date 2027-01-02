@@ -2,15 +2,18 @@
   Probing with NXT: fetching the probe, and its guided cycles, which ask for everything they need, then set the work offset in use
   and keep what they measured in the probe results. While a cycle counts its points, the one it is on is shown.
 
-  Data:     NXT's globals nxtFeatureTouchProbe, nxtProbeToolID and nxtProbePointStep
+  The touch probe and toolsetter say whether they are triggered, to check them before use.
+
+  Data:     NXT's globals nxtFeatureTouchProbe, nxtFeatureToolSetter, nxtTouchProbeID, nxtToolSetterID, nxtProbeToolID
+            and nxtProbePointStep
 -->
 <component>
 	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scrollable="false">
 		<style name="card"/>
 		<lv_obj name="header" width="100%" height="content" flex_flow="row" scrollable="false"
-				style_flex_main_place="space_between" style_flex_cross_place="center">
+				style_pad_column="12" style_flex_cross_place="center" style_flex_track_place="center">
 			<style name="pad_zero"/>
-			<lv_label name="title" text="Probe">
+			<lv_label name="title" text="Probe" width="1" flex_grow="1" height="24" long_mode="dots">
 				<style name="widget_title"/>
 			</lv_label>
 			<lv_label name="point" bind_text="om.global.nxtProbePointStep|int" bind_text-fmt="Point %d">
@@ -18,6 +21,8 @@
 				<!-- NXT leaves the last cycle's count when it ends -->
 				<bind_flag_if cond="om.global.nxtProbePointStep|int gt 0 and om.state.status|eq:busy" flag="hidden" invert="true"/>
 			</lv_label>
+			<nxt_sensor name="touch" title="Probe" feature="nxtFeatureTouchProbe" probe="nxtTouchProbeID"/>
+			<nxt_sensor name="setter" title="Toolsetter" feature="nxtFeatureToolSetter" probe="nxtToolSetterID"/>
 			<lv_label name="off" text="No touch probe set up">
 				<style name="text_muted"/>
 				<bind_flag_if cond="om.global.nxtLoaded|int and not om.global.nxtFeatureTouchProbe|int" flag="hidden" invert="true"/>

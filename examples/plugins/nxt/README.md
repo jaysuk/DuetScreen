@@ -9,10 +9,10 @@ Written against NXT `v0.7.0-dev`, commit `d27b123`, which needs RepRapFirmware 3
 | Widget | What it does |
 | --- | --- |
 | NXT status | NXT's version and whether it is ready, the tool, the work offset and the spindle's speed |
-| NXT probing | Fetches the probe, and runs each guided cycle. While a cycle counts its points, it shows the one it is on |
-| NXT work offsets | Chooses G54 to G59.3, goes to zero, and clears the offset in use |
+| NXT probing | Fetches the probe, and runs each guided cycle. While a cycle counts its points, it shows the one it is on. Says whether the probe and toolsetter are triggered |
+| NXT work offsets | Chooses G54 to G59.3, goes to zero, and clears the offset in use. Shows the rotation last probed for it |
 | NXT machine | Parks, measures the tool, and controls the spindle, coolant and machine power. What is on is marked |
-| NXT probe results | NXT's nine results. **Use** sets the work offset in use from one, and **Clear** empties it |
+| NXT probe results | NXT's nine results. **Use** sets a work offset from one, **Clear** empties it, and **Average** makes one the average of two |
 | NXT service | What each axis and the coolant have done since their last service, and when it is due. **Done** starts the count again |
 
 NXT shows its own questions as it does in Duet Web Control, and the screen shows them too.
@@ -20,9 +20,10 @@ NXT shows its own questions as it does in Duet Web Control, and the screen shows
 ## Good to know
 
 - Buttons are off until NXT has started, during a job (also while it is paused), and where NXT's feature is turned off. While the mill is busy, only *Stop spindle*, coolant *Off* and *Power off* can be pressed. They wait for the command that is running to end, so **use the E-stop to stop something at once**.
-- Setting an offset from a result only sets the axes that were measured. NXT keeps 0 for the others, so an axis measured as exactly 0 is left out too.
-- When a result has both X and Y, NXT moves the mill there at its current height after setting the offset. The screen says so before you confirm.
+- **Use** asks before it sets anything. Tap *Set* to set the offset in use from every axis that was measured, or first choose another offset, which axes to set, and whether jobs follow the rotation. A can be set to where it is now, once it is homed.
+- NXT keeps 0 for an axis it didn't measure, so an axis measured as exactly 0 can't be used.
 - NXT saves the offsets that it sets. To have it also keep the ones you set on the screen's own pages, set *Settings > General > After changing an offset* to `M98 P"nxt-user-wcs-sync.g"`.
+- When both X and Y are set, NXT moves the mill there at its current height after setting the offset. The screen says so before you confirm.
 - *Start spindle* turns it clockwise, at the speed you enter.
 
 ## Its macros
