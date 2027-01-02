@@ -49,7 +49,8 @@ namespace OM
 		got("timeout", GotTimeout);
 		alert.title.copy(std::string(box["title"].text()).c_str());
 		got("title", GotTitle);
-		alert.text.copy(std::string(box["message"].text()).c_str());
+		// Duet Web Control shows a message as HTML, so macros may send some
+		alert.text.copy(utils::htmlToText(box["message"].text()).c_str());
 		got("message", GotText);
 		alert.controls = static_cast<uint32_t>(box["axisControls"].integer(0));
 		got("axisControls", GotControls);

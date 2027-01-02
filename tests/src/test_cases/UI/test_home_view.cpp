@@ -1156,6 +1156,19 @@ TEST_F(TestHomeView, AlertS3)
 	EXPECT_EQUAL_SCREENSHOT("home_view/m291/s3_axis.png");
 }
 
+TEST_F(TestHomeView, AnAlertWrittenInHtmlIsShownAsText)
+{
+	// As macros written for Duet Web Control, which shows a message as HTML, send it
+	load_model_data(
+		R"({"key":"state","flags":"vn","result":{"messageBox":{"axisControls":0,"cancelButton":true,)"
+		R"("message":"Insert the <b>touch probe</b>.<br/><b>CAUTION</b>: check it is plugged in &amp; lit!",)"
+		R"("mode":3,"seq":60,"timeout":0,"title":"Probe"}}})"
+		"\n");
+	notifications().newAlertData(alertInObjectModel());
+	EXPECT_EQ(TestDialogs::text("text"), "Insert the touch probe.\nCAUTION: check it is plugged in & lit!");
+	EXPECT_EQUAL_SCREENSHOT("home_view/m291/html.png");
+}
+
 TEST_F(TestHomeView, AlertS4)
 {
 	load_model_data_from_file("tests/object_model/m291/s4.json");
