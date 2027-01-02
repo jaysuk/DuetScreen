@@ -157,5 +157,6 @@ To release a change, raise `version` in the manifest, pack again and install the
 
 - [starter](../examples/plugins/starter): widgets with settings, a theme and a macro
 - [chamber](../examples/plugins/chamber), [service](../examples/plugins/service) and [monitor](../examples/plugins/monitor): pages with rules
+- [nxt](../examples/plugins/nxt): two pages of widgets of its own that read a CNC's `global` values and run its macros, each page also laid out for portrait
 - [Themes](XML_UI.md#themes): what a theme can set
 - [Bundles](XML_UI.md#bundles): the full rules for fonts, icons and loading

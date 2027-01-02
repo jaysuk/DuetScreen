@@ -1,0 +1,20 @@
+{
+  "component": "nxt_results",
+  "title": "NXT probe results",
+  "description": "The nine probe results, and setting the work offset from one",
+  "category": "NXT",
+  "icon": "data.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      620,
+      561
+    ],
+    "min": [
+      540,
+      200
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "component": "nxt_probe",
+  "title": "NXT probing",
+  "description": "Fetches the probe, and a button for each guided probing cycle",
+  "category": "NXT",
+  "icon": "distance.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      457,
+      491
+    ],
+    "min": [
+      300,
+      290
+    ]
+  }
+}

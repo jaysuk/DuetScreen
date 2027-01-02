@@ -1,0 +1,79 @@
+<!--
+  The top line of the NXT page: NXT's version and whether it is ready, then the tool, the work offset and the spindle's
+  speed.
+
+  Data:     NXT's globals nxtVersion, nxtLoaded, nxtError, nxtConfigPending and nxtSpindleID
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="row" scrollable="false"
+		  style_flex_main_place="space_between" style_flex_cross_place="center" style_flex_track_place="center">
+		<style name="card"/>
+		<lv_obj name="state" width="1" flex_grow="1" height="content" flex_flow="row" scrollable="false"
+				style_pad_column="8" style_flex_cross_place="center" style_flex_track_place="center">
+			<style name="pad_zero"/>
+			<lv_label name="version" bind_text="om.global.nxtVersion" bind_text-fmt="NXT %s">
+				<style name="text_emphasis"/>
+				<bind_flag_if cond="om.global.nxtVersion|exists" flag="hidden" invert="true"/>
+			</lv_label>
+			<lv_label name="offline" text="Not connected">
+				<style name="text_muted"/>
+				<bind_flag_if cond="not source.machine.connected" flag="hidden" invert="true"/>
+			</lv_label>
+			<lv_label name="missing" text="NXT isn't running on this printer">
+				<style name="text_warning"/>
+				<bind_flag_if cond="source.machine.connected and not om.global.nxtVersion|exists" flag="hidden" invert="true"/>
+			</lv_label>
+			<lv_label name="failed" text="didn't start">
+				<style name="text_warning"/>
+				<bind_flag_if cond="om.global.nxtVersion|exists and not om.global.nxtLoaded|int and not om.global.nxtError|exists" flag="hidden" invert="true"/>
+			</lv_label>
+			<lv_label name="error" bind_text="om.global.nxtError" width="1" flex_grow="1" height="24" long_mode="dots">
+				<style name="text_warning"/>
+				<bind_flag_if cond="om.global.nxtVersion|exists and not om.global.nxtLoaded|int and om.global.nxtError|exists"
+							  flag="hidden" invert="true"/>
+			</lv_label>
+			<lv_label name="pending" text="save its configuration in DWC">
+				<style name="text_warning"/>
+				<bind_flag_if cond="om.global.nxtLoaded|int and om.global.nxtConfigPending|int" flag="hidden" invert="true"/>
+			</lv_label>
+			<lv_label name="ready" text="ready">
+				<style name="text_muted"/>
+				<bind_flag_if cond="om.global.nxtLoaded|int and not om.global.nxtConfigPending|int and source.machine.connected" flag="hidden" invert="true"/>
+			</lv_label>
+		</lv_obj>
+		<lv_obj name="facts" width="content" height="content" flex_flow="row" scrollable="false"
+				style_pad_column="8" style_flex_cross_place="center" style_flex_track_place="center">
+			<style name="pad_zero"/>
+			<bind_flag_if cond="om.global.nxtLoaded|int" flag="hidden" invert="true"/>
+			<lv_label text="Tool">
+				<style name="text_muted"/>
+			</lv_label>
+			<lv_label name="tool" bind_text="om.state.currentTool" bind_text-fmt="T%s">
+				<style name="text_emphasis"/>
+				<bind_flag_if cond="om.state.currentTool|int lt 0" flag="hidden"/>
+			</lv_label>
+			<lv_label name="no_tool" text="none">
+				<style name="text_emphasis"/>
+				<bind_flag_if cond="om.state.currentTool|int ge 0" flag="hidden"/>
+			</lv_label>
+			<lv_label text="Offset">
+				<style name="text_muted"/>
+			</lv_label>
+			<nxt_offset_name name="offset_1" text="G54" number="1"/>
+			<nxt_offset_name name="offset_2" text="G55" number="2"/>
+			<nxt_offset_name name="offset_3" text="G56" number="3"/>
+			<nxt_offset_name name="offset_4" text="G57" number="4"/>
+			<nxt_offset_name name="offset_5" text="G58" number="5"/>
+			<nxt_offset_name name="offset_6" text="G59" number="6"/>
+			<nxt_offset_name name="offset_7" text="G59.1" number="7"/>
+			<nxt_offset_name name="offset_8" text="G59.2" number="8"/>
+			<nxt_offset_name name="offset_9" text="G59.3" number="9"/>
+			<lv_label text="Spindle">
+				<style name="text_muted"/>
+			</lv_label>
+			<lv_label name="spindle" bind_text="om.spindles[{om.global.nxtSpindleID}].current|int" bind_text-fmt="%d rpm">
+				<style name="text_emphasis"/>
+			</lv_label>
+		</lv_obj>
+	</view>
+</component>

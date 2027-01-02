@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "slot": "nxt_results",
+  "kind": "free",
+  "width": 920,
+  "height": 561,
+  "page": {
+    "title": "NXT results",
+    "icon": "data.png"
+  },
+  "items": [
+    {
+      "id": "results",
+      "widget": "nxt_results",
+      "x": 0,
+      "y": 0,
+      "w": 620,
+      "h": 561
+    },
+    {
+      "id": "service",
+      "widget": "nxt_service",
+      "x": 626,
+      "y": 0,
+      "w": 294,
+      "h": 561
+    }
+  ]
+}

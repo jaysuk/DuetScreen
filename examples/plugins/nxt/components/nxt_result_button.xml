@@ -1,0 +1,15 @@
+<!--
+  A button of a probe result (nxt_result.xml), which runs one of the plugin's macros for it. Off as nxt_button.xml is,
+  and while there is no result.
+
+  Props:    slot   the result, from 0
+            macro  the macro's name, run with the result as S
+-->
+<component>
+	<api>
+		<prop name="slot" type="int" default="0"/>
+		<prop name="macro" type="string" default="use-result"/>
+	</api>
+	<view extends="nxt_button" height="100%" when="om.global.nxtProbeResults[${slot}]|exists"
+		  gcode="M98 P&quot;0:/macros/nxt/${macro}.g&quot; S${slot}"/>
+</component>

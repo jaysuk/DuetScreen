@@ -1,0 +1,25 @@
+<!--
+  How far each axis has travelled, and how long the coolant has run, since they were last serviced, against the limits
+  set in NXT. "Done" starts one again from 0, after asking.
+
+  Data:     NXT's globals nxtFeatMaint, nxtAxisTravel, nxtAxisServiceAt (mm), nxtCoolantRuntime, nxtCoolantServiceAt (s)
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scrollable="false">
+		<style name="card"/>
+		<lv_label name="title" text="Since last service">
+			<style name="widget_title"/>
+		</lv_label>
+		<lv_label name="off" text="NXT isn't counting" width="100%">
+			<style name="text_muted"/>
+			<bind_flag_if cond="om.global.nxtFeatMaint|int" flag="hidden"/>
+		</lv_label>
+		<lv_obj name="rows" width="100%" flex_grow="1" flex_flow="column" style_pad_all="0"
+				style_pad_row="10" style_border_width="0" style_bg_opa="0">
+			<bind_flag_if cond="om.global.nxtFeatMaint|int" flag="hidden" invert="true"/>
+			<ds_list name="axes" list="om.move.axes" item="nxt_service_axis" width="100%" height="content"
+					 flex_flow="column" style_pad_all="0" style_pad_row="10"/>
+			<nxt_service_row name="coolant"/>
+		</lv_obj>
+	</view>
+</component>

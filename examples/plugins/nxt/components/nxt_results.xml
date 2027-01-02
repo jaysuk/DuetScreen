@@ -1,0 +1,48 @@
+<!--
+  NXT's nine probe results. "Use" makes the work offset in use start at the result, after asking; "Clear" empties it.
+
+  Data:     om.global.nxtProbeResults (nxt_result.xml)
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scrollable="false">
+		<style name="card"/>
+		<lv_obj name="header" width="100%" height="content" flex_flow="row" scrollable="false" style_pad_column="6"
+				style_flex_cross_place="center" style_flex_track_place="center">
+			<style name="pad_zero"/>
+			<lv_label name="title" text="Probe results, machine position" width="1" flex_grow="1" height="24"
+					  long_mode="dots">
+				<style name="widget_title"/>
+			</lv_label>
+			<nxt_button name="clear_all" text="Clear all" width="158" height="36"
+						gcode="M98 P&quot;0:/macros/nxt/clear-result.g&quot;"/>
+		</lv_obj>
+		<lv_obj name="heads" width="100%" height="content" flex_flow="row" scrollable="false" style_pad_left="26"
+				style_pad_right="164" style_pad_top="0" style_pad_bottom="0" style_pad_column="6" style_border_width="0"
+				style_bg_opa="0">
+			<lv_label text="X" width="1" flex_grow="1" style_text_align="right">
+				<style name="text_muted"/>
+			</lv_label>
+			<lv_label text="Y" width="1" flex_grow="1" style_text_align="right">
+				<style name="text_muted"/>
+			</lv_label>
+			<lv_label text="Z" width="1" flex_grow="1" style_text_align="right">
+				<style name="text_muted"/>
+			</lv_label>
+			<lv_label text="Rotation" width="1" flex_grow="1" style_text_align="right">
+				<style name="text_muted"/>
+			</lv_label>
+		</lv_obj>
+		<lv_obj name="rows" width="100%" flex_grow="1" flex_flow="column">
+			<style name="pad_zero"/>
+			<nxt_result name="result_1" number="1" slot="0"/>
+			<nxt_result name="result_2" number="2" slot="1"/>
+			<nxt_result name="result_3" number="3" slot="2"/>
+			<nxt_result name="result_4" number="4" slot="3"/>
+			<nxt_result name="result_5" number="5" slot="4"/>
+			<nxt_result name="result_6" number="6" slot="5"/>
+			<nxt_result name="result_7" number="7" slot="6"/>
+			<nxt_result name="result_8" number="8" slot="7"/>
+			<nxt_result name="result_9" number="9" slot="8"/>
+		</lv_obj>
+	</view>
+</component>

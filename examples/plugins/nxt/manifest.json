@@ -1,0 +1,19 @@
+{
+  "id": "nxt",
+  "name": "NXT",
+  "version": "1.0",
+  "author": "DuetScreen example",
+  "description": "Controls for a mill running Millennium Machines' NXT: probing, work offsets, coolant, spindle, probe results and service.",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/jaysuk/DuetScreen/tree/HEAD/examples/plugins/nxt",
+  "ui_api": "1.1",
+  "layouts": [
+    "layouts/*.json"
+  ],
+  "components": [
+    "components/*.xml"
+  ],
+  "widgets": [
+    "widgets/*.json"
+  ]
+}

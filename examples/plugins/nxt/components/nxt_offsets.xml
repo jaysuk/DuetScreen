@@ -1,0 +1,57 @@
+<!--
+  The work offsets, G54 to G59.3: a button chooses one, and is marked while it is in use. Go to zero and Clear are for the one
+  in use; NXT asks before it lowers the tool, and the plugin's macro asks before it clears.
+
+  Data:     om.move.workplaceNumber
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scrollable="false">
+		<style name="card"/>
+		<lv_obj name="header" width="100%" height="content" flex_flow="row" scrollable="false"
+				style_flex_main_place="space_between" style_flex_cross_place="center">
+			<style name="pad_zero"/>
+			<lv_label name="title" text="Work offset">
+				<style name="widget_title"/>
+			</lv_label>
+		</lv_obj>
+		<lv_obj name="buttons" width="100%" flex_grow="1" scrollable="false" style_layout="grid"
+				style_grid_column_dsc_array="fr(1) fr(1) fr(1) fr(1) fr(1) fr(1)" style_grid_row_dsc_array="fr(1) fr(1) fr(1) fr(1)">
+			<style name="pad_zero"/>
+			<style name="pad_small_gap"/>
+			<nxt_button name="offset_1" text="G54" column="0" row="0" span="2"
+						gcode="M98 P&quot;0:/macros/nxt/select-offset.g&quot; W1"
+						on="om.move.workplaceNumber|int eq 0"/>
+			<nxt_button name="offset_2" text="G55" column="2" row="0" span="2"
+						gcode="M98 P&quot;0:/macros/nxt/select-offset.g&quot; W2"
+						on="om.move.workplaceNumber|int eq 1"/>
+			<nxt_button name="offset_3" text="G56" column="4" row="0" span="2"
+						gcode="M98 P&quot;0:/macros/nxt/select-offset.g&quot; W3"
+						on="om.move.workplaceNumber|int eq 2"/>
+			<nxt_button name="offset_4" text="G57" column="0" row="1" span="2"
+						gcode="M98 P&quot;0:/macros/nxt/select-offset.g&quot; W4"
+						on="om.move.workplaceNumber|int eq 3"/>
+			<nxt_button name="offset_5" text="G58" column="2" row="1" span="2"
+						gcode="M98 P&quot;0:/macros/nxt/select-offset.g&quot; W5"
+						on="om.move.workplaceNumber|int eq 4"/>
+			<nxt_button name="offset_6" text="G59" column="4" row="1" span="2"
+						gcode="M98 P&quot;0:/macros/nxt/select-offset.g&quot; W6"
+						on="om.move.workplaceNumber|int eq 5"/>
+			<nxt_button name="offset_7" text="G59.1" column="0" row="2" span="2"
+						gcode="M98 P&quot;0:/macros/nxt/select-offset.g&quot; W7"
+						on="om.move.workplaceNumber|int eq 6"/>
+			<nxt_button name="offset_8" text="G59.2" column="2" row="2" span="2"
+						gcode="M98 P&quot;0:/macros/nxt/select-offset.g&quot; W8"
+						on="om.move.workplaceNumber|int eq 7"/>
+			<nxt_button name="offset_9" text="G59.3" column="4" row="2" span="2"
+						gcode="M98 P&quot;0:/macros/nxt/select-offset.g&quot; W9"
+						on="om.move.workplaceNumber|int eq 8"/>
+			<nxt_button name="zero" text="Go to zero" column="0" row="3" span="3"
+						gcode="M98 P&quot;nxt-workzero.g&quot;"/>
+			<nxt_button name="clear" text="Clear" column="3" row="3" span="3"
+						gcode="M98 P&quot;0:/macros/nxt/clear-offset.g&quot;"/>
+		</lv_obj>
+	</view>
+	<styles>
+		<style name="pad_small_gap" pad_row="6" pad_column="6"/>
+	</styles>
+</component>

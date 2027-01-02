@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "slot": "nxt",
+  "kind": "free",
+  "width": 920,
+  "height": 561,
+  "page": {
+    "title": "NXT",
+    "icon": "tools.png"
+  },
+  "items": [
+    {
+      "id": "status",
+      "widget": "nxt_status",
+      "x": 0,
+      "y": 0,
+      "w": 920,
+      "h": 64
+    },
+    {
+      "id": "probe",
+      "widget": "nxt_probe",
+      "x": 0,
+      "y": 70,
+      "w": 457,
+      "h": 491
+    },
+    {
+      "id": "offsets",
+      "widget": "nxt_offsets",
+      "x": 463,
+      "y": 70,
+      "w": 457,
+      "h": 215
+    },
+    {
+      "id": "machine",
+      "widget": "nxt_machine",
+      "x": 463,
+      "y": 291,
+      "w": 457,
+      "h": 270
+    }
+  ]
+}

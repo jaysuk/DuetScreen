@@ -1,0 +1,418 @@
+/*
+ * test_plugin_nxt.cpp
+ *
+ * The NXT plugin, examples/plugins/nxt: its pages load, its buttons send NXT's commands, and they can only be used when
+ * NXT can do what they ask.
+ */
+
+#include "UI/Core/Navigation.h"
+#include "UI/Styles/UiSize.h"
+#include "UI/Xml/Layout/LayoutStore.h"
+#include "UI/Xml/Layout/WidgetCatalogue.h"
+#include "UI/Xml/Runtime/XmlUi.h"
+#include "UI/Xml/View/XmlView.h"
+#include "helix_xml.h"
+#include "test_utils/ScriptedPrinter.h"
+#include "test_utils/UiTestSuite.h"
+#include <filesystem>
+#include <fmt/format.h>
+#include <fstream>
+#include <gtest/gtest.h>
+#include <memory>
+#include <nlohmann/json.hpp>
+#include <regex>
+#include <set>
+
+namespace fs = std::filesystem;
+using nlohmann::json;
+
+class TestPluginNxt : public UiTestSuite
+{
+  protected:
+	TestPluginNxt()
+	{
+		const fs::path plugins = cacheFolder() / "nxt-plugins";
+		fs::remove_all(plugins);
+		fs::create_directories(plugins);
+		fs::copy("examples/plugins/nxt", plugins / "nxt", fs::copy_options::recursive);
+		UI::Xml::deinit();
+		UI::Xml::init(UI::Xml::Paths{.builtin = "assets/ui", .user = {}, .plugins = plugins});
+	}
+
+	~TestPluginNxt() override { turn(1024, 600, "standard"); }
+
+	/** Turn the screen to `width` by `height`, at the UI size `size` */
+	static void turn(int32_t width, int32_t height, const char* size)
+	{
+		lv_display_set_resolution(nullptr, width, height);
+		UI::UiSize::set(size);
+		runTimers();
+	}
+
+	/** A mill with NXT running: every feature on, mist and the machine's power on, and two probe results */
+	static json mill()
+	{
+		const json axis = {{"homed", true}, {"workplaceOffsets", json::array({0, 0, 0, 0, 0, 0, 0, 0, 0})}};
+		json axes = json::array({axis, axis, axis});
+		axes[0]["letter"] = "X";
+		axes[1]["letter"] = "Y";
+		axes[2]["letter"] = "Z";
+		json results = json::array();
+		for (int i = 0; i < 9; i++)
+		{
+			results.push_back(nullptr);
+		}
+		results[0] = {-132.4567, -88.25, 0.0, 0.0, 0.0};
+		results[0].erase(4);
+		results[2] = {-210.5, -45.125, -61.337, 1.25};
+		json global;
+		global["nxtVersion"] = "0.7.0";
+		global["nxtLoaded"] = true;
+		global["nxtError"] = nullptr;
+		global["nxtConfigPending"] = false;
+		global["nxtFeatureTouchProbe"] = true;
+		global["nxtFeatureToolSetter"] = true;
+		global["nxtFeatureCoolantControl"] = true;
+		global["nxtFeatureMachinePower"] = true;
+		global["nxtProbeToolID"] = 49;
+		global["nxtSpindleID"] = 0;
+		global["nxtCoolantAirID"] = 0;
+		global["nxtCoolantMistID"] = 1;
+		global["nxtCoolantFloodID"] = nullptr;
+		global["nxtCoolantMistRequested"] = true;
+		global["nxtCoolantFloodRequested"] = false;
+		global["nxtRelayID"] = 2;
+		global["nxtEstopInput"] = 0;
+		global["nxtEstopPressed"] = 1;
+		global["nxtProbePointStep"] = 0;
+		global["nxtProbeResults"] = results;
+		global["nxtFeatMaint"] = true;
+		global["nxtAxisTravel"] = {1250400.5, 820000.0, 310000.0, 0.0};
+		global["nxtAxisServiceAt"] = {1000000.0, 1000000.0, 0.0, 0.0};
+		global["nxtCoolantRuntime"] = 7320;
+		global["nxtCoolantServiceAt"] = 36000;
+		json model;
+		model["global"] = global;
+		model["move"] = {{"axes", axes}, {"workplaceNumber", 1}};
+		model["sensors"] = {{"gpIn", json::array({json{{"value", 0}}})}};
+		model["spindles"] = json::array({json{{"active", 12000}, {"current", 12000}, {"min", 6000}, {"max", 24000}}});
+		model["state"] = {{"status", "idle"},
+						  {"currentTool", 3},
+						  {"machineMode", "CNC"},
+						  {"atxPowerPort", nullptr},
+						  {"gpOut", json::array({json{{"pwm", 0}}, json{{"pwm", 0}}, json{{"pwm", 1}}})}};
+		return model;
+	}
+
+	/** Show `model` */
+	static void show(const json& model)
+	{
+		const json reply = {{"key", ""}, {"flags", "d99f"}, {"result", model}};
+		ASSERT_TRUE(load_model_data(reply.dump() + "\n"));
+		deliverModelEvents();
+		runTimers();
+	}
+
+	/** Connect to a mill with the object model `model`, and place the widget `name` */
+	void place(const char* name, const json& model)
+	{
+		m_printer = &connectScriptedPrinter();
+		show(model);
+		m_widget = static_cast<lv_obj_t*>(lv_xml_create(lv_screen_active(), name, nullptr));
+		ASSERT_NE(m_widget, nullptr) << name;
+		lv_obj_set_size(m_widget, 600, 500);
+		runTimers();
+	}
+
+	/** The part called `name` of the widget placed */
+	lv_obj_t* part(const char* name) const { return lv_obj_find_by_name(m_widget, name); }
+
+	/** Whether the button called `name` can be used */
+	bool usable(const char* name) const
+	{
+		lv_obj_t* button = part(name);
+		EXPECT_NE(button, nullptr) << name;
+		return button != nullptr && !lv_obj_has_state(button, LV_STATE_DISABLED);
+	}
+
+	/** Whether the button called `name` is marked */
+	bool marked(const char* name) const { return lv_obj_has_state(part(name), LV_STATE_CHECKED); }
+
+	/** Whether the part called `name` shows */
+	bool shown(const char* name) const { return lv_obj_is_visible(part(name)); }
+
+	/** What a tap on the button called `name`, in `row` if given, sends */
+	bool tapSends(const char* name, std::string_view gcode, const char* row = nullptr) const
+	{
+		lv_obj_t* button = lv_obj_find_by_name(row == nullptr ? m_widget : part(row), name);
+		if (button == nullptr || lv_obj_has_state(button, LV_STATE_DISABLED))
+		{
+			return false;
+		}
+		lv_obj_send_event(button, LV_EVENT_CLICKED, nullptr);
+		return m_printer->answer(gcode, "{}");
+	}
+
+	ScriptedPrinter* m_printer = nullptr; // The mill
+	lv_obj_t* m_widget = nullptr;		  // The widget place() made
+};
+
+TEST_F(TestPluginNxt, ItsPagesLoadWithEveryWidgetInBothShapes)
+{
+	for (const auto& issue : UI::Xml::getIssues())
+	{
+		ADD_FAILURE() << issue.file << ": " << issue.message;
+	}
+	for (const UI::Xml::Orientation orientation : {UI::Xml::Orientation::Landscape, UI::Xml::Orientation::Portrait})
+	{
+		UI::Xml::Layouts::setOrientation(orientation);
+		for (const auto& [name, count] : {std::pair{"nxt", 4U}, std::pair{"nxt_results", 2U}})
+		{
+			const UI::Xml::Layout* page = UI::Xml::Layouts::find(name);
+			ASSERT_NE(page, nullptr) << name;
+			EXPECT_EQ(page->orientation, orientation) << name;
+			EXPECT_EQ(page->items.size(), count) << name;
+			for (const auto& item : page->items)
+			{
+				EXPECT_NE(UI::Xml::WidgetCatalogue::find(item.widget), nullptr) << name << ": " << item.widget;
+				EXPECT_LE(item.x + item.w, page->width) << name << ": " << item.widget;
+				EXPECT_LE(item.y + item.h, page->height) << name << ": " << item.widget;
+			}
+		}
+	}
+	UI::Xml::Layouts::setOrientation(UI::Xml::Orientation::Landscape);
+}
+
+TEST_F(TestPluginNxt, EveryMacroItsButtonsRunIsInThePlugin)
+{
+	const std::regex run(R"(0:/macros/nxt/([a-z-]+\.g))");
+	std::set<std::string> macros{"use-result.g", "clear-result.g"}; // nxt_result_button.xml is given their names
+	for (const auto& file : fs::directory_iterator("examples/plugins/nxt/components"))
+	{
+		std::ifstream in(file.path());
+		const std::string xml{std::istreambuf_iterator<char>(in), {}};
+		for (std::sregex_iterator it(xml.begin(), xml.end(), run), end; it != end; ++it)
+		{
+			macros.insert((*it)[1]);
+		}
+	}
+	std::set<std::string> files;
+	for (const auto& file : fs::directory_iterator("examples/plugins/nxt/macros"))
+	{
+		files.insert(file.path().filename().string());
+	}
+	EXPECT_EQ(macros, files);
+}
+
+TEST_F(TestPluginNxt, EachProbingButtonSendsItsGuidedCycle)
+{
+	place("nxt_probe", mill());
+	EXPECT_TRUE(tapSends("fetch", R"(M98 P"0:/macros/nxt/fetch-probe.g")"));
+	for (const auto& [name, gcode] : {std::pair{"bore", "G6500.1"},
+									  std::pair{"boss", "G6501.1"},
+									  std::pair{"pocket", "G6502.1"},
+									  std::pair{"block", "G6503.1"},
+									  std::pair{"web", "G6504.1"},
+									  std::pair{"slot", "G6505.1"},
+									  std::pair{"corner", "G6508.1"},
+									  std::pair{"surface", "G6510.1"},
+									  std::pair{"vise", "G6520.1"}})
+	{
+		EXPECT_TRUE(tapSends(name, gcode)) << name;
+	}
+	EXPECT_FALSE(shown("point"));
+	show({{"global", {{"nxtProbePointStep", 3}}}});
+	EXPECT_TRUE(shown("point"));
+	EXPECT_STREQ(lv_label_get_text(part("point")), "Point 3");
+}
+
+TEST_F(TestPluginNxt, NothingCanBeSentUnlessNxtIsReadyAndThePrinterFree)
+{
+	place("nxt_machine", mill());
+	EXPECT_TRUE(usable("park"));
+
+	// A command sent while a cycle runs would wait and run after it; stopping something may
+	show({{"state", {{"status", "busy"}}}});
+	EXPECT_FALSE(usable("park"));
+	EXPECT_FALSE(usable("spindle_start"));
+	EXPECT_TRUE(usable("spindle_stop"));
+	EXPECT_TRUE(usable("coolant_off"));
+	EXPECT_TRUE(usable("power_off"));
+
+	// A job, running or paused
+	for (const char* status : {"processing", "paused"})
+	{
+		show({{"state", {{"status", status}}}});
+		EXPECT_FALSE(usable("park")) << status;
+		EXPECT_FALSE(usable("spindle_stop")) << status;
+	}
+
+	show({{"state", {{"status", "idle"}}}});
+	EXPECT_TRUE(usable("park"));
+	show({{"global", {{"nxtLoaded", false}}}});
+	EXPECT_FALSE(usable("park"));
+	EXPECT_FALSE(usable("spindle_stop"));
+}
+
+TEST_F(TestPluginNxt, WithoutNxtItSaysSoAndNothingCanBeSent)
+{
+	json model = mill();
+	model["global"] = json::object();
+	place("nxt_status", model);
+	EXPECT_TRUE(shown("missing"));
+	EXPECT_FALSE(shown("version"));
+	EXPECT_FALSE(shown("ready"));
+	EXPECT_FALSE(shown("facts"));
+	for (const char* name : {"nxt_probe", "nxt_offsets", "nxt_machine", "nxt_results"})
+	{
+		auto* widget = static_cast<lv_obj_t*>(lv_xml_create(lv_screen_active(), name, nullptr));
+		runTimers();
+		lv_obj_tree_walk(
+			widget,
+			[](lv_obj_t* obj, void* name)
+			{
+				if (lv_obj_has_class(obj, &lv_button_class) && std::string_view(lv_obj_get_name(obj)) != "results")
+				{
+					EXPECT_TRUE(lv_obj_has_state(obj, LV_STATE_DISABLED))
+						<< static_cast<const char*>(name) << ": " << lv_obj_get_name(obj);
+				}
+				return LV_OBJ_TREE_WALK_NEXT;
+			},
+			const_cast<char*>(name));
+	}
+}
+
+TEST_F(TestPluginNxt, TheTopLineSaysWhatNxtIsDoing)
+{
+	place("nxt_status", mill());
+	EXPECT_STREQ(lv_label_get_text(part("version")), "NXT 0.7.0");
+	EXPECT_TRUE(shown("ready"));
+	EXPECT_STREQ(lv_label_get_text(part("tool")), "T3");
+	EXPECT_FALSE(shown("offset_1"));
+	EXPECT_TRUE(shown("offset_2"));
+	EXPECT_STREQ(lv_label_get_text(part("spindle")), "12000 rpm");
+
+	show({{"state", {{"currentTool", -1}}}, {"global", {{"nxtConfigPending", true}}}});
+	EXPECT_FALSE(shown("tool"));
+	EXPECT_TRUE(shown("no_tool"));
+	EXPECT_TRUE(shown("pending"));
+	EXPECT_FALSE(shown("ready"));
+
+	show({{"global", {{"nxtLoaded", false}}}});
+	EXPECT_TRUE(shown("failed"));
+	show({{"global", {{"nxtError", "No spindle"}}}});
+	EXPECT_FALSE(shown("failed"));
+	EXPECT_TRUE(shown("error"));
+	EXPECT_STREQ(lv_label_get_text(part("error")), "No spindle");
+}
+
+TEST_F(TestPluginNxt, TheWorkOffsetInUseIsMarkedAndAnotherCanBeChosen)
+{
+	place("nxt_offsets", mill());
+	EXPECT_FALSE(marked("offset_1"));
+	EXPECT_TRUE(marked("offset_2"));
+	EXPECT_TRUE(tapSends("offset_9", R"(M98 P"0:/macros/nxt/select-offset.g" W9)"));
+	EXPECT_TRUE(tapSends("zero", R"(M98 P"nxt-workzero.g")"));
+	EXPECT_TRUE(tapSends("clear", R"(M98 P"0:/macros/nxt/clear-offset.g")"));
+}
+
+TEST_F(TestPluginNxt, MachineButtonsFollowNxtsFeaturesAndShowWhatIsOn)
+{
+	place("nxt_machine", mill());
+	EXPECT_FALSE(marked("air"));
+	EXPECT_TRUE(marked("mist"));
+	EXPECT_FALSE(usable("flood")) << "it has no output";
+	EXPECT_TRUE(marked("power_on"));
+	EXPECT_FALSE(shown("estop"));
+	EXPECT_TRUE(tapSends("park", "G27"));
+	EXPECT_TRUE(tapSends("measure", "G37"));
+	EXPECT_TRUE(tapSends("spindle_start", R"(M98 P"0:/macros/nxt/start-spindle.g")"));
+	EXPECT_TRUE(tapSends("spindle_stop", "M5.9"));
+	EXPECT_TRUE(tapSends("air", "M7.1"));
+	EXPECT_TRUE(tapSends("mist", "M7"));
+	EXPECT_TRUE(tapSends("coolant_off", "M9"));
+	EXPECT_TRUE(tapSends("power_on", "M80.9"));
+	EXPECT_TRUE(tapSends("power_off", "M81.9"));
+
+	// The firmware's own power control is used before the relay, where there is one
+	show({{"state", {{"atxPowerPort", "pson"}, {"atxPower", false}}}});
+	EXPECT_FALSE(marked("power_on"));
+	show({{"state", {{"atxPower", true}}}, {"sensors", {{"gpIn", json::array({json{{"value", 1}}})}}}});
+	EXPECT_TRUE(marked("power_on"));
+	EXPECT_TRUE(shown("estop"));
+
+	show({{"global",
+		   {{"nxtFeatureCoolantControl", false}, {"nxtFeatureMachinePower", false}, {"nxtFeatureToolSetter", false}}}});
+	for (const char* name : {"measure", "air", "mist", "coolant_off", "power_on", "power_off"})
+	{
+		EXPECT_FALSE(usable(name)) << name;
+	}
+}
+
+TEST_F(TestPluginNxt, ProbeResultsShowWhatWasMeasuredAndCanBeUsed)
+{
+	place("nxt_results", mill());
+	const auto value = [this](const char* row, const char* axis)
+	{
+		lv_obj_t* cell = lv_obj_find_by_name(part(row), axis);
+		lv_obj_t* label = lv_obj_find_by_name(cell, "value");
+		return std::string(lv_obj_is_visible(label) ? lv_label_get_text(label) : "-");
+	};
+	EXPECT_EQ(value("result_1", "x"), "-132.457");
+	EXPECT_EQ(value("result_1", "y"), "-88.250");
+	EXPECT_EQ(value("result_1", "z"), "-") << "not measured";
+	EXPECT_EQ(value("result_3", "z"), "-61.337");
+	EXPECT_EQ(value("result_3", "rotation"), "1.25°");
+	EXPECT_TRUE(lv_obj_is_visible(lv_obj_find_by_name(part("result_2"), "empty")));
+	EXPECT_FALSE(tapSends("use", "M98", "result_2"));
+	EXPECT_TRUE(tapSends("use", R"(M98 P"0:/macros/nxt/use-result.g" S2)", "result_3"));
+	EXPECT_TRUE(tapSends("clear", R"(M98 P"0:/macros/nxt/clear-result.g" S0)", "result_1"));
+	EXPECT_TRUE(tapSends("clear_all", R"(M98 P"0:/macros/nxt/clear-result.g")"));
+}
+
+TEST_F(TestPluginNxt, ServiceSaysWhatIsDueAndCanBeMarkedDone)
+{
+	place("nxt_service", mill());
+	lv_obj_t* axes = part("axes");
+	const auto in = [axes](int row, const char* name)
+	{ return lv_obj_find_by_name(lv_obj_get_child(axes, row), name); };
+	ASSERT_EQ(lv_obj_get_child_count(axes), 3U);
+	EXPECT_STREQ(lv_label_get_text(in(0, "used")), "1250 m");
+	EXPECT_STREQ(lv_label_get_text(in(0, "limit")), "of 1000 m");
+	EXPECT_TRUE(lv_obj_is_visible(in(0, "due")));
+	EXPECT_FALSE(lv_obj_is_visible(in(1, "due")));
+	EXPECT_FALSE(lv_obj_is_visible(in(2, "limit"))) << "no limit is set";
+	EXPECT_FALSE(lv_obj_is_visible(in(2, "due")));
+	lv_obj_send_event(in(1, "done"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_TRUE(m_printer->answer(R"(M98 P"0:/macros/nxt/service-done.g" A1)", "{}"));
+	EXPECT_TRUE(tapSends("done", R"(M98 P"0:/macros/nxt/service-done.g" C1)", "coolant"));
+}
+
+TEST_F(TestPluginNxt, PicturesOfItsPagesInBothShapesAndSizes)
+{
+	connectScriptedPrinter(); // Before there is a screen to say so over the page
+	show(mill());
+	const auto home = std::make_unique<UI::Xml::XmlView>("home", lv_screen_active(), "home");
+	home->show();
+	struct Screen
+	{
+		const char* name; // Its pictures'
+		int32_t width;	  // Its resolution
+		int32_t height;	  // Its resolution
+		const char* size; // The UI size
+	};
+	for (const Screen& s : {Screen{"landscape", 1024, 600, "standard"},
+							Screen{"portrait", 600, 1024, "standard"},
+							Screen{"large_landscape", 1024, 600, "large"},
+							Screen{"large_portrait", 600, 1024, "large"}})
+	{
+		SCOPED_TRACE(s.name);
+		turn(s.width, s.height, s.size);
+		for (const char* page : {"nxt", "nxt_results"})
+		{
+			UI::openScreen(std::string_view(page));
+			runTimers();
+			EXPECT_EQUAL_PICTURE(fmt::format("plugins/{:s}_{:s}.png", page, s.name).c_str());
+		}
+	}
+}

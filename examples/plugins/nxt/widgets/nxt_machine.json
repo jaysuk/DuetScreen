@@ -1,0 +1,20 @@
+{
+  "component": "nxt_machine",
+  "title": "NXT machine",
+  "description": "Park, tool measuring, spindle, coolant and machine power",
+  "category": "NXT",
+  "icon": "control.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      457,
+      270
+    ],
+    "min": [
+      300,
+      220
+    ]
+  }
+}

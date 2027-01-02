@@ -1,0 +1,35 @@
+<!--
+  One of NXT's nine probe results: what was measured, in machine coordinates, and its buttons, or "Empty".
+
+  Props:    number  its number as shown, from 1
+            slot    its number in NXT, from 0
+  Data:     om.global.nxtProbeResults: nothing, or X, Y, Z, any other axis, then the rotation
+-->
+<component>
+	<api>
+		<prop name="number" type="string" default="1"/>
+		<prop name="slot" type="int" default="0"/>
+	</api>
+	<view extends="lv_obj" width="100%" height="44" flex_flow="row" scrollable="false" style_pad_all="0"
+		  style_pad_column="6" style_border_width="0" style_bg_opa="0" style_flex_cross_place="center"
+		  style_flex_track_place="center">
+		<lv_label name="number" text="$number" width="20">
+			<style name="text_muted"/>
+		</lv_label>
+		<lv_label name="empty" text="Empty" width="1" flex_grow="1">
+			<style name="text_muted"/>
+			<bind_flag_if cond="om.global.nxtProbeResults[${slot}]|exists" flag="hidden"/>
+		</lv_label>
+		<lv_obj name="values" width="1" flex_grow="1" height="content" flex_flow="row" scrollable="false"
+				style_pad_column="6">
+			<style name="pad_zero"/>
+			<bind_flag_if cond="om.global.nxtProbeResults[${slot}]|exists" flag="hidden" invert="true"/>
+			<nxt_result_value name="x" slot="$slot" index="0"/>
+			<nxt_result_value name="y" slot="$slot" index="1"/>
+			<nxt_result_value name="z" slot="$slot" index="2"/>
+			<nxt_result_value name="rotation" slot="$slot" index="{om.move.axes|count}" decimals="2" unit="°"/>
+		</lv_obj>
+		<nxt_result_button name="use" text="Use" width="76" slot="$slot" macro="use-result"/>
+		<nxt_result_button name="clear" text="Clear" width="76" slot="$slot" macro="clear-result"/>
+	</view>
+</component>

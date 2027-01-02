@@ -1,0 +1,20 @@
+{
+  "component": "nxt_status",
+  "title": "NXT status",
+  "description": "NXT's state, the tool, the work offset and the spindle",
+  "category": "NXT",
+  "icon": "info.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      920,
+      64
+    ],
+    "min": [
+      440,
+      64
+    ]
+  }
+}

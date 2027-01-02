@@ -1,0 +1,20 @@
+{
+  "component": "nxt_service",
+  "title": "NXT service",
+  "description": "How far each axis has travelled and how long the coolant has run since their last service",
+  "category": "NXT",
+  "icon": "tools.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      294,
+      561
+    ],
+    "min": [
+      280,
+      150
+    ]
+  }
+}

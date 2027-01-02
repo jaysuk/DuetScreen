@@ -1,0 +1,27 @@
+<!--
+  One number of a probe result (nxt_result.xml), or a dash where NXT measured nothing, which it keeps as 0.
+
+  Props:    slot      the result, from 0
+            index     where it is in the result: 0 to 2 for X, Y and Z, and after the last axis for the rotation
+            decimals  how many decimals it is shown with
+            unit      what follows it
+-->
+<component>
+	<api>
+		<prop name="slot" type="int" default="0"/>
+		<prop name="index" type="string" default="0"/>
+		<prop name="decimals" type="int" default="3"/>
+		<prop name="unit" type="string" default=""/>
+	</api>
+	<view extends="lv_obj" width="1" flex_grow="1" height="content" scrollable="false">
+		<style name="pad_zero"/>
+		<lv_label name="value" bind_text="om.global.nxtProbeResults[${slot}][${index}]|fixed:${decimals}"
+				  bind_text-fmt="%s${unit}" align="right_mid">
+			<bind_flag_if cond="om.global.nxtProbeResults[${slot}][${index}]|scale:1000 eq 0" flag="hidden"/>
+		</lv_label>
+		<lv_label name="none" text="-" align="right_mid">
+			<style name="text_muted"/>
+			<bind_flag_if cond="om.global.nxtProbeResults[${slot}][${index}]|scale:1000 ne 0" flag="hidden"/>
+		</lv_label>
+	</view>
+</component>

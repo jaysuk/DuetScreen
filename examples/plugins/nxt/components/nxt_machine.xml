@@ -1,0 +1,64 @@
+<!--
+  The mill itself: parking, measuring the tool, the spindle, coolant and machine power. What is on is marked. Coolant that
+  pulses stays marked between pulses. NXT asks before it switches the power on or off.
+
+  Data:     NXT's feature switches, the numbers of its outputs, and nxtCoolantMistRequested and nxtCoolantFloodRequested
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scrollable="false">
+		<style name="card"/>
+		<lv_obj name="header" width="100%" height="content" flex_flow="row" scrollable="false"
+				style_flex_main_place="space_between" style_flex_cross_place="center">
+			<style name="pad_zero"/>
+			<lv_label name="title" text="Machine">
+				<style name="widget_title"/>
+			</lv_label>
+			<lv_label name="estop" text="E-stop pressed">
+				<style name="text_warning"/>
+				<bind_flag_if cond="om.sensors.gpIn[{om.global.nxtEstopInput}]|exists and om.sensors.gpIn[{om.global.nxtEstopInput}].value|int eq om.global.nxtEstopPressed|int" flag="hidden" invert="true"/>
+			</lv_label>
+		</lv_obj>
+		<lv_obj name="buttons" width="100%" flex_grow="1" scrollable="false" style_layout="grid"
+				style_grid_column_dsc_array="fr(1) fr(1) fr(1) fr(1) fr(1) fr(1) fr(1) fr(1) fr(1) fr(1) fr(1) fr(1)" style_grid_row_dsc_array="fr(1) fr(1) fr(1) fr(1)">
+			<style name="pad_zero"/>
+			<style name="pad_small_gap"/>
+			<nxt_button name="park" text="Park" column="0" row="0" span="6"
+						gcode="G27"/>
+			<nxt_button name="measure" text="Measure tool" column="6" row="0" span="6"
+						gcode="G37"
+						when="om.global.nxtFeatureToolSetter|int and om.state.currentTool|int ge 0"/>
+			<nxt_button name="spindle_start" text="Start spindle" column="0" row="1" span="6"
+						gcode="M98 P&quot;0:/macros/nxt/start-spindle.g&quot;"/>
+			<nxt_button name="spindle_stop" text="Stop spindle" column="6" row="1" span="6"
+						gcode="M5.9"
+						busy="1"/>
+			<nxt_button name="air" text="Air" column="0" row="2" span="3"
+						gcode="M7.1"
+						when="om.global.nxtFeatureCoolantControl|int and om.global.nxtCoolantAirID|exists"
+						on="om.state.gpOut[{om.global.nxtCoolantAirID}].pwm|scale:100 gt 0"/>
+			<nxt_button name="mist" text="Mist" column="3" row="2" span="3"
+						gcode="M7"
+						when="om.global.nxtFeatureCoolantControl|int and om.global.nxtCoolantMistID|exists"
+						on="om.global.nxtCoolantMistRequested|int"/>
+			<nxt_button name="flood" text="Flood" column="6" row="2" span="3"
+						gcode="M8"
+						when="om.global.nxtFeatureCoolantControl|int and om.global.nxtCoolantFloodID|exists"
+						on="om.global.nxtCoolantFloodRequested|int"/>
+			<nxt_button name="coolant_off" text="Off" column="9" row="2" span="3"
+						gcode="M9"
+						when="om.global.nxtFeatureCoolantControl|int"
+						busy="1"/>
+			<nxt_button name="power_on" text="Power on" column="0" row="3" span="6"
+						gcode="M80.9"
+						when="om.global.nxtFeatureMachinePower|int"
+						on="(om.state.atxPowerPort|exists and om.state.atxPower|int) or (not om.state.atxPowerPort|exists and om.state.gpOut[{om.global.nxtRelayID}].pwm|scale:100 gt 0)"/>
+			<nxt_button name="power_off" text="Power off" column="6" row="3" span="6"
+						gcode="M81.9"
+						when="om.global.nxtFeatureMachinePower|int"
+						busy="1"/>
+		</lv_obj>
+	</view>
+	<styles>
+		<style name="pad_small_gap" pad_row="6" pad_column="6"/>
+	</styles>
+</component>

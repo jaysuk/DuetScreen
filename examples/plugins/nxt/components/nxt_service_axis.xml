@@ -1,0 +1,10 @@
+<!--
+  An axis' travel since its last service, in metres (nxt_service.xml).
+
+  Fields:   a row of om.move.axes: row.index, row.letter
+-->
+<component>
+	<view extends="nxt_service_row" title="row.letter" title_format="%s axis" used="om.global.nxtAxisTravel[{row.index}]|scale:0.001"
+		  limit="om.global.nxtAxisServiceAt[{row.index}]|scale:0.001" used_format="%d m" limit_format="of %d m" used_count="om.global.nxtAxisTravel[{row.index}]|int"
+		  limit_count="om.global.nxtAxisServiceAt[{row.index}]|int" item="A{row.index}"/>
+</component>
