@@ -1,7 +1,7 @@
 {
   "component": "nxt_machine",
   "title": "NXT machine",
-  "description": "Park, tool measuring, spindle, coolant and machine power",
+  "description": "Park, tool measuring, spindle, coolant, machine power and facing",
   "category": "NXT",
   "icon": "control.png",
   "slots": [

@@ -497,6 +497,13 @@ TEST_F(TestPluginNxt, TheMachineOpensTheToolsAndSetupPagesEvenBeforeNxtIsReady)
 	place("nxt_machine", model);
 	EXPECT_TRUE(usable("tools"));
 	EXPECT_TRUE(usable("setup"));
+	EXPECT_FALSE(usable("face_stock"));
+	show({{"global", {{"nxtLoaded", true}}}});
+	EXPECT_TRUE(tapSends("face_stock", R"(M98 P"0:/macros/nxt/face-stock.g")"));
+	show({{"state", {{"currentTool", 49}}}});
+	EXPECT_FALSE(usable("face_stock")) << "the probe can't cut";
+	show({{"state", {{"currentTool", -1}}}});
+	EXPECT_FALSE(usable("face_stock")) << "nothing is loaded";
 }
 
 TEST_F(TestPluginNxt, TheToolsListShowsEachToolAndWhatCanBeDoneWithIt)

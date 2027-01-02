@@ -1,5 +1,5 @@
 <!--
-  The mill itself: parking, measuring the tool, the spindle, coolant, machine power, and the ways
+  The mill itself: parking, measuring the tool, the spindle, coolant, machine power and facing the stock, and the ways
   to the Tools and Setup pages, which open even while NXT isn't ready. What is on is marked. Coolant that
   pulses stays marked between pulses. NXT asks before it switches the power on or off.
 
@@ -58,12 +58,15 @@
 						when="om.global.nxtFeatureMachinePower|int"
 						busy="1"/>
 			<ds_button name="tools" text="Tools" long_mode="dots" style_min_height="32" style_pad_ver="2" style_grid_cell_column_pos="0"
-					   style_grid_cell_column_span="6" style_grid_cell_x_align="stretch" style_grid_cell_row_pos="4"
+					   style_grid_cell_column_span="4" style_grid_cell_x_align="stretch" style_grid_cell_row_pos="4"
 					   style_grid_cell_y_align="stretch">
 				<action trigger="clicked" name="actions.navigation.open" arg="nxt_tools"/>
 			</ds_button>
-			<ds_button name="setup" text="Setup" long_mode="dots" style_min_height="32" style_pad_ver="2" style_grid_cell_column_pos="6"
-					   style_grid_cell_column_span="6" style_grid_cell_x_align="stretch" style_grid_cell_row_pos="4"
+			<nxt_button name="face_stock" text="Face stock" column="4" row="4" span="4"
+						gcode="M98 P&quot;0:/macros/nxt/face-stock.g&quot;"
+						when="om.state.currentTool|int ge 0 and om.state.currentTool|int ne om.global.nxtProbeToolID|int"/>
+			<ds_button name="setup" text="Setup" long_mode="dots" style_min_height="32" style_pad_ver="2" style_grid_cell_column_pos="8"
+					   style_grid_cell_column_span="4" style_grid_cell_x_align="stretch" style_grid_cell_row_pos="4"
 					   style_grid_cell_y_align="stretch">
 				<action trigger="clicked" name="actions.navigation.open" arg="nxt_setup"/>
 			</ds_button>
