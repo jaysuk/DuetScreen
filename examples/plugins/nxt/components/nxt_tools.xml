@@ -1,0 +1,45 @@
+<!--
+  NXT's tool table: the mill's tools (nxt_tool.xml), with buttons to add one and to lock the table against changes. NXT
+  saves the table.
+
+  Data:     om.tools; NXT's globals nxtTT, nxtTTLocked and nxtProbeToolID
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scrollable="false">
+		<style name="card"/>
+		<lv_obj name="header" width="100%" height="content" flex_flow="row" scrollable="false" style_pad_column="6"
+				style_flex_cross_place="center" style_flex_track_place="center">
+			<style name="pad_zero"/>
+			<lv_label name="title" text="Tools" width="1" flex_grow="1" height="24" long_mode="dots">
+				<style name="widget_title"/>
+			</lv_label>
+			<lv_label name="locked" text="Locked">
+				<style name="text_warning"/>
+				<bind_flag_if cond="om.global.nxtTTLocked|int" flag="hidden" invert="true"/>
+			</lv_label>
+			<lv_obj name="lock_box" width="content" height="content" scrollable="false">
+				<style name="pad_zero"/>
+				<bind_flag_if cond="om.global.nxtTTLocked|int" flag="hidden"/>
+				<nxt_button name="lock" text="Lock" width="96" height="36" gcode="M98 P&quot;0:/macros/nxt/tools-lock.g&quot;"/>
+			</lv_obj>
+			<lv_obj name="unlock_box" width="content" height="content" scrollable="false">
+				<style name="pad_zero"/>
+				<bind_flag_if cond="om.global.nxtTTLocked|int" flag="hidden" invert="true"/>
+				<nxt_button name="unlock" text="Unlock" width="96" height="36" gcode="M98 P&quot;0:/macros/nxt/tools-lock.g&quot;"/>
+			</lv_obj>
+			<nxt_button name="add" text="Add" width="96" height="36" gcode="M98 P&quot;0:/macros/nxt/tool-edit.g&quot;"
+						when="not om.global.nxtTTLocked|int"/>
+		</lv_obj>
+		<lv_obj name="rows" width="100%" flex_grow="1" flex_flow="column" style_pad_top="8">
+			<style name="pad_zero"/>
+			<ds_list name="tools" list="om.tools" item="nxt_tool" width="100%" height="content" flex_flow="column"
+					 style_pad_all="0" style_pad_row="10"/>
+			<!-- Every row of NXT's table that isn't null lacks a field; the probe's own row doesn't count -->
+			<lv_label name="empty" text="No tools yet">
+				<style name="text_muted"/>
+				<bind_flag_if cond="om.global.nxtTT|count_lacking:none eq 0 or (om.global.nxtTT|count_lacking:none eq 1 and om.global.nxtTT[{om.global.nxtProbeToolID}]|exists)"
+							  flag="hidden" invert="true"/>
+			</lv_label>
+		</lv_obj>
+	</view>
+</component>

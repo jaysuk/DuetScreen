@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "slot": "nxt_tools",
+  "kind": "free",
+  "width": 920,
+  "height": 561,
+  "page": {
+    "title": "NXT tools",
+    "icon": "control.png"
+  },
+  "items": [
+    {
+      "id": "tools",
+      "widget": "nxt_tools",
+      "x": 0,
+      "y": 0,
+      "w": 920,
+      "h": 561
+    }
+  ]
+}

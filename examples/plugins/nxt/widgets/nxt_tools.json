@@ -1,0 +1,20 @@
+{
+  "component": "nxt_tools",
+  "title": "NXT tools",
+  "description": "The tool table: adds, changes, deletes and locks tools",
+  "category": "NXT",
+  "icon": "control.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      920,
+      561
+    ],
+    "min": [
+      420,
+      200
+    ]
+  }
+}

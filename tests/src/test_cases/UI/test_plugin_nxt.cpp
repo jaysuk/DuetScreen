@@ -51,7 +51,7 @@ class TestPluginNxt : public UiTestSuite
 		runTimers();
 	}
 
-	/** A mill with NXT running: every feature on, mist and the machine's power on, and two probe results */
+	/** A mill with NXT running: every feature on, mist and the machine's power on, two probe results and three tools */
 	static json mill()
 	{
 		const json axis = {{"homed", true}, {"workplaceOffsets", json::array({0, 0, 0, 0, 0, 0, 0, 0, 0})}};
@@ -96,8 +96,27 @@ class TestPluginNxt : public UiTestSuite
 		global["nxtAxisServiceAt"] = {1000000.0, 1000000.0, 0.0, 0.0};
 		global["nxtCoolantRuntime"] = 7320;
 		global["nxtCoolantServiceAt"] = 36000;
+		// Tool T's table row: radius, deflection, flutes, flute length, tool changer, toolsetter
+		json table = json::array();
+		json tools = json::array();
+		for (int i = 0; i < 50; i++)
+		{
+			table.push_back(nullptr);
+			tools.push_back(nullptr);
+		}
+		const auto tool = [&table, &tools](int number, const char* name, double length, json row)
+		{
+			tools[number] = {{"name", name}, {"spindle", 0}, {"offsets", json::array({0, 0, length})}};
+			table[number] = std::move(row);
+		};
+		tool(1, "6mm flat end mill", -52.3, {3.0, {0.0, 0.0}, 2, 12.0, 1, 1});
+		tool(3, "10mm flat end mill", -61.25, {5.0, {0.0, 0.0}, -1, -1.0, 1, 1});
+		tool(49, "Touch Probe", -80.0, {1.0, {0.0, 0.0}, -1, -1.0, 1, 1});
+		global["nxtTT"] = table;
+		global["nxtTTLocked"] = false;
 		json model;
 		model["global"] = global;
+		model["tools"] = tools;
 		model["move"] = {{"axes", axes}, {"workplaceNumber", 1}};
 		const auto probe = [](int value) { return json{{"threshold", 500}, {"value", json::array({value})}}; };
 		model["sensors"] = {{"gpIn", json::array({json{{"value", 0}}})}, {"probes", {probe(0), probe(1000)}}};
@@ -172,7 +191,8 @@ TEST_F(TestPluginNxt, ItsPagesLoadWithEveryWidgetInBothShapes)
 	for (const UI::Xml::Orientation orientation : {UI::Xml::Orientation::Landscape, UI::Xml::Orientation::Portrait})
 	{
 		UI::Xml::Layouts::setOrientation(orientation);
-		for (const auto& [name, count] : {std::pair{"nxt", 4U}, std::pair{"nxt_results", 2U}})
+		for (const auto& [name, count] :
+			 {std::pair{"nxt", 4U}, std::pair{"nxt_results", 2U}, std::pair{"nxt_tools", 1U}})
 		{
 			const UI::Xml::Layout* page = UI::Xml::Layouts::find(name);
 			ASSERT_NE(page, nullptr) << name;
@@ -323,7 +343,7 @@ TEST_F(TestPluginNxt, WithoutNxtItSaysSoAndNothingCanBeSent)
 	EXPECT_FALSE(shown("version"));
 	EXPECT_FALSE(shown("ready"));
 	EXPECT_FALSE(shown("facts"));
-	for (const char* name : {"nxt_probe", "nxt_offsets", "nxt_machine", "nxt_results", "nxt_service"})
+	for (const char* name : {"nxt_probe", "nxt_offsets", "nxt_machine", "nxt_results", "nxt_service", "nxt_tools"})
 	{
 		auto* widget = static_cast<lv_obj_t*>(lv_xml_create(lv_screen_active(), name, nullptr));
 		runTimers();
@@ -333,8 +353,8 @@ TEST_F(TestPluginNxt, WithoutNxtItSaysSoAndNothingCanBeSent)
 			{
 				const char* named = lv_obj_get_name(obj);
 				const std::string_view button = named == nullptr ? "" : named;
-				// The button that only opens a page can always be used
-				if (lv_obj_has_class(obj, &lv_button_class) && button != "results")
+				// The buttons that only open a page can always be used
+				if (lv_obj_has_class(obj, &lv_button_class) && button != "results" && button != "tools")
 				{
 					EXPECT_TRUE(lv_obj_has_state(obj, LV_STATE_DISABLED))
 						<< static_cast<const char*>(name) << ": " << button;
@@ -464,6 +484,84 @@ TEST_F(TestPluginNxt, ServiceSaysWhatIsDueAndCanBeMarkedDone)
 	EXPECT_TRUE(tapSends("done", R"(M98 P"0:/macros/nxt/service-done.g" C1)", "coolant"));
 }
 
+TEST_F(TestPluginNxt, TheMachineOpensTheToolsPageEvenBeforeNxtIsReady)
+{
+	json model = mill();
+	model["global"]["nxtLoaded"] = false;
+	place("nxt_machine", model);
+	EXPECT_TRUE(usable("tools"));
+}
+
+TEST_F(TestPluginNxt, TheToolsListShowsEachToolAndWhatCanBeDoneWithIt)
+{
+	place("nxt_tools", mill());
+	lv_obj_t* list = part("tools");
+	const auto row = [list](int number) { return lv_obj_get_child(list, number); };
+	const auto in = [&row](int number, const char* name) { return lv_obj_find_by_name(row(number), name); };
+	ASSERT_EQ(lv_obj_get_child_count(list), 50U);
+	EXPECT_FALSE(lv_obj_is_visible(row(0))) << "there is no T0";
+	EXPECT_TRUE(lv_obj_is_visible(row(1)));
+	EXPECT_STREQ(lv_label_get_text(in(1, "number")), "T1");
+	EXPECT_STREQ(lv_label_get_text(in(1, "tool_name")), "6mm flat end mill");
+	EXPECT_STREQ(lv_label_get_text(in(1, "radius")), "Radius 3.000 mm");
+	EXPECT_STREQ(lv_label_get_text(in(1, "flutes")), "2 flutes");
+	EXPECT_STREQ(lv_label_get_text(in(1, "length")), "Length -52.300 mm");
+	EXPECT_FALSE(lv_obj_is_visible(in(3, "flutes"))) << "not set";
+	EXPECT_FALSE(lv_obj_is_visible(in(1, "loaded")));
+	EXPECT_TRUE(lv_obj_is_visible(in(3, "loaded")));
+	EXPECT_TRUE(lv_obj_is_visible(in(49, "probe")));
+	EXPECT_FALSE(lv_obj_is_visible(in(49, "edit")));
+	EXPECT_FALSE(lv_obj_is_visible(in(49, "delete")));
+	EXPECT_FALSE(shown("empty"));
+	EXPECT_FALSE(shown("locked"));
+
+	const auto tap = [this, &in](int number, const char* name, std::string_view gcode)
+	{
+		lv_obj_t* button = in(number, name);
+		if (lv_obj_has_state(button, LV_STATE_DISABLED))
+		{
+			return false;
+		}
+		lv_obj_send_event(button, LV_EVENT_CLICKED, nullptr);
+		return m_printer->answer(gcode, "{}");
+	};
+	EXPECT_TRUE(tap(1, "edit", R"(M98 P"0:/macros/nxt/tool-edit.g" P1)"));
+	EXPECT_TRUE(tap(1, "delete", R"(M98 P"0:/macros/nxt/tool-delete.g" P1)"));
+	EXPECT_FALSE(tap(3, "delete", "M98")) << "it is loaded";
+	EXPECT_TRUE(tapSends("add", R"(M98 P"0:/macros/nxt/tool-edit.g")"));
+	EXPECT_TRUE(tapSends("lock", R"(M98 P"0:/macros/nxt/tools-lock.g")"));
+
+	show({{"global", {{"nxtTTLocked", true}}}});
+	EXPECT_TRUE(shown("locked"));
+	EXPECT_FALSE(shown("lock"));
+	EXPECT_FALSE(usable("add"));
+	EXPECT_FALSE(tap(1, "edit", "M98"));
+	EXPECT_FALSE(tap(1, "delete", "M98"));
+	EXPECT_TRUE(tapSends("unlock", R"(M98 P"0:/macros/nxt/tools-lock.g")"));
+}
+
+TEST_F(TestPluginNxt, AnEmptyToolTableSaysSo)
+{
+	json model = mill();
+	for (const int number : {1, 3})
+	{
+		model["global"]["nxtTT"][number] = nullptr;
+		model["tools"][number] = nullptr;
+	}
+	place("nxt_tools", model);
+	EXPECT_TRUE(shown("empty")) << "the probe's tool doesn't count";
+}
+
+TEST_F(TestPluginNxt, ADeletedToolIsNotListed)
+{
+	// M4001 leaves RRF's tool behind, renamed, with no spindle and no table row
+	json model = mill();
+	model["global"]["nxtTT"][1] = nullptr;
+	model["tools"][1] = {{"name", "Unknown Tool"}, {"spindle", -1}, {"offsets", json::array({0, 0, 0})}};
+	place("nxt_tools", model);
+	EXPECT_FALSE(lv_obj_is_visible(lv_obj_get_child(part("tools"), 1)));
+}
+
 TEST_F(TestPluginNxt, AServiceLimitCanBeSet)
 {
 	place("nxt_service", mill());
@@ -515,7 +613,7 @@ TEST_F(TestPluginNxt, PicturesOfItsPagesInBothShapesAndSizes)
 	{
 		SCOPED_TRACE(s.name);
 		turn(s.width, s.height, s.size);
-		for (const char* page : {"nxt", "nxt_results"})
+		for (const char* page : {"nxt", "nxt_results", "nxt_tools"})
 		{
 			UI::openScreen(std::string_view(page));
 			runTimers();
