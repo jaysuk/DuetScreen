@@ -5,7 +5,7 @@
   "author": "DuetScreen example",
   "description": "Controls for a mill running Millennium Machines' NXT: probing, work offsets, coolant, spindle, probe results, tools, setup and service.",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/jaysuk/DuetScreen/tree/HEAD/examples/plugins/nxt",
+  "homepage": "https://github.com/jaysuk/DuetScreen/tree/feat/nxt-plugin/examples/plugins/nxt",
   "ui_api": "1.1",
   "layouts": [
     "layouts/*.json"
