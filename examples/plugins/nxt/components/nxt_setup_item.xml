@@ -1,0 +1,29 @@
+<!--
+  One thing to set up or look after (nxt_setup.xml): its button, and a line saying what it does.
+
+  Props:    text          the button's
+            note          what it does
+            gcode         what it sends
+            when          what else it needs, as a condition (nxt_button.xml)
+            anytime       1 if it can also be used before NXT has started
+            column, row   its cell in the grid
+-->
+<component>
+	<api>
+		<prop name="text" type="string" default="Setup"/>
+		<prop name="note" type="string" default=""/>
+		<prop name="gcode" type="string" default="M115"/>
+		<prop name="when" type="string" default="1"/>
+		<prop name="anytime" type="int" default="0"/>
+		<prop name="column" type="int" default="0"/>
+		<prop name="row" type="int" default="0"/>
+	</api>
+	<view extends="lv_obj" width="100%" height="content" flex_flow="column" scrollable="false" style_pad_all="0"
+		  style_pad_row="4" style_border_width="0" style_bg_opa="0" style_grid_cell_column_pos="$column"
+		  style_grid_cell_x_align="stretch" style_grid_cell_row_pos="$row" style_grid_cell_y_align="center">
+		<nxt_button name="button" text="$text" width="100%" height="44" gcode="$gcode" when="$when" anytime="$anytime"/>
+		<lv_label name="note" text="$note" width="100%">
+			<style name="text_muted"/>
+		</lv_label>
+	</view>
+</component>

@@ -9,7 +9,7 @@ Each folder is one plugin. Pack one with `scripts/pack_plugin.py examples/plugin
 | `chamber` | A page made of built-in widgets, with a rule that hides the preheat button while printing |
 | `service` | A page of buttons that run the plugin's macros, hidden while printing, with the console |
 | `monitor` | A page to watch a print, with a rule that marks the speed when it is above 100% |
-| `nxt` | Three pages for a CNC mill running Millennium Machines' NXT: probing, work offsets, the machine, probe results, service and tools. See [its README](nxt/README.md) |
+| `nxt` | Four pages for a CNC mill running Millennium Machines' NXT: probing, work offsets, the machine, probe results, service, tools and setup. See [its README](nxt/README.md) |
 
 Installing a page plugin adds its page and a sidebar button for it, while the sidebar has fewer than three page buttons. To add one later: *Settings > Customise*, tap a sidebar button, **Add**, **Page button**, then its **Settings** to choose the page. The `chamber`, `service` and `monitor` plugins also have a dashboard widget, **Open <page>**.
 

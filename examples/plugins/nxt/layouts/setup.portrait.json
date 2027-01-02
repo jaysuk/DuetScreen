@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "slot": "nxt_setup",
+  "kind": "free",
+  "orientation": "portrait",
+  "width": 600,
+  "height": 845,
+  "page": {
+    "title": "NXT setup",
+    "icon": "tools.png"
+  },
+  "items": [
+    {
+      "id": "setup",
+      "widget": "nxt_setup",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 845
+    }
+  ]
+}

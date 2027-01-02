@@ -114,6 +114,8 @@ class TestPluginNxt : public UiTestSuite
 		tool(49, "Touch Probe", -80.0, {1.0, {0.0, 0.0}, -1, -1.0, 1, 1});
 		global["nxtTT"] = table;
 		global["nxtTTLocked"] = false;
+		global["nxtFeatureRgbLight"] = true;
+		global["nxtFeatIdleActions"] = true;
 		json model;
 		model["global"] = global;
 		model["tools"] = tools;
@@ -191,8 +193,10 @@ TEST_F(TestPluginNxt, ItsPagesLoadWithEveryWidgetInBothShapes)
 	for (const UI::Xml::Orientation orientation : {UI::Xml::Orientation::Landscape, UI::Xml::Orientation::Portrait})
 	{
 		UI::Xml::Layouts::setOrientation(orientation);
-		for (const auto& [name, count] :
-			 {std::pair{"nxt", 4U}, std::pair{"nxt_results", 2U}, std::pair{"nxt_tools", 1U}})
+		for (const auto& [name, count] : {std::pair{"nxt", 4U},
+										  std::pair{"nxt_results", 2U},
+										  std::pair{"nxt_tools", 1U},
+										  std::pair{"nxt_setup", 1U}})
 		{
 			const UI::Xml::Layout* page = UI::Xml::Layouts::find(name);
 			ASSERT_NE(page, nullptr) << name;
@@ -343,7 +347,8 @@ TEST_F(TestPluginNxt, WithoutNxtItSaysSoAndNothingCanBeSent)
 	EXPECT_FALSE(shown("version"));
 	EXPECT_FALSE(shown("ready"));
 	EXPECT_FALSE(shown("facts"));
-	for (const char* name : {"nxt_probe", "nxt_offsets", "nxt_machine", "nxt_results", "nxt_service", "nxt_tools"})
+	for (const char* name :
+		 {"nxt_probe", "nxt_offsets", "nxt_machine", "nxt_results", "nxt_service", "nxt_tools", "nxt_setup"})
 	{
 		auto* widget = static_cast<lv_obj_t*>(lv_xml_create(lv_screen_active(), name, nullptr));
 		runTimers();
@@ -353,8 +358,9 @@ TEST_F(TestPluginNxt, WithoutNxtItSaysSoAndNothingCanBeSent)
 			{
 				const char* named = lv_obj_get_name(obj);
 				const std::string_view button = named == nullptr ? "" : named;
-				// The buttons that only open a page can always be used
-				if (lv_obj_has_class(obj, &lv_button_class) && button != "results" && button != "tools")
+				// The buttons that only open a page can always be used, and so can the one that restarts the Duet
+				if (lv_obj_has_class(obj, &lv_button_class) && button != "results" && button != "tools" &&
+					button != "setup" && std::string_view(lv_obj_get_name(lv_obj_get_parent(obj))) != "restart")
 				{
 					EXPECT_TRUE(lv_obj_has_state(obj, LV_STATE_DISABLED))
 						<< static_cast<const char*>(name) << ": " << button;
@@ -484,12 +490,13 @@ TEST_F(TestPluginNxt, ServiceSaysWhatIsDueAndCanBeMarkedDone)
 	EXPECT_TRUE(tapSends("done", R"(M98 P"0:/macros/nxt/service-done.g" C1)", "coolant"));
 }
 
-TEST_F(TestPluginNxt, TheMachineOpensTheToolsPageEvenBeforeNxtIsReady)
+TEST_F(TestPluginNxt, TheMachineOpensTheToolsAndSetupPagesEvenBeforeNxtIsReady)
 {
 	json model = mill();
 	model["global"]["nxtLoaded"] = false;
 	place("nxt_machine", model);
 	EXPECT_TRUE(usable("tools"));
+	EXPECT_TRUE(usable("setup"));
 }
 
 TEST_F(TestPluginNxt, TheToolsListShowsEachToolAndWhatCanBeDoneWithIt)
@@ -562,6 +569,47 @@ TEST_F(TestPluginNxt, ADeletedToolIsNotListed)
 	EXPECT_FALSE(lv_obj_is_visible(lv_obj_get_child(part("tools"), 1)));
 }
 
+TEST_F(TestPluginNxt, SetupButtonsSendWhatTheySayAndFollowNxtsFeatures)
+{
+	place("nxt_setup", mill());
+	const std::pair<const char*, const char*> buttons[] = {{"datum", "M5016"},
+														   {"check_probe", R"(M98 P"0:/macros/nxt/check-probe.g" B0)"},
+														   {"check_setter", R"(M98 P"0:/macros/nxt/check-probe.g" B1)"},
+														   {"light", R"(M98 P"0:/macros/nxt/light.g")"},
+														   {"idle", R"(M98 P"0:/macros/nxt/idle-actions.g")"},
+														   {"prepare", R"(M98 P"0:/macros/nxt/update.g")"},
+														   {"finish", R"(M98 P"0:/macros/nxt/update.g" S1)"},
+														   {"restart", R"(M98 P"0:/macros/nxt/restart.g")"}};
+	for (const auto& [name, gcode] : buttons)
+	{
+		EXPECT_TRUE(tapSends("button", gcode, name)) << name;
+	}
+
+	const auto off = [this](const char* name)
+	{ return lv_obj_has_state(lv_obj_find_by_name(part(name), "button"), LV_STATE_DISABLED); };
+	show({{"global", {{"nxtFeatureToolSetter", false}, {"nxtFeatureRgbLight", false}}}});
+	EXPECT_TRUE(off("datum"));
+	EXPECT_FALSE(off("check_probe"));
+	EXPECT_TRUE(off("check_setter"));
+	EXPECT_TRUE(off("light"));
+	show({{"global", {{"nxtFeatureTouchProbe", false}}}});
+	EXPECT_TRUE(off("check_probe"));
+	show({{"state", {{"status", "processing"}}}});
+	EXPECT_TRUE(off("restart"));
+	EXPECT_TRUE(off("prepare"));
+}
+
+TEST_F(TestPluginNxt, TheDuetCanBeRestartedWhenNxtHasntStarted)
+{
+	json model = mill();
+	model["global"] = json::object();
+	place("nxt_setup", model);
+	EXPECT_TRUE(tapSends("button", R"(M98 P"0:/macros/nxt/restart.g")", "restart"));
+	EXPECT_TRUE(lv_obj_has_state(lv_obj_find_by_name(part("prepare"), "button"), LV_STATE_DISABLED));
+	show({{"state", {{"status", "processing"}}}});
+	EXPECT_TRUE(lv_obj_has_state(lv_obj_find_by_name(part("restart"), "button"), LV_STATE_DISABLED));
+}
+
 TEST_F(TestPluginNxt, AServiceLimitCanBeSet)
 {
 	place("nxt_service", mill());
@@ -613,7 +661,7 @@ TEST_F(TestPluginNxt, PicturesOfItsPagesInBothShapesAndSizes)
 	{
 		SCOPED_TRACE(s.name);
 		turn(s.width, s.height, s.size);
-		for (const char* page : {"nxt", "nxt_results", "nxt_tools"})
+		for (const char* page : {"nxt", "nxt_results", "nxt_tools", "nxt_setup"})
 		{
 			UI::openScreen(std::string_view(page));
 			runTimers();

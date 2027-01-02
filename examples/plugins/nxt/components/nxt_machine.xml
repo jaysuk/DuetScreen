@@ -1,6 +1,6 @@
 <!--
-  The mill itself: parking, measuring the tool, the spindle, coolant, machine power, and the way
-  to the Tools page, which opens even while NXT isn't ready. What is on is marked. Coolant that
+  The mill itself: parking, measuring the tool, the spindle, coolant, machine power, and the ways
+  to the Tools and Setup pages, which open even while NXT isn't ready. What is on is marked. Coolant that
   pulses stays marked between pulses. NXT asks before it switches the power on or off.
 
   Data:     NXT's feature switches, the numbers of its outputs, and nxtCoolantMistRequested and nxtCoolantFloodRequested
@@ -58,9 +58,14 @@
 						when="om.global.nxtFeatureMachinePower|int"
 						busy="1"/>
 			<ds_button name="tools" text="Tools" long_mode="dots" style_min_height="32" style_pad_ver="2" style_grid_cell_column_pos="0"
-					   style_grid_cell_column_span="12" style_grid_cell_x_align="stretch" style_grid_cell_row_pos="4"
+					   style_grid_cell_column_span="6" style_grid_cell_x_align="stretch" style_grid_cell_row_pos="4"
 					   style_grid_cell_y_align="stretch">
 				<action trigger="clicked" name="actions.navigation.open" arg="nxt_tools"/>
+			</ds_button>
+			<ds_button name="setup" text="Setup" long_mode="dots" style_min_height="32" style_pad_ver="2" style_grid_cell_column_pos="6"
+					   style_grid_cell_column_span="6" style_grid_cell_x_align="stretch" style_grid_cell_row_pos="4"
+					   style_grid_cell_y_align="stretch">
+				<action trigger="clicked" name="actions.navigation.open" arg="nxt_setup"/>
 			</ds_button>
 		</lv_obj>
 	</view>

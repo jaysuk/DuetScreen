@@ -1,0 +1,20 @@
+{
+  "component": "nxt_setup",
+  "title": "NXT setup",
+  "description": "Datum setup, probe checks, light, idle actions, updates and restart",
+  "category": "NXT",
+  "icon": "tools.png",
+  "slots": [
+    "dashboard"
+  ],
+  "size": {
+    "default": [
+      920,
+      561
+    ],
+    "min": [
+      420,
+      320
+    ]
+  }
+}

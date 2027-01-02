@@ -5,6 +5,7 @@
   Props:    gcode         what it sends
             when          what else it needs, as a condition, e.g. an NXT feature
             busy          1 if it can also be used while the printer is busy, e.g. to stop something
+            anytime       1 if it can also be used before NXT has started
             on            a condition it is marked by, e.g. an output being on
             column, row   its cell in the grid
             span          how many columns it takes
@@ -14,6 +15,7 @@
 		<prop name="gcode" type="string" default="M115"/>
 		<prop name="when" type="string" default="1"/>
 		<prop name="busy" type="int" default="0"/>
+		<prop name="anytime" type="int" default="0"/>
 		<prop name="on" type="string" default="0"/>
 		<prop name="column" type="int" default="0"/>
 		<prop name="row" type="int" default="0"/>
@@ -22,7 +24,7 @@
 	<view extends="ds_button" long_mode="dots" style_min_height="32" style_pad_ver="2" style_grid_cell_column_pos="$column"
 		  style_grid_cell_column_span="$span" style_grid_cell_x_align="stretch" style_grid_cell_row_pos="$row"
 		  style_grid_cell_y_align="stretch">
-		<bind_state_if cond="source.machine.connected and om.global.nxtLoaded|int and not source.machine.job_active"
+		<bind_state_if cond="source.machine.connected and (om.global.nxtLoaded|int or ${anytime}) and not source.machine.job_active"
 					   state="disabled" invert="true"/>
 		<bind_state_if cond="om.state.status|eq:busy and not ${busy}" state="disabled"/>
 		<bind_state_if cond="${when}" state="disabled" invert="true"/>

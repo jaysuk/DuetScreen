@@ -1,0 +1,46 @@
+<!--
+  Setting up and looking after NXT: the datum, checking the probe and toolsetter, the light, idle actions, updating NXT
+  and restarting the Duet. Each asks before it does anything.
+
+  Data:     NXT's feature switches, and nxtFeatIdleActions
+-->
+<component>
+	<view extends="lv_obj" width="100%" height="100%" flex_flow="column" scrollable="false">
+		<style name="card"/>
+		<lv_label name="title" text="Setup">
+			<style name="widget_title"/>
+		</lv_label>
+		<lv_obj name="items" width="100%" flex_grow="1" style_layout="grid"
+				style_grid_column_dsc_array="fr(1) fr(1)" style_grid_row_dsc_array="content content content content">
+			<style name="pad_zero"/>
+			<style name="pad_small_gap"/>
+			<nxt_setup_item name="datum" text="Datum setup" note="Find the toolsetter and reference surface" column="0" row="0"
+							gcode="M5016"
+							when="om.global.nxtFeatureTouchProbe|int and om.global.nxtFeatureToolSetter|int"/>
+			<nxt_setup_item name="light" text="Light" note="On, off, brightness and colours" column="1" row="0"
+							gcode="M98 P&quot;0:/macros/nxt/light.g&quot;"
+							when="om.global.nxtFeatureRgbLight|int"/>
+			<nxt_setup_item name="check_probe" text="Check probe" note="Touch the reference surface 10 times" column="0" row="1"
+							gcode="M98 P&quot;0:/macros/nxt/check-probe.g&quot; B0"
+							when="om.global.nxtFeatureTouchProbe|int"/>
+			<nxt_setup_item name="check_setter" text="Check toolsetter" note="Touch the toolsetter 10 times" column="1" row="1"
+							gcode="M98 P&quot;0:/macros/nxt/check-probe.g&quot; B1"
+							when="om.global.nxtFeatureToolSetter|int"/>
+			<nxt_setup_item name="idle" text="Idle actions" note="Dim the light and slow the fan" column="0" row="2"
+							gcode="M98 P&quot;0:/macros/nxt/idle-actions.g&quot;"
+							when="om.global.nxtFeatIdleActions|exists"/>
+			<nxt_setup_item name="restart" text="Restart Duet" note="Restart the controller" column="1" row="2"
+							gcode="M98 P&quot;0:/macros/nxt/restart.g&quot;"
+							when="1" anytime="1"/>
+			<nxt_setup_item name="prepare" text="Prepare for update" note="Pause NXT before updating it" column="0" row="3"
+							gcode="M98 P&quot;0:/macros/nxt/update.g&quot;"
+							when="1"/>
+			<nxt_setup_item name="finish" text="Finish update" note="Start NXT's background tasks again" column="1" row="3"
+							gcode="M98 P&quot;0:/macros/nxt/update.g&quot; S1"
+							when="1"/>
+		</lv_obj>
+	</view>
+	<styles>
+		<style name="pad_small_gap" pad_row="16" pad_column="12"/>
+	</styles>
+</component>

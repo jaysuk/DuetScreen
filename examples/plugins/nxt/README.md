@@ -1,6 +1,6 @@
 # NXT
 
-Controls for a CNC mill running [NXT](https://github.com/MillenniumMachines/MOS-nxt), Millennium Machines' macros for RepRapFirmware. It adds three pages, **NXT**, **NXT results** and **NXT tools**. Each part is also a widget for other pages. The last one also opens from the machine widget.
+Controls for a CNC mill running [NXT](https://github.com/MillenniumMachines/MOS-nxt), Millennium Machines' macros for RepRapFirmware. It adds four pages, **NXT**, **NXT results**, **NXT tools** and **NXT setup**. Each part is also a widget for other pages. The last two open from the machine widget, and the screen gives the first pages a sidebar button each while there are fewer than three, so add the fourth there yourself if you want one.
 
 Written against NXT `v0.7.0-dev`, commit `d27b123`, which needs RepRapFirmware 3.7. **It has not been tried on a mill**: its screens are tested with made-up data, and its macros have only been checked against NXT's and the firmware's source. Try each button first with nothing clamped in the mill, and a hand on the E-stop.
 
@@ -11,16 +11,17 @@ Written against NXT `v0.7.0-dev`, commit `d27b123`, which needs RepRapFirmware 3
 | NXT status | NXT's version and whether it is ready, the tool, the work offset and the spindle's speed |
 | NXT probing | Fetches the probe, and runs each guided cycle, and asks for the values of the edge angle and inside corner cycles, which NXT doesn't guide. While a cycle counts its points, it shows the one it is on. Says whether the probe and toolsetter are triggered |
 | NXT work offsets | Chooses G54 to G59.3, goes to zero, and clears the offset in use. Shows the rotation last probed for it |
-| NXT machine | Parks, measures the tool, controls the spindle, coolant and machine power, and opens the Tools page. What is on is marked |
+| NXT machine | Parks, measures the tool, controls the spindle, coolant and machine power, and opens the Tools and Setup pages. What is on is marked |
 | NXT probe results | NXT's nine results. **Use** sets a work offset from one, **Clear** empties it, and **Average** makes one the average of two |
 | NXT service | What each axis and the coolant have done since their last service, and when it is due. **Limit** sets when, and **Done** starts the count again |
 | NXT tools | The tool table: each tool's number, name, radius, flutes and length offset, with the loaded one marked. Adds, changes and deletes tools, and locks the table |
+| NXT setup | Datum setup, checking the probe and toolsetter, the light, idle actions, pausing NXT for an update, and restarting the Duet |
 
 NXT shows its own questions as it does in Duet Web Control, and the screen shows them too.
 
 ## Good to know
 
-- Buttons, except the ones that open a page, are off until NXT has started, during a job (also while it is paused), and where NXT's feature is turned off. While the mill is busy, only *Stop spindle*, coolant *Off* and *Power off* can be pressed. They wait for the command that is running to end, so **use the E-stop to stop something at once**.
+- Buttons, except *Restart Duet* and the ones that open a page, are off until NXT has started, during a job (also while it is paused), and where NXT's feature is turned off. While the mill is busy, only *Stop spindle*, coolant *Off* and *Power off* can be pressed. They wait for the command that is running to end, so **use the E-stop to stop something at once**.
 - **Use** asks before it sets anything. Tap *Set* to set the offset in use from every axis that was measured, or first choose another offset, which axes to set, and whether jobs follow the rotation. A can be set to where it is now, once it is homed.
 - NXT keeps 0 for an axis it didn't measure, so an axis measured as exactly 0 can't be used.
 - NXT saves the offsets that it sets. To have it also keep the ones you set on the screen's own pages, set *Settings > General > After changing an offset* to `M98 P"nxt-user-wcs-sync.g"`.
