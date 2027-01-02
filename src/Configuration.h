@@ -92,8 +92,8 @@ constexpr unsigned int MAX_RESPONSE_LINES = 200;
 constexpr std::string_view DEFAULT_LANGUAGE_CODE = "en-GB";
 
 /* Alert */
-constexpr size_t ALERT_TEXT_LENGTH = 165;		 // maximum characters in the alert text
-constexpr size_t ALERT_TITLE_LENGTH = 50;		 // maximum characters in the alert title
+constexpr size_t ALERT_TEXT_LENGTH = 256;		 // maximum characters in the alert text, as RepRapFirmware's
+constexpr size_t ALERT_TITLE_LENGTH = 61;		 // maximum characters in the alert title, as RepRapFirmware's
 constexpr size_t ALERT_RESPONSE_LENGTH = 50;	 // maximum characters in the alert response
 constexpr size_t ALERT_MAX_CHOICES = 40;		 // maximum number of choices in the alert
 constexpr size_t ALERT_CHOICES_TEXT_LENGTH = 50; // maximum characters in the alert choice text

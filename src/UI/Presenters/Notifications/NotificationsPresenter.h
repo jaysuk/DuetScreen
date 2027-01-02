@@ -153,9 +153,10 @@ namespace UI
 		Xml::StringSubject<32> m_updateOkText; // Its OK button text
 		Xml::IntSubject m_updateCanCancel;	   // 1 if it can be declined
 
-		Xml::IntSubject m_alertOpen;			  // 1 while the alert shows
-		Xml::StringSubject<64> m_alertTitle;	  // Its title
-		Xml::StringSubject<256> m_alertText;	  // Its text
+		Xml::IntSubject m_alertOpen; // 1 while the alert shows
+		// Its title and its text
+		Xml::StringSubject<ALERT_TITLE_LENGTH + 1> m_alertTitle;
+		Xml::StringSubject<ALERT_TEXT_LENGTH + 1> m_alertText;
 		Xml::IntSubject m_alertOk;				  // OK: 0 hidden, 1 disabled, 2 usable
 		Xml::StringSubject<32> m_alertOkText;	  // OK's text
 		Xml::IntSubject m_alertCancel;			  // Cancel: 0 hidden, 2 usable
