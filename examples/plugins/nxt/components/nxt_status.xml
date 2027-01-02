@@ -27,24 +27,24 @@
 				<style name="text_warning"/>
 				<bind_flag_if cond="om.global.nxtVersion|exists and not om.global.nxtLoaded|int and not om.global.nxtError|exists" flag="hidden" invert="true"/>
 			</lv_label>
-			<lv_label name="error" bind_text="om.global.nxtError" width="1" flex_grow="1" height="24" long_mode="dots">
+			<lv_label name="error" bind_text="om.global.nxtError" width="1" flex_grow="1" height="44" long_mode="dots">
 				<style name="text_warning"/>
-				<bind_flag_if cond="om.global.nxtVersion|exists and not om.global.nxtLoaded|int and om.global.nxtError|exists"
+				<bind_flag_if cond="om.global.nxtVersion|exists and om.global.nxtError|exists"
 							  flag="hidden" invert="true"/>
 			</lv_label>
 			<lv_label name="pending" text="save its configuration in DWC">
 				<style name="text_warning"/>
-				<bind_flag_if cond="om.global.nxtLoaded|int and om.global.nxtConfigPending|int" flag="hidden" invert="true"/>
+				<bind_flag_if cond="om.global.nxtLoaded|int and om.global.nxtConfigPending|int and not om.global.nxtError|exists" flag="hidden" invert="true"/>
 			</lv_label>
 			<lv_label name="ready" text="ready">
 				<style name="text_muted"/>
-				<bind_flag_if cond="om.global.nxtLoaded|int and not om.global.nxtConfigPending|int and source.machine.connected" flag="hidden" invert="true"/>
+				<bind_flag_if cond="om.global.nxtLoaded|int and not om.global.nxtConfigPending|int and not om.global.nxtError|exists and source.machine.connected" flag="hidden" invert="true"/>
 			</lv_label>
 		</lv_obj>
 		<lv_obj name="facts" width="content" height="content" flex_flow="row" scrollable="false"
 				style_pad_column="8" style_flex_cross_place="center" style_flex_track_place="center">
 			<style name="pad_zero"/>
-			<bind_flag_if cond="om.global.nxtLoaded|int" flag="hidden" invert="true"/>
+			<bind_flag_if cond="om.global.nxtLoaded|int and not om.global.nxtError|exists" flag="hidden" invert="true"/>
 			<lv_label text="Tool">
 				<style name="text_muted"/>
 			</lv_label>

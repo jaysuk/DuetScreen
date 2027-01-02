@@ -1,7 +1,7 @@
 {
   "id": "nxt",
   "name": "NXT",
-  "version": "1.0",
+  "version": "1.1",
   "author": "DuetScreen example",
   "description": "Controls for a mill running Millennium Machines' NXT: probing, work offsets, coolant, spindle, probe results and service.",
   "license": "GPL-3.0",

@@ -22,6 +22,7 @@ NXT shows its own questions as it does in Duet Web Control, and the screen shows
 - Buttons are off until NXT has started, during a job (also while it is paused), and where NXT's feature is turned off. While the mill is busy, only *Stop spindle*, coolant *Off* and *Power off* can be pressed. They wait for the command that is running to end, so **use the E-stop to stop something at once**.
 - Setting an offset from a result only sets the axes that were measured. NXT keeps 0 for the others, so an axis measured as exactly 0 is left out too.
 - When a result has both X and Y, NXT moves the mill there at its current height after setting the offset. The screen says so before you confirm.
+- NXT saves the offsets that it sets. To have it also keep the ones you set on the screen's own pages, set *Settings > General > After changing an offset* to `M98 P"nxt-user-wcs-sync.g"`.
 - *Start spindle* turns it clockwise, at the speed you enter.
 
 ## Its macros

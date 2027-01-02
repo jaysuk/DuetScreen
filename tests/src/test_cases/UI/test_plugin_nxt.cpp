@@ -218,12 +218,35 @@ TEST_F(TestPluginNxt, EachProbingButtonSendsItsGuidedCycle)
 									  std::pair{"surface", "G6510.1"},
 									  std::pair{"vise", "G6520.1"}})
 	{
-		EXPECT_TRUE(tapSends(name, gcode)) << name;
+		// NXT counts a cycle's points up from where the last one ended, unless it is told to start again
+		EXPECT_TRUE(tapSends(name, "M5012")) << name;
+		EXPECT_TRUE(m_printer->answer(gcode, "{}")) << name;
 	}
+}
+
+TEST_F(TestPluginNxt, NoProbingButtonCoversAnother)
+{
+	place("nxt_probe", mill());
+	std::set<std::pair<int32_t, int32_t>> corners;
+	for (const char* name :
+		 {"fetch", "bore", "boss", "pocket", "block", "web", "slot", "corner", "surface", "vise", "results"})
+	{
+		ASSERT_NE(part(name), nullptr) << name;
+		lv_area_t area;
+		lv_obj_get_coords(part(name), &area);
+		EXPECT_TRUE(corners.emplace(area.x1, area.y1).second) << name;
+	}
+}
+
+TEST_F(TestPluginNxt, ThePointOnlyShowsWhileACycleRuns)
+{
+	place("nxt_probe", mill());
 	EXPECT_FALSE(shown("point"));
-	show({{"global", {{"nxtProbePointStep", 3}}}});
+	show({{"state", {{"status", "busy"}}}, {"global", {{"nxtProbePointStep", 3}}}});
 	EXPECT_TRUE(shown("point"));
 	EXPECT_STREQ(lv_label_get_text(part("point")), "Point 3");
+	show({{"state", {{"status", "idle"}}}});
+	EXPECT_FALSE(shown("point")) << "NXT leaves the count as it was";
 }
 
 TEST_F(TestPluginNxt, NothingCanBeSentUnlessNxtIsReadyAndThePrinterFree)
@@ -297,6 +320,14 @@ TEST_F(TestPluginNxt, TheTopLineSaysWhatNxtIsDoing)
 	EXPECT_TRUE(shown("no_tool"));
 	EXPECT_TRUE(shown("pending"));
 	EXPECT_FALSE(shown("ready"));
+
+	// NXT also starts like this while its probe has no datum, and its message says what to do
+	show({{"global", {{"nxtError", "Run datum setup"}}}});
+	EXPECT_FALSE(shown("pending"));
+	EXPECT_TRUE(shown("error"));
+	EXPECT_STREQ(lv_label_get_text(part("error")), "Run datum setup");
+	EXPECT_FALSE(shown("facts")) << "the message needs the room";
+	show({{"global", {{"nxtError", nullptr}}}});
 
 	show({{"global", {{"nxtLoaded", false}}}});
 	EXPECT_TRUE(shown("failed"));

@@ -1,0 +1,18 @@
+<!--
+  A button that runs one of NXT's guided probing cycles (nxt_probe.xml). M5012 comes first, as in NXT's web page: NXT
+  counts a cycle's points up from where the last one ended.
+
+  Props:    cycle         the cycle's G-code, e.g. "G6500.1"
+            column, row   its cell in the grid
+            span          how many columns it takes
+-->
+<component>
+	<api>
+		<prop name="cycle" type="string" default="G6500.1"/>
+		<prop name="column" type="int" default="0"/>
+		<prop name="row" type="int" default="0"/>
+		<prop name="span" type="int" default="1"/>
+	</api>
+	<view extends="nxt_button" column="$column" row="$row" span="$span" when="om.global.nxtFeatureTouchProbe|int"
+		  gcode="M5012&#10;${cycle}"/>
+</component>

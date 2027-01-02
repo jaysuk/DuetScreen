@@ -15,7 +15,8 @@
 			</lv_label>
 			<lv_label name="point" bind_text="om.global.nxtProbePointStep|int" bind_text-fmt="Point %d">
 				<style name="text_emphasis"/>
-				<bind_flag_if cond="om.global.nxtProbePointStep|int gt 0" flag="hidden" invert="true"/>
+				<!-- NXT leaves the last cycle's count when it ends -->
+				<bind_flag_if cond="om.global.nxtProbePointStep|int gt 0 and om.state.status|eq:busy" flag="hidden" invert="true"/>
 			</lv_label>
 			<lv_label name="off" text="No touch probe set up">
 				<style name="text_muted"/>
@@ -33,33 +34,15 @@
 					   style_grid_cell_x_align="stretch" style_grid_cell_row_pos="0" style_grid_cell_y_align="stretch">
 				<action trigger="clicked" name="actions.navigation.open" arg="nxt_results"/>
 			</ds_button>
-			<nxt_button name="bore" text="Bore" column="0" row="1" span="1"
-						gcode="G6500.1"
-						when="om.global.nxtFeatureTouchProbe|int"/>
-			<nxt_button name="boss" text="Boss" column="1" row="1" span="1"
-						gcode="G6501.1"
-						when="om.global.nxtFeatureTouchProbe|int"/>
-			<nxt_button name="pocket" text="Rectangle pocket" column="0" row="2" span="1"
-						gcode="G6502.1"
-						when="om.global.nxtFeatureTouchProbe|int"/>
-			<nxt_button name="block" text="Rectangle block" column="1" row="2" span="1"
-						gcode="G6503.1"
-						when="om.global.nxtFeatureTouchProbe|int"/>
-			<nxt_button name="slot" text="Pocket, 2 sides" column="0" row="3" span="1"
-						gcode="G6505.1"
-						when="om.global.nxtFeatureTouchProbe|int"/>
-			<nxt_button name="web" text="Web, 2 sides" column="1" row="3" span="1"
-						gcode="G6504.1"
-						when="om.global.nxtFeatureTouchProbe|int"/>
-			<nxt_button name="corner" text="Outside corner" column="0" row="4" span="1"
-						gcode="G6508.1"
-						when="om.global.nxtFeatureTouchProbe|int"/>
-			<nxt_button name="vise" text="Vise corner" column="1" row="4" span="1"
-						gcode="G6520.1"
-						when="om.global.nxtFeatureTouchProbe|int"/>
-			<nxt_button name="surface" text="Single surface" column="0" row="5" span="2"
-						gcode="G6510.1"
-						when="om.global.nxtFeatureTouchProbe|int"/>
+			<nxt_cycle name="bore" text="Bore" column="0" row="1" span="1" cycle="G6500.1"/>
+			<nxt_cycle name="boss" text="Boss" column="1" row="1" span="1" cycle="G6501.1"/>
+			<nxt_cycle name="pocket" text="Rectangle pocket" column="0" row="2" span="1" cycle="G6502.1"/>
+			<nxt_cycle name="block" text="Rectangle block" column="1" row="2" span="1" cycle="G6503.1"/>
+			<nxt_cycle name="slot" text="Pocket, 2 sides" column="0" row="3" span="1" cycle="G6505.1"/>
+			<nxt_cycle name="web" text="Web, 2 sides" column="1" row="3" span="1" cycle="G6504.1"/>
+			<nxt_cycle name="corner" text="Outside corner" column="0" row="4" span="1" cycle="G6508.1"/>
+			<nxt_cycle name="vise" text="Vise corner" column="1" row="4" span="1" cycle="G6520.1"/>
+			<nxt_cycle name="surface" text="Single surface" column="0" row="5" span="2" cycle="G6510.1"/>
 		</lv_obj>
 	</view>
 	<styles>
