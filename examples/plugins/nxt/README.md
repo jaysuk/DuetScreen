@@ -13,7 +13,7 @@ Written against NXT `v0.7.0-dev`, commit `d27b123`, which needs RepRapFirmware 3
 | NXT work offsets | Chooses G54 to G59.3, goes to zero, and clears the offset in use. Shows the rotation last probed for it |
 | NXT machine | Parks, measures the tool, and controls the spindle, coolant and machine power. What is on is marked |
 | NXT probe results | NXT's nine results. **Use** sets a work offset from one, **Clear** empties it, and **Average** makes one the average of two |
-| NXT service | What each axis and the coolant have done since their last service, and when it is due. **Done** starts the count again |
+| NXT service | What each axis and the coolant have done since their last service, and when it is due. **Limit** sets when, and **Done** starts the count again |
 
 NXT shows its own questions as it does in Duet Web Control, and the screen shows them too.
 

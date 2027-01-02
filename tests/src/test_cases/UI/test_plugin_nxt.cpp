@@ -464,6 +464,15 @@ TEST_F(TestPluginNxt, ServiceSaysWhatIsDueAndCanBeMarkedDone)
 	EXPECT_TRUE(tapSends("done", R"(M98 P"0:/macros/nxt/service-done.g" C1)", "coolant"));
 }
 
+TEST_F(TestPluginNxt, AServiceLimitCanBeSet)
+{
+	place("nxt_service", mill());
+	lv_obj_t* axis = lv_obj_get_child(part("axes"), 1);
+	lv_obj_send_event(lv_obj_find_by_name(axis, "limit_set"), LV_EVENT_CLICKED, nullptr);
+	EXPECT_TRUE(m_printer->answer(R"(M98 P"0:/macros/nxt/service-limit.g" A1)", "{}"));
+	EXPECT_TRUE(tapSends("limit_set", R"(M98 P"0:/macros/nxt/service-limit.g" C1)", "coolant"));
+}
+
 // RepRapFirmware refuses a line of 200 characters or more, and a string whose quotes don't pair up
 TEST_F(TestPluginNxt, ItsMacrosHaveNoLineTooLongOrQuoteUnpaired)
 {

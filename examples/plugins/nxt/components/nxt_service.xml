@@ -1,6 +1,6 @@
 <!--
   How far each axis has travelled, and how long the coolant has run, since they were last serviced, against the limits
-  set in NXT. "Done" starts one again from 0, after asking.
+  set in NXT. "Limit" sets one and "Done" starts one again from 0, after asking.
 
   Data:     NXT's globals nxtFeatMaint, nxtAxisTravel, nxtAxisServiceAt (mm), nxtCoolantRuntime, nxtCoolantServiceAt (s)
 -->
